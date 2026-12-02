@@ -70,6 +70,8 @@ export const MANUAIS = [
     resumo: 'Roteiro da implantação, espelho do Iniflex, ponto de pedido e requisição automática, cadastro de produtos e de-para de fornecedores.' },
   { id: 'recebimento', titulo: 'Recebimento de Notas — conferência na chegada', area: 'Compras', rotas: ['estoque/recebimento'],
     resumo: 'A nota de compra entra no estoque quando o material é conferido na chegada: conferência cega pelo celular ou leitor, data da chegada, custo da nota e aviso de divergência para Compras.' },
+  { id: 'patrimonio-fisico', titulo: 'Patrimônio físico e descarte — etiquetar bens e controlar a sucata', area: 'Compras', rotas: ['estoque/patrimonio'],
+    resumo: 'Cadastro rápido com etiqueta para equipamentos e máquinas encontrados no inventário, estado do bem, fila de descarte do que está quebrado ou sucateado, aprovação do destino e baixa.' },
   { id: 'enderecos', titulo: 'Endereços e etiquetas — organizar o almoxarifado', area: 'Compras', rotas: ['estoque/enderecos'],
     resumo: 'Estante, prateleira e nível de cada produto, etiqueta de prateleira, endereçamento com o leitor, etiquetas de mercadoria em lote e guia de contagem na ordem do corredor.' },
   { id: 'processos', titulo: 'Gestão de Processos — mapa, fluxograma e POPs', area: 'Painéis', rotas: ['processos'],

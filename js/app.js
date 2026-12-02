@@ -141,6 +141,7 @@ const routes = {
   'estoque/inventario-geral': () => import(`./pages/estoque-inventario-geral.js?v=${V}`),
   'estoque/recebimento': () => import(`./pages/estoque-recebimento.js?v=${V}`),
   'estoque/enderecos': () => import(`./pages/estoque-enderecos.js?v=${V}`),
+  'estoque/patrimonio': () => import(`./pages/estoque-patrimonio.js?v=${V}`),
   'arquivo': () => import(`./pages/arquivo.js?v=${V}`),
   'processos': () => import(`./pages/processos.js?v=${V}`),
   'contab/dre': () => import(`./pages/contab-dre.js?v=${V}`),
@@ -456,9 +457,9 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#side
 // perfil producao (operador no terminal do setor)
 const rotaDeMotorista = (r) => ['logistica/motorista', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // motorista: só o app (melhoria 7.1)
 const rotaDeColaborador = (r) => ['portal', 'meus-avisos'].includes(r);   // colaborador: só o Meu Portal (melhoria 8.2)
-const rotaDeProducao = (r) => ['portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeProducao = (r) => ['portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
 const rotaDeVendas = (r) => r === 'comercial' || ['portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeCompras = (r) => ['portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
+const rotaDeCompras = (r) => ['portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
 let renderSeq = 0;
 async function render() {
   if (!state.empresa) return;
@@ -473,6 +474,7 @@ async function render() {
   { const ab = new URLSearchParams(location.hash.split('?')[1] || '').get('abrir');
     const TIPO = { 'compras/pedidos': 'pedido', 'producao/ordens': 'op', 'fidc-propostas': 'proposta', 'paraquedas': 'pa', 'logistica/fretes': 'frete', 'lancamentos': 'lancamento', 'contab/imobilizado': 'bem', 'manutencao/ordens': 'os', 'manutencao/equipamentos': 'equip', 'qualidade/inspecoes': 'insp', 'qualidade/nao-conformidades': 'rnc', 'tintas/ordens': 'tinta', 'preimpressao/artes': 'arte', 'compras/requisicoes': 'requisicao' };
     if (ab && TIPO[route]) { state.abrir = { tipo: TIPO[route], id: ab }; history.replaceState(null, '', '#/' + route); } }
+  if (['compras', 'producao'].includes(state.papel) && route === 'contab/inventario') { const pat = new URLSearchParams(location.hash.split('?')[1] || '').get('pat'); if (pat) { location.hash = '#/estoque/patrimonio?pat=' + encodeURIComponent(pat); return; } }
   if (state.papel === 'compras' && !rotaDeCompras(route)) { location.hash = '#/compras'; return; }
   if (state.papel === 'vendas' && !rotaDeVendas(route)) { location.hash = '#/comercial'; return; }
   if (state.papel === 'producao' && !rotaDeProducao(route)) { location.hash = '#/producao/terminal'; return; }

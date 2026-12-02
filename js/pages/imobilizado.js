@@ -7,6 +7,7 @@ import { $, $$, esc, toast, fail, modal, confirmDialog, today, dateBR, money, mo
 import { abrirRelatorio } from '../lib/relatorio.js';
 import { barList } from '../lib/componentes.js';
 import * as I from '../lib/imobilizado.js';
+import * as PF from '../lib/patrimonio-fisico.js';
 
 export const title = 'Ativo Imobilizado';
 const BUCKET = 'patrimonio';
@@ -60,7 +61,7 @@ export async function render(root) {
     .af-ficha-topo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.af-plaq{font-family:ui-monospace,monospace;font-weight:700;font-size:15px}
   </style>
   <div class="mm-topo"><div><h2 style="margin:0">Ativo Imobilizado</h2><div class="muted small">Bens, depreciação mensal com lançamento contábil, inventário pela plaqueta e créditos de ICMS (CIAP) e PIS/COFINS.</div></div>
-    <a class="btn ghost" href="#/contab/imobilizado-parametros">Parâmetros do imobilizado</a></div>
+    <span><a class="btn ghost" href="#/estoque/patrimonio">Patrimônio físico e descarte</a> <a class="btn ghost" href="#/contab/imobilizado-parametros">Parâmetros do imobilizado</a></span></div>
   <div class="card toolbar"><div class="chips" id="af-abas">${[['painel', 'Painel'], ['bens', 'Bens'], ['cand', 'A imobilizar'], ['dep', 'Depreciação'], ['inv', 'Inventário'], ['cred', 'Créditos fiscais'], ['rel', 'Relatórios']]
     .map(([k, t]) => `<span class="chip ${ui.aba === k ? 'on' : ''}" data-a="${k}">${t}</span>`).join('')}</div></div>
   <div id="af-corpo" style="margin-top:12px"><div class="loading">Carregando…</div></div>`;
@@ -149,7 +150,7 @@ function bens(c, root) {
     $('#af-lista', c).innerHTML = `<div class="table-wrap"><table><tr><th>Plaqueta / Bem<div class="small">Marca, modelo, série · local</div></th><th>Classe<div class="small">Centro de custo</div></th>
       <th>Aquisição<div class="small">Início de uso</div></th><th class="num">Custo</th><th class="num">Depr. acumulada</th><th class="num">Valor líquido<div class="small">% depreciado</div></th><th>Situação</th></tr>
       ${L.slice(0, 500).map(b => { const p = D.pos[b.id], s = I.selo(b, p); return `<tr class="clickable" data-id="${b.id}">
-        <td class="wrap"><span class="af-plaq" style="font-size:13px">${esc(b.plaqueta)}</span> ${esc(b.descricao)}${D.nAnexos[b.id] ? ` <span class="muted small" title="anexos">📎${D.nAnexos[b.id]}</span>` : ''}
+        <td class="wrap"><span class="af-plaq" style="font-size:13px">${esc(b.plaqueta)}</span> ${esc(b.descricao)}${b.controle_fisico ? ' <span class="af-sel" title="Fora da depreciação e da contabilidade">controle físico</span>' : ''}${PF.naFila(b) ? ` <span class="af-sel warn" title="Na fila de descarte">${PF.ESTADOS[b.estado][0]}</span>` : ''}${D.nAnexos[b.id] ? ` <span class="muted small" title="anexos">📎${D.nAnexos[b.id]}</span>` : ''}
           <div class="small muted">${esc([b.marca, b.modelo, b.serie && 'série ' + b.serie].filter(Boolean).join(' · '))}${b.local ? ` · ${esc(b.local)}` : ''}</div></td>
         <td class="wrap-m">${esc(D.kById[b.classe_id]?.nome || '')}<div class="small muted">${esc(ccNome(b.centro_custo_id) || '—')}</div></td>
         <td>${dateBR(b.data_aquisicao)}<div class="small muted">${b.data_inicio_uso ? dateBR(b.data_inicio_uso) : ''}</div></td>
@@ -189,11 +190,13 @@ async function ficha(b, root) {
     if (m.tipo === 'situacao') return `Situação: ${I.SITUACOES[de.situacao]} → <b>${I.SITUACOES[pa.situacao]}</b>`;
     if (m.tipo === 'baixa') return `<b>Baixa</b> (${I.BAIXAS[pa.tipo] || pa.tipo})${pa.valor ? ` por ${money(pa.valor)}` : ''}`;
     if (m.tipo === 'reativacao') return '<b>Baixa desfeita</b>';
+    if (m.tipo === 'estado') return `Estado: ${PF.ESTADOS[de.estado]?.[0] || '—'} → <b>${PF.ESTADOS[pa.estado]?.[0] || pa.estado}</b>${pa.achado ? ' (cadastro rápido)' : ''}`;
+    if (m.tipo === 'destino') return pa.aprovado ? `<b>Destino aprovado</b>: ${PF.DESTINOS[pa.destino] || pa.destino}` : pa.devolvido ? `Destino devolvido: ${PF.DESTINOS[de.destino] || '—'} → <b>a definir</b>` : `Destino: ${PF.DESTINOS[de.destino] || '—'} → <b>${PF.DESTINOS[pa.destino] || '—'}</b>`;
     if (m.tipo === 'inventario') return `Inventário nº ${pa.inventario}: encontrado${pa.local ? ` em ${esc(pa.local)}` : ''}${pa.estado ? ` · estado ${I.ESTADOS[pa.estado]}` : ''}`;
     return m.tipo;
   };
   const md = modal({ title: `${b.plaqueta} — ${b.descricao}`, wide: true, body: `
-    <div class="af-ficha-topo"><span class="af-sel ${s.cls}">${s.txt}</span><span class="muted">${esc(classeTxt(b.classe_id))}</span>${vinc.map(v => `<span class="af-sel">${v.placa ? '🚚 ' + esc(v.placa) : '⚙️ ' + esc(v.codigo + ' ' + (v.nome || ''))}</span>`).join('')}</div>
+    <div class="af-ficha-topo"><span class="af-sel ${s.cls}">${s.txt}</span>${b.controle_fisico ? '<span class="af-sel">Controle físico (fora da depreciação)</span>' : ''}${b.estado ? `<span class="af-sel ${PF.naFila(b) ? 'warn' : ''}">Estado: ${PF.ESTADOS[b.estado]?.[0] || b.estado}${PF.naFila(b) ? ` · destino ${(PF.DESTINOS[b.destino] || 'a definir').toLowerCase()}` : ''}</span>` : ''}<span class="muted">${esc(classeTxt(b.classe_id))}</span>${vinc.map(v => `<span class="af-sel">${v.placa ? '🚚 ' + esc(v.placa) : '⚙️ ' + esc(v.codigo + ' ' + (v.nome || ''))}</span>`).join('')}</div>
     <div class="kpis" style="margin-top:12px">${kpi('Custo', money(p.custo))}${kpi('Depreciação acumulada', money(p.acum), pct(p.pct, 1))}${kpi('Valor líquido', money(p.vcl))}
       ${kpi('Vida útil restante', b.situacao === 'baixado' ? '–' : `${nf(faltam, 1)} meses`, `de ${b.vida_util_meses} · taxa fiscal ${nf(b.taxa_fiscal, 2)}% a.a.`)}</div>
     <div class="chips" id="fb-abas" style="margin:14px 0 8px">${[['dados', 'Dados'], ['dep', `Depreciação (${deps.length})`], ['hist', `Histórico (${mov.length})`], ['anx', `Anexos (${anx.length})`]].map(([k2, t], i) => `<span class="chip ${i ? '' : 'on'}" data-t="${k2}">${t}</span>`).join('')}</div>
@@ -684,13 +687,7 @@ export async function etiquetas(lista) {
   if (!lista.length) return toast('Nenhum bem para etiquetar', true);
   let gerar = null; try { const lib = await qr(); gerar = (t) => { const c = lib(0, 'M'); c.addData(t); c.make(); return c.createSvgTag({ cellSize: 2, margin: 0 }); }; } catch { gerar = null; }
   const base = `${location.origin}${location.pathname}`, w = window.open('', '_blank'); if (!w) return toast('Libere as janelas pop-up para imprimir', true);
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas patrimoniais</title><style>
-    @page{size:A4;margin:8mm 6mm} body{font-family:Arial,sans-serif;margin:0} .g{display:grid;grid-template-columns:repeat(3,66mm);grid-auto-rows:34mm;gap:0 0}
-    .e{box-sizing:border-box;border:1px dashed #bbb;padding:2.5mm 3mm;display:grid;grid-template-columns:24mm 1fr;gap:2.5mm;align-items:center;overflow:hidden;break-inside:avoid}
-    .e svg{width:24mm;height:24mm} .emp{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.3px} .p{font-family:monospace;font-size:13pt;font-weight:700;margin:1mm 0}
-    .d{font-size:7.5pt;line-height:1.2;max-height:3.6em;overflow:hidden} .s{font-size:6.5pt;color:#444;margin-top:1mm}</style></head><body><div class="g">
-    ${lista.map(b => `<div class="e"><div>${gerar ? gerar(I.qrConteudo(b.plaqueta, base)) : ''}</div><div><div class="emp">${esc(state.empresa.nome || '')} · Patrimônio</div><div class="p">${esc(b.plaqueta)}</div>
-      <div class="d">${esc(b.descricao)}</div><div class="s">${esc([b.serie && 'S/N ' + b.serie, dateBR(b.data_aquisicao)].filter(Boolean).join(' · '))}</div></div></div>`).join('')}
-    </div><script>window.onload=()=>window.print()</script></body></html>`);
+  // a folha é a mesma do Patrimônio físico (SQL 205): o bem quebrado ou sucateado sai com a faixa de aviso
+  w.document.write(PF.etiquetasHTML(lista, { esc, dateBR, empresa: state.empresa.nome || '', qr: (b) => (gerar ? gerar(I.qrConteudo(b.plaqueta, base)) : ''), faixa: D?.P?.etiqueta_faixa ?? true }));
   w.document.close();
 }

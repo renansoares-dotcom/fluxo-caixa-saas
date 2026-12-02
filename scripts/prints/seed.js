@@ -2774,6 +2774,24 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     { id: 'pn3', empresa_id: E, problema_id: 'pb6', acao_id: 'pa8', data: d(-1), texto: 'CT-e 4821 emitido com abatimento de R$ 500,00. Faltam R$ 750,00.', autor: 'Renata Alves', autor_id: 'u1', criado_em: d(-1) + 'T12:20:00Z' },
     { id: 'pn4', empresa_id: E, problema_id: 'pb1', acao_id: 'pa2', data: d(-6), texto: 'Desenho do gabarito aprovado pela manutenção; material comprado.', autor: 'Renata Alves', autor_id: 'u1', criado_em: d(-6) + 'T13:00:00Z' }];
   window.RPC.prob_acao_andamento = () => 'pn9'; window.RPC.prob_andamento_excluir = () => null;
+  // Patrimônio físico e descarte (SQL 205): bens fictícios, sem valor
+  { const dd = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const bem = (n, descricao, x = {}) => ({ id: 'pf' + n, numero: n, plaqueta: 'PAT-' + String(n).padStart(6, '0'), descricao, classe: 'Controle físico (sem valor contábil)', marca: null, modelo: null, serie: null, local: 'Almoxarifado', responsavel: null,
+      situacao: 'em_uso', controle_fisico: true, estado: 'bom', fora_uso_desde: null, destino: null, destino_obs: null, destino_aprovado_por: null, destino_aprovado_em: null, data_aquisicao: dd(-3), baixa_data: null, fotos: 0, ...x });
+    const fora = (dias, destino, x = {}) => ({ situacao: 'ocioso', fora_uso_desde: dd(-dias), destino, ...x });
+    const PF = [
+      bem(1, 'Furadeira de bancada', { marca: 'Motomil', modelo: 'FBM-160', local: 'Almoxarifado, estante 3', estado: 'bom', fotos: 1 }),
+      bem(2, 'Motor elétrico trifásico 5 cv', { marca: 'WEG', serie: '10458831', local: 'Almoxarifado, fundo', estado: 'sucata', fotos: 2, ...fora(48, 'vender', { destino_obs: 'Bobina queimada. Vender como sucata de cobre; dois sucateiros cotados.' }) }),
+      bem(3, 'Balança de plataforma 300 kg', { marca: 'Balmak', local: 'Almoxarifado, fundo', estado: 'quebrado', fotos: 1, ...fora(21, 'consertar', { destino_obs: 'Célula de carga com defeito. Orçamento pedido.' }) }),
+      bem(4, 'Paleteira manual 2 t', { local: 'Expedição', estado: 'quebrado', ...fora(9, 'a_definir') }),
+      bem(5, 'Compressor de ar 10 pés', { marca: 'Schulz', local: 'Manutenção', estado: 'sucata', fotos: 1, ...fora(35, 'descartar', { destino_obs: 'Cabeçote trincado, sem conserto.', destino_aprovado_por: 'Juliana Prado', destino_aprovado_em: dd(-2) + 'T14:00:00Z' }) }),
+      bem(6, 'Armário de aço 2 portas', { local: 'Almoxarifado, entrada', estado: 'regular' }),
+      bem(7, 'Esmerilhadeira angular', { marca: 'Bosch', local: 'Manutenção', estado: 'bom' }),
+      bem(8, 'Bomba d\'água 1 cv', { local: 'Recuperadora', estado: 'sucata', ...fora(62, 'doar', { destino_obs: 'Doar para a oficina-escola do bairro.' }) }),
+      bem(9, 'Extrusora balão EX-01', { classe: 'Máquinas e equipamentos', controle_fisico: false, local: 'Extrusão', estado: null, data_aquisicao: '2019-03-10' })];
+    window.RPC.af_fisico_lista = () => ({ parametros: { aprovar_destino: true, dias_alerta_descarte: 30, etiqueta_faixa: true }, opera: true, aprova: true, baixa: true, bens: PF });
+    for (const f of ['af_bem_estado', 'af_destino_aprovar', 'af_baixar']) window.RPC[f] = () => null;
+    window.RPC.af_achado_cadastrar = () => ({ id: 'pf1', numero: 1, plaqueta: 'PAT-000001' }); }
   window.RPC.prob_anexar = () => 'px9'; window.RPC.prob_anexo_excluir = () => null;
   window.RPC.prob_pessoas = () => PES.map(([user_id, nome, papel]) => ({ user_id, nome, papel }));
   window.RPC.prob_pareto = (a) => (PAR[a.p_fonte] || []).map(([nome, valor, qtd]) => ({ nome, valor, qtd }));

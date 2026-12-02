@@ -52,6 +52,9 @@ export async function render(root) {
       <label class="xs">PIS/COFINS até<input type="date" name="pis_cofins_ate" value="${P.pis_cofins_ate || '2026-12-31'}" ${dis} title="LC 214/2025: CBS a partir de 2027"></label>
       <label class="span2">Custo do bem baixado (conta contábil)${selConta('conta_custo_baixa_id', P.conta_custo_baixa_id).replace('<select', `<select ${dis}`)}</label>
       <label class="chk span2"><input type="checkbox" name="gerar_contabil" ${P.gerar_contabil ? 'checked' : ''} ${dis}> Gerar o lançamento contábil ao calcular o mês</label>
+      <label class="chk span2"><input type="checkbox" name="aprovar_destino" ${P.aprovar_destino ?? true ? 'checked' : ''} ${dis}> Descarte: vender, doar ou descartar bem quebrado ou sucateado exige aprovação de administrador ou diretor</label>
+      <label class="xs">Alerta de bem parado (dias)<input name="dias_alerta_descarte" type="number" min="1" max="3650" value="${P.dias_alerta_descarte ?? 30}" ${dis} title="Bem na fila de descarte há mais dias que isso aparece em destaque"></label>
+      <label class="chk span2"><input type="checkbox" name="etiqueta_faixa" ${P.etiqueta_faixa ?? true ? 'checked' : ''} ${dis}> Etiqueta do bem quebrado ou sucateado sai com a faixa de aviso</label>
       <label class="full">Classificações do nosso plano usadas na compra de bens (aparecem em "A imobilizar")
         <select name="planos" multiple size="8" data-nobusca ${dis}>${state.cad.plano.filter(p => p.nivel >= 2 && p.natureza !== 'C').map(p => `<option value="${p.id}" ${(P.planos_imobilizado || []).includes(p.id) ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select>
         <span class="muted small">Ctrl/⌘ + clique para escolher várias.</span></label>
@@ -74,7 +77,8 @@ export async function render(root) {
     const ncm = f.ncm.value.split(/[\s,;]+/).map(x => x.replace(/\D/g, '').slice(0, 4)).filter(x => x.length === 4);
     try { await q(sb.from('af_parametros').upsert({ empresa_id: state.empresa.id, prefixo: f.prefixo.value.trim().toUpperCase() || 'PAT', regra_inicio: f.regra_inicio.value, valor_minimo: parseNum(f.valor_minimo.value),
       conta_custo_baixa_id: f.conta_custo_baixa_id.value || null, pis_cofins_ate: f.pis_cofins_ate.value || '2026-12-31', gerar_contabil: f.gerar_contabil.checked,
-      planos_imobilizado: [...f.planos.selectedOptions].map(o => o.value), ncm_imobilizado: [...new Set(ncm)] }));
+      planos_imobilizado: [...f.planos.selectedOptions].map(o => o.value), ncm_imobilizado: [...new Set(ncm)],
+      ...(D.P && 'aprovar_destino' in D.P ? { aprovar_destino: f.aprovar_destino.checked, dias_alerta_descarte: Math.min(3650, Math.max(1, +f.dias_alerta_descarte.value || 30)), etiqueta_faixa: f.etiqueta_faixa.checked } : {}) }));   // os três do descarte só depois do SQL 205
       toast('Regras salvas'); render(root); } catch (e) { fail(e); }
   };
   const pd = $('#kl-padrao', root); if (pd) pd.onclick = async () => { try { const n = await q(sb.rpc('af_classes_padrao', { p_empresa: state.empresa.id })); toast(`${n} classes criadas`); render(root); } catch (e) { fail(e); } };

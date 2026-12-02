@@ -1,7 +1,7 @@
 ---
 titulo: Ativo Imobilizado — bens, depreciação, inventário e créditos
 tela: Contabilidade › Patrimônio › Ativo Imobilizado (CTB007), Inventário Patrimonial (CTB008) e Parâmetros do Imobilizado (CTB009)
-versao: 1.0
+versao: 1.1
 atualizado: 2026-11-07
 ---
 ## 1. Para que serve
@@ -71,6 +71,17 @@ Controlar o patrimônio da empresa, do cadastro à baixa do bem:
    - débito do **custo do bem baixado**, pelo valor líquido.
 5. A receita da venda entra pelo financeiro, no lançamento do recebimento.
 6. Para corrigir, use **Desfazer baixa** na ficha, informando o motivo. Isso só é possível enquanto o mês da baixa estiver aberto.
+
+### 4.1 Controle físico, estado e fila de descarte
+
+Desde 02/12/2026 o lado físico dos bens tem uma tela própria, sem valores: **Compras › Estoque › Patrimônio físico e descarte** (atalho no topo desta tela). Lá o almoxarifado etiqueta o que encontra, marca o estado e acompanha o que está quebrado ou sucateado até o destino final. O que muda aqui:
+
+- **Controle físico:** o bem cadastrado pelo cadastro rápido daquela tela aparece na lista com o selo "controle físico". Ele usa a classe **CF**, tem valor zero e fica **fora da depreciação, dos lançamentos e das pendências** do cálculo do mês.
+- **Estado:** o bem quebrado ou sucateado mostra o selo do estado na lista e na ficha, com o destino proposto. As mudanças entram no Histórico da ficha.
+- **Etiqueta:** a etiqueta do bem quebrado ou sucateado sai com a faixa de aviso (parâmetro).
+- **Baixa:** o bem que está na fila de descarte só pode ser baixado depois de o destino ser aprovado por administrador ou diretor (parâmetro "Descarte exige aprovação").
+
+O passo a passo está no manual **Patrimônio físico e descarte**.
 
 ## 5. A imobilizar
 
@@ -222,3 +233,4 @@ A **taxa fiscal** vai para a depreciação fiscal e para o LALUR. A **vida útil
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 07/11/2026 | Primeira versão. Inclui bens, implantação de bens antigos, depreciação mensal com lançamento contábil e fechamento, baixa, compras a imobilizar, inventário com QR, CIAP e PIS/COFINS, relatórios e parâmetros. |
+| 1.1 | 02/12/2026 | Controle físico (bem sem valor, fora da depreciação), estado do bem, fila de descarte com aprovação do destino antes da baixa, etiqueta com faixa de aviso e três parâmetros novos (seção 4.1). |
