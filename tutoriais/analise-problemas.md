@@ -1,7 +1,7 @@
 ---
 titulo: Análise de Problemas — Pareto, Ishikawa, 5 Porquês e 5W2H
 tela: Painéis › Análise de Problemas (PAI013)
-versao: 1.3
+versao: 1.4
 atualizado: 2026-12-02
 ---
 ## 1. Para que serve
@@ -202,26 +202,41 @@ A barra no alto mostra quantas ações foram concluídas, quantas estão atrasad
 
 Quando a última ação é concluída, o problema passa para **Verificar eficácia**, e quem conduz é avisado.
 
-### 5.5 Anexos
+### 5.5 Documentos de cada análise e anexos
 
-![Figura 9 — Anexos do problema: fotos e documentos, ligados ao problema ou a uma ação do plano (dados fictícios)](img/analise-problemas-11.jpg)
+Cada análise guarda os seus documentos. No fim das abas **Pareto**, **Ishikawa**, **5 Porquês**, **5W2H** e **Eficácia e encerramento** há o quadro **Documentos desta análise**:
 
-Aba **Anexos** da ficha. Guarda fotos e documentos do problema: a peça com defeito, a planilha de medição, o procedimento novo, a evidência de uma ação.
+![Figura 9 — Documentos desta análise: os arquivos anexados no Ishikawa, com a descrição de cada um (dados fictícios)](img/analise-problemas-14.jpg)
 
 1. Escolha um ou mais arquivos: imagem, PDF, planilha, documento ou texto, até 10 MB cada.
-2. Se o arquivo for evidência de uma ação, escolha a ação em **Ligado à ação**.
-3. Clique em **Enviar**.
+2. Escreva uma **descrição** curta, se quiser (por exemplo, "CT-e 4780" ou "extrato do pagamento").
+3. Clique em **Anexar**. O arquivo fica ligado à análise que está aberta.
 
-- Na conclusão de uma ação, o arquivo escolhido já entra ligado a ela, e a linha da ação passa a mostrar quantos anexos de evidência tem.
+| Análise | Exemplos do que anexar |
+|---|---|
+| Pareto | A planilha ou o relatório de onde saíram os números |
+| Ishikawa | Foto do defeito, documento fiscal com erro, mensagem do cliente |
+| 5 Porquês | Procedimento vigente, registro que comprova a causa |
+| 5W2H | Orçamento, acordo assinado, evidência de cada ação |
+| Eficácia | Relatório ou indicador que comprova o resultado |
+
+A aba **Anexos** reúne **todos** os documentos do problema, de todas as análises:
+
+![Figura 10 — Anexos do problema: fotos e documentos, ligados ao problema ou a uma ação do plano (dados fictícios)](img/analise-problemas-11.jpg)
+
+- Em **Ligado a**, escolha no envio se o arquivo é do problema em geral, de uma análise ou de uma ação do plano.
+- Na lista, a coluna **Ligado a** permite mudar o anexo de análise depois de enviado (quem enviou ou quem conduz).
+- A evidência de uma ação fica sempre no 5W2H. Na conclusão de uma ação, o arquivo escolhido já entra ligado a ela, e a linha da ação mostra quantos anexos de evidência tem.
 - Clique no nome do arquivo para abrir.
 - **Excluir**: quem enviou ou quem conduz o problema, enquanto o problema está aberto. Depois de encerrado, os anexos ficam preservados.
-- Cada inclusão e exclusão fica registrada no diário. O limite é de 40 anexos por problema.
+- Cada inclusão, mudança e exclusão fica registrada no diário. O limite é de 40 anexos por problema, somando todas as análises.
+- O relatório da ficha lista os anexos com a descrição e a análise de cada um.
 
 ### 5.6 Compensação de valores
 
 Use o tipo **Compensação** quando o problema deixou uma diferença em dinheiro que será acertada em um documento futuro. Exemplo: um CT-e emitido acima do frete combinado, que não pode mais ser cancelado, e cuja diferença será abatida nos próximos CT-e.
 
-![Figura 10 — Ação de compensação: o valor a compensar, o que já foi compensado e o que falta (dados fictícios)](img/analise-problemas-13.jpg)
+![Figura 11 — Ação de compensação: o valor a compensar, o que já foi compensado e o que falta (dados fictícios)](img/analise-problemas-13.jpg)
 
 1. Em **Nova ação**, escolha o tipo **Compensação** e informe o **valor a compensar**. O documento que compensa pode ficar para depois.
 2. A cada documento emitido com o abatimento, clique em **Compensação** na linha da ação e atualize o **valor já compensado** e os **documentos** (por exemplo, "CT-e 4821; CT-e 4850"). O botão continua disponível depois de a ação ser concluída, porque a compensação pode sair em mais de um documento.
@@ -239,7 +254,7 @@ Atenção: a plataforma **registra e acompanha** a compensação. Ela não emite
 
 ## 6. Verificar a eficácia e encerrar
 
-![Figura 11 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
+![Figura 12 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
 
 Aba **Eficácia e encerramento** da ficha.
 
@@ -261,7 +276,7 @@ A aba **Diário** guarda os comentários da equipe e tudo o que a plataforma reg
 
 ## 7. Plano de ação de todos os problemas
 
-![Figura 12 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
+![Figura 13 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
 
 A aba **Plano de ação** junta as ações de todos os problemas em aberto.
 
@@ -276,7 +291,7 @@ Os botões são os mesmos da ficha. O número do problema leva à ficha dele.
 
 ## 8. Pareto fora de um problema
 
-![Figura 13 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
+![Figura 14 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
 
 A aba **Pareto** serve para descobrir onde está a maior perda antes de abrir qualquer problema.
 
@@ -345,6 +360,9 @@ Na verificação, responda que as ações não foram eficazes. O problema volta 
 **Qual a diferença para os 5 porquês da RNC?**
 A RNC da Qualidade trata o material não conforme e continua com os seus 5 porquês. Use **Analisar o problema** na RNC quando o caso pedir o Ishikawa e um plano de ação com vários responsáveis. O que já foi escrito na RNC vai para o problema; o que for escrito depois no problema não volta para a RNC.
 
+**Onde anexo o documento que comprova a análise?**
+Na própria aba da análise, no quadro **Documentos desta análise**. A aba Anexos mostra tudo junto.
+
 **Não consigo enviar um arquivo.**
 Confira o tamanho (até 10 MB) e o tipo: imagem, PDF, planilha .xlsx, documento .docx, .csv ou .txt. Problema cancelado não recebe anexo.
 
@@ -368,3 +386,4 @@ Sim, nos Parâmetros. As causas já lançadas em uma categoria que deixou de exi
 | 1.1 | 20/11/2026 | Anexos no problema e nas ações. Três fontes novas do Pareto: entregas fora do prazo, ocorrências de entrega e pedidos de compra atrasados. A RNC e a OS levam os porquês e a causa para o problema. Resumo no Painel da Diretoria. |
 | 1.2 | 02/12/2026 | Botão **Gerar relatório** nas abas Problemas, Plano de ação e Pareto, com o que está na tela e o filtro impresso (seção 9). Na ficha, o botão Imprimir passou a se chamar Gerar relatório. |
 | 1.3 | 02/12/2026 | Modelos do Ishikawa por área: as áreas administrativas (Financeiro, Fiscal, Comercial, Compras e RH) passam a usar Processo, Pessoas, Sistema, Informação e documentos, Regras e políticas e Terceiros, ajustáveis nos Parâmetros. Tipo da ação (corretiva, preventiva e compensação) e acompanhamento da compensação de valores (seção 5.6). |
+| 1.4 | 02/12/2026 | Documentos em cada análise: Pareto, Ishikawa, 5 Porquês, 5W2H e Eficácia ganharam o quadro **Documentos desta análise**, com descrição do arquivo. A aba Anexos reúne tudo e permite mudar o anexo de análise (seção 5.5). |

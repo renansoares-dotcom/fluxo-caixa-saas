@@ -159,3 +159,13 @@ test('relatório do plano de ação: coluna Tipo e a seção de compensação s�
   assert.deepEqual(sec(relatorioAcoes(AC.slice(1), probDe, '2026-12-02', o)), ['1 Resumo', '2 Plano de ação 5W2H', '3 Por responsável']);
   assert.match(relatorioProblemas(PB, () => AC, '2026-12-02', o), /Compensação de valores: R\$ 1\.250,00, falta compensar R\$ 750,00/);
 });
+
+test('anexos por análise: cada ferramenta lista os seus; a evidência de ação fica no 5W2H (SQL 203)', () => {
+  const AX = [{ id: 1 }, { id: 2, etapa: 'ishikawa' }, { id: 3, acao_id: 'a1' }, { id: 4, etapa: '5w2h' }, { id: 5, etapa: 'eficacia' }, { id: 6, etapa: 'ishikawa' }], AC = [{ id: 'a1', numero: 2 }];
+  assert.deepEqual(P.anexosDaEtapa(AX, 'ishikawa').map(a => a.id), [2, 6]); assert.deepEqual(P.anexosDaEtapa(AX, '5w2h').map(a => a.id), [3, 4]);
+  assert.deepEqual(P.anexosDaEtapa(AX, 'pareto'), []); assert.deepEqual(P.anexosDaEtapa(AX, 'eficacia').map(a => a.id), [5]); assert.deepEqual(P.anexosDaEtapa([], 'pareto'), []);
+  assert.deepEqual(AX.map(a => P.anexoLigadoA(a, AC)), ['Problema', 'Ishikawa', '5W2H · ação 2', '5W2H', 'Eficácia', 'Ishikawa']);
+  assert.equal(P.anexoLigadoA({ etapa: 'desconhecida' }), 'Problema');
+  assert.deepEqual(Object.keys(P.ETAPAS_ANEXO), ['pareto', 'ishikawa', 'porques', '5w2h', 'eficacia']);
+  assert.deepEqual(P.ETAPA_DA_ABA, { pareto: 'pareto', ishikawa: 'ishikawa', porques: 'porques', '5w2h': '5w2h', fechar: 'eficacia' });
+});

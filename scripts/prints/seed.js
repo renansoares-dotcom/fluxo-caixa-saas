@@ -2761,14 +2761,17 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
   DB.prob_anexos = [
     { id: 'px1', empresa_id: E, problema_id: 'pb1', acao_id: null, caminho: E + '/pb1/1-bolha.jpg', nome: 'Bolha instável no 2º turno.jpg', tipo: 'image/jpeg', tamanho: 1840000, criado_por: 'u2', criado_por_nome: 'Carlos Menezes', criado_em: d(-17) + 'T14:20:00Z' },
     { id: 'px2', empresa_id: E, problema_id: 'pb1', acao_id: null, caminho: E + '/pb1/2-medicao.xlsx', nome: 'Medição da folga do anel.xlsx', tipo: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tamanho: 48000, criado_por: 'u2', criado_por_nome: 'Carlos Menezes', criado_em: d(-16) + 'T18:45:00Z' },
-    { id: 'px3', empresa_id: E, problema_id: 'pb1', acao_id: 'pa1', caminho: E + '/pb1/3-pop.pdf', nome: 'POP-EXT-014 Montagem do anel de ar.pdf', tipo: 'application/pdf', tamanho: 620000, criado_por: 'u1', criado_por_nome: 'Renata Alves', criado_em: d(-9) + 'T13:55:00Z' }];
+    { id: 'px3', empresa_id: E, problema_id: 'pb1', acao_id: 'pa1', caminho: E + '/pb1/3-pop.pdf', nome: 'POP-EXT-014 Montagem do anel de ar.pdf', tipo: 'application/pdf', tamanho: 620000, criado_por: 'u1', criado_por_nome: 'Renata Alves', criado_em: d(-9) + 'T13:55:00Z', etapa: '5w2h' },
+    { id: 'px4', empresa_id: E, problema_id: 'pb6', acao_id: null, etapa: 'ishikawa', descricao: 'CT-e emitido com o valor da tabela antiga', caminho: E + '/pb6/1-cte.pdf', nome: 'CT-e 4780 Rota Sul.pdf', tipo: 'application/pdf', tamanho: 96000, criado_por: 'u4', criado_por_nome: 'Marcos Tavares', criado_em: d(-6) + 'T12:30:00Z' },
+    { id: 'px5', empresa_id: E, problema_id: 'pb6', acao_id: null, etapa: 'ishikawa', descricao: 'Mensagem com o frete combinado', caminho: E + '/pb6/2-frete.png', nome: 'Frete combinado.png', tipo: 'image/png', tamanho: 310000, criado_por: 'u4', criado_por_nome: 'Marcos Tavares', criado_em: d(-6) + 'T12:34:00Z' },
+    { id: 'px6', empresa_id: E, problema_id: 'pb6', acao_id: null, etapa: '5w2h', descricao: 'Acordo de compensação assinado pela transportadora', caminho: E + '/pb6/3-acordo.pdf', nome: 'Acordo de compensação.pdf', tipo: 'application/pdf', tamanho: 142000, criado_por: 'u4', criado_por_nome: 'Marcos Tavares', criado_em: d(-4) + 'T15:00:00Z' }];
   Object.assign(PAR, { entregas_atraso: [['SUPERMERCADOS BOA COMPRA LTDA', 9, 9], ['ATACADO SERTÃO LTDA', 6, 6], ['FARMÁCIAS SAÚDE MAIS S.A.', 3, 3], ['MERCADINHO DO BAIRRO ME', 2, 2], ['PADARIA PÃO QUENTE LTDA', 1, 1]],
     ocorrencias: [['Cliente ausente', 11, 11], ['Endereço errado', 6, 6], ['Recusa da mercadoria', 4, 4], ['Avaria', 3, 3], ['Problema no veículo', 2, 2]],
     atraso_fornecedor: [['PETROQUÍMICA NORTE S.A.', 7, 7], ['TINTAS GRÁFICAS LTDA', 4, 4], ['EMBALAGENS PAPELÃO ME', 2, 2], ['ADITIVOS BRASIL LTDA', 1, 1]] });
   window.RPC.prob_anexar = () => 'px9'; window.RPC.prob_anexo_excluir = () => null;
   window.RPC.prob_pessoas = () => PES.map(([user_id, nome, papel]) => ({ user_id, nome, papel }));
   window.RPC.prob_pareto = (a) => (PAR[a.p_fonte] || []).map(([nome, valor, qtd]) => ({ nome, valor, qtd }));
-  for (const f of ['prob_abrir', 'prob_salvar', 'prob_acao_salvar', 'prob_acao_situacao', 'prob_encerrar', 'prob_cancelar', 'prob_reabrir', 'prob_acao_reabrir', 'prob_comentar', 'prob_config_salvar', 'prob_modelos_salvar', 'prob_acao_tipo']) window.RPC[f] = () => null;
+  for (const f of ['prob_abrir', 'prob_salvar', 'prob_acao_salvar', 'prob_acao_situacao', 'prob_encerrar', 'prob_cancelar', 'prob_reabrir', 'prob_acao_reabrir', 'prob_comentar', 'prob_config_salvar', 'prob_modelos_salvar', 'prob_acao_tipo', 'prob_anexo_classificar']) window.RPC[f] = () => null;
 }
 
 // ---------- padrão de relatórios (SQL 174): catálogo, emissões, variantes e parâmetros ----------

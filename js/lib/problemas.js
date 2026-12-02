@@ -149,6 +149,14 @@ export function daOrigem(tipo, r) {
   if (causa) out.causa_raiz = causa;
   return out;
 }
+/** análises que guardam documentos próprios (SQL 203). Sem etapa, o anexo é do problema; a evidência de uma ação fica no 5W2H */
+export const ETAPAS_ANEXO = { pareto: 'Pareto', ishikawa: 'Ishikawa', porques: '5 Porquês', '5w2h': '5W2H', eficacia: 'Eficácia' };
+export const ETAPA_DA_ABA = { pareto: 'pareto', ishikawa: 'ishikawa', porques: 'porques', '5w2h': '5w2h', fechar: 'eficacia' };
+/** anexos de uma análise do problema, na ordem em que entraram */
+export const anexosDaEtapa = (anexos = [], etapa) => anexos.filter(a => (a.etapa || (a.acao_id ? '5w2h' : null)) === etapa);
+/** a que o anexo está ligado, para a tela e o relatório */
+export const anexoLigadoA = (a, acoes = []) => { const ac = acoes.find(x => x.id === a.acao_id), e = a.etapa || (ac ? '5w2h' : null);
+  return ac ? `5W2H · ação ${ac.numero}` : e && ETAPAS_ANEXO[e] ? ETAPAS_ANEXO[e] : 'Problema'; };
 export const tamanhoTxt = (b) => { const v = n(b); return !v ? '' : v < 1024 * 1024 ? `${Math.max(1, Math.round(v / 1024))} KB` : `${numBR(v / 1048576, 1)} MB`; };
 export const nomeDeArquivo = (nome) => String(nome ?? 'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').slice(-80) || 'arquivo';
 

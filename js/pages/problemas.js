@@ -57,13 +57,13 @@ const acoesDe = (id) => D.porProb.get(id) || [];
 const anexosDe = (id) => D.anexos.filter(a => a.problema_id === id);
 const BUCKET = 'problemas', TIPOS = 'image/jpeg,image/png,image/webp,application/pdf,.xlsx,.docx,.csv,.txt';
 /** envia os arquivos para a pasta do problema e registra cada um (função prob_anexar) */
-async function enviarAnexos(p, arquivos, acaoId = null) {
+async function enviarAnexos(p, arquivos, acaoId = null, etapa = null, descricao = null) {
   let n = 0;
   for (const f of arquivos) {
     if (f.size > 10 * 1048576) throw new Error(`"${f.name}" passa de 10 MB.`);
     const cam = `${p.empresa_id}/${p.id}/${Date.now()}-${n}-${P.nomeDeArquivo(f.name)}`;
     const { error } = await sb.storage.from(BUCKET).upload(cam, f, { contentType: f.type || 'application/octet-stream' }); if (error) throw new Error(error.message);
-    await rpc('prob_anexar', { p_problema: p.id, p_acao: acaoId, p_caminho: cam, p_nome: f.name, p_tipo: f.type || null, p_tamanho: f.size }); n++;
+    await rpc('prob_anexar', { p_problema: p.id, p_acao: acaoId, p_caminho: cam, p_nome: f.name, p_tipo: f.type || null, p_tamanho: f.size, ...(etapa || descricao ? { p_etapa: etapa, p_descricao: descricao } : {}) }); n++;
   }
   return n;
 }
@@ -335,7 +335,7 @@ function ficha(root, pintar) {
         ${aberto && conduz(p) ? '<button class="btn" id="pb-can">Cancelar problema</button>' : ''}${!aberto && gerencia() ? '<button class="btn" id="pb-rea">Reabrir</button>' : ''}</div></div>
     <div class="pb-rot">${E.map((x, i) => `<button class="pb-et ${ui.ficha === x.k ? 'on' : ''} ${x.feito ? 'ok' : ''}" data-e="${x.k}"><span class="n">${x.feito ? '✓' : i + 1}</span><b>${x.nome}</b><small>${x.sub}</small><small>${esc(x.txt)}</small></button>`).join('')}</div>
     <div class="chips tabs" id="pb-fa2">${[['fechar', p.situacao === 'encerrado' ? 'Encerramento' : 'Eficácia e encerramento'], ['anexos', `Anexos${anexosDe(p.id).length ? ` (${anexosDe(p.id).length})` : ''}`], ['diario', 'Diário']].map(([k, t]) => `<span class="chip ${ui.ficha === k ? 'on' : ''}" data-e="${k}">${t}</span>`).join('')}</div>
-    <div id="pb-fc" style="margin-top:12px"></div>`;
+    <div id="pb-fc" style="margin-top:12px"></div><div id="pb-fx"></div>`;
   $('#pb-volta', root).onclick = (ev) => { ev.preventDefault(); ir(null); pintar(); };
   $$('[data-e]', root).forEach(b => b.onclick = () => { ui.ficha = b.dataset.e; pintar(); });
   if ($('#pb-ed', root)) $('#pb-ed', root).onclick = () => novoProblema({}, root, pintar, p);
@@ -344,6 +344,24 @@ function ficha(root, pintar) {
   if ($('#pb-rea', root)) $('#pb-rea', root).onclick = () => motivo('Reabrir o problema', 'Motivo da reabertura', 'Reabrir', async (t) => { await rpc('prob_reabrir', { p_id: p.id, p_motivo: t }); toast('Problema reaberto.'); await recarregar(pintar); });
   const c = $('#pb-fc', root);
   ({ pareto: fPareto, ishikawa: fIshikawa, porques: fPorques, '5w2h': f5w2h, fechar: fFechar, anexos: fAnexos, diario: fDiario })[ui.ficha](c, p, A, ed, pintar, hoje);
+  const fx = $('#pb-fx', root); if (fx) { fx.innerHTML = ''; if (P.ETAPA_DA_ABA[ui.ficha]) docsDaAnalise(fx, p, A, P.ETAPA_DA_ABA[ui.ficha], pintar); }
+}
+/** documentos da análise aberta (SQL 203): cada ferramenta guarda os seus, com uma descrição curta */
+function docsDaAnalise(c, p, A, etapa, pintar) {
+  const L = P.anexosDaEtapa(anexosDe(p.id), etapa), nome = P.ETAPAS_ANEXO[etapa], podeAnexar = pode() && p.situacao !== 'cancelado', aberto = !['encerrado', 'cancelado'].includes(p.situacao);
+  c.innerHTML = `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Documentos desta análise — ${esc(nome)}${L.length ? ` (${L.length})` : ''}</h3>
+      ${L.length ? `<div class="table-wrap"><table><thead><tr><th>Arquivo</th><th>Descrição</th><th>Enviado por</th><th>Quando</th><th class="num">Tamanho</th><th></th></tr></thead><tbody>${L.map(a => { const ac = A.find(x => x.id === a.acao_id);
+        return `<tr><td style="white-space:normal"><a href="#" data-ver="${esc(a.caminho)}">${esc(a.nome)}</a>${ac ? `<div class="pb-sub">evidência da ação ${ac.numero}</div>` : ''}</td><td style="white-space:normal">${esc(a.descricao || '—')}</td><td>${esc(a.criado_por_nome || '—')}</td><td>${hora(a.criado_em)}</td>
+          <td class="num">${esc(P.tamanhoTxt(a.tamanho))}</td><td>${aberto && pode() && (a.criado_por === state.user?.id || conduz(p)) ? `<button class="btn small" data-del="${a.id}">Excluir</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : `<p class="muted small" style="margin:0 0 8px">Nenhum documento nesta análise. ${podeAnexar ? 'Anexe a planilha, a foto, o documento fiscal ou o relatório que sustenta o que foi escrito aqui.' : ''}</p>`}
+      ${podeAnexar ? `<div class="pb-g" style="margin-top:8px"><label class="c2">Arquivos (até 10 MB cada)<input type="file" data-f multiple accept="${TIPOS}"></label>
+        <label class="c3">Descrição (opcional)<input data-d maxlength="200" placeholder="Ex.: CT-e 4780, extrato do pagamento, foto da peça"></label>
+        <label style="align-self:end"><button class="btn primary" data-env>Anexar</button></label></div>` : ''}</div>`;
+  $$('[data-ver]', c).forEach(a => a.onclick = (ev) => { ev.preventDefault(); verAnexo(a.dataset.ver); });
+  if ($('[data-env]', c)) $('[data-env]', c).onclick = async () => { const fs = [...$('[data-f]', c).files]; if (!fs.length) return toast('Escolha ao menos um arquivo.', true);
+    const b = $('[data-env]', c); b.disabled = true; b.textContent = 'Enviando…';
+    try { const n = await enviarAnexos(p, fs, null, etapa, $('[data-d]', c).value.trim() || null); toast(`${n} documento(s) anexado(s) em ${nome}.`); } catch (e) { fail(e); } await recarregar(pintar); };
+  $$('[data-del]', c).forEach(b => b.onclick = async () => { const a = L.find(x => x.id === b.dataset.del); if (!await confirmDialog(`Excluir o anexo "${a.nome}"?`)) return;
+    try { const cam = await rpc('prob_anexo_excluir', { p_id: a.id }); if (cam) await sb.storage.from(BUCKET).remove([cam]).catch(() => null); toast('Anexo excluído.'); await recarregar(pintar); } catch (e) { fail(e); } });
 }
 function motivo(titulo, rotulo, botao, feito) {
   modal({ title: titulo, narrow: true, body: `<label>${esc(rotulo)}<textarea name="t" rows="3"></textarea></label>`, foot: `<button class="btn" data-x>Voltar</button><button class="btn primary" data-ok>${esc(botao)}</button>`,
@@ -463,19 +481,23 @@ function fFechar(c, p, A, ed, pintar) {
 
 /* ---- anexos: fotos e documentos do problema e das ações */
 function fAnexos(c, p, A, ed, pintar) {
-  const L = anexosDe(p.id), podeAnexar = pode() && p.situacao !== 'cancelado', aberto = !['encerrado', 'cancelado'].includes(p.situacao), img = (a) => String(a.tipo || '').startsWith('image/');
-  c.innerHTML = `<div class="card"><h3 style="margin-top:0">Anexos</h3><p class="muted small" style="margin-top:0">Fotos e documentos do problema: a peça com defeito, o relatório, o procedimento novo, a evidência de uma ação. Imagem, PDF, planilha ou texto, até 10 MB cada.</p>
-      ${podeAnexar ? `<div class="pb-g"><label class="c3">Arquivos<input type="file" id="ax-f" multiple accept="${TIPOS}"></label>
-        <label class="c2">Ligado à ação (opcional)<select id="ax-a"><option value="">Ao problema</option>${A.map(a => `<option value="${a.id}">Ação ${a.numero}: ${esc(a.o_que.slice(0, 40))}</option>`).join('')}</select></label>
+  const L = anexosDe(p.id), podeAnexar = pode() && p.situacao !== 'cancelado', aberto = !['encerrado', 'cancelado'].includes(p.situacao), img = (a) => String(a.tipo || '').startsWith('image/'), meuOuConduz = (a) => aberto && pode() && (a.criado_por === state.user?.id || conduz(p));
+  c.innerHTML = `<div class="card"><h3 style="margin-top:0">Anexos</h3><p class="muted small" style="margin-top:0">Todos os documentos do problema, de todas as análises. Cada análise (Pareto, Ishikawa, 5 Porquês, 5W2H e Eficácia) também mostra os seus na própria aba. Fotos e documentos do problema: a peça com defeito, o relatório, o procedimento novo, a evidência de uma ação. Imagem, PDF, planilha ou texto, até 10 MB cada.</p>
+      ${podeAnexar ? `<div class="pb-g"><label class="c2">Arquivos<input type="file" id="ax-f" multiple accept="${TIPOS}"></label>
+        <label class="c2">Ligado a<select id="ax-a"><option value="">Problema (geral)</option><optgroup label="Análise">${Object.entries(P.ETAPAS_ANEXO).map(([k, t]) => `<option value="e:${k}">${t}</option>`).join('')}</optgroup>${A.length ? `<optgroup label="Ação do plano">${A.map(a => `<option value="${a.id}">Ação ${a.numero}: ${esc(a.o_que.slice(0, 40))}</option>`).join('')}</optgroup>` : ''}</select></label>
+        <label class="c3">Descrição (opcional)<input id="ax-d" maxlength="200" placeholder="O que é este documento"></label>
         <label style="align-self:end"><button class="btn primary" id="ax-ok">Enviar</button></label></div>` : ''}</div>
     <div class="table-wrap"><table><thead><tr><th>Arquivo</th><th>Ligado a</th><th>Enviado por</th><th>Quando</th><th class="num">Tamanho</th><th></th></tr></thead><tbody>
-    ${L.map(a => { const ac = A.find(x => x.id === a.acao_id); return `<tr><td style="white-space:normal"><a href="#" data-ver="${esc(a.caminho)}">${esc(a.nome)}</a>${img(a) ? ' <span class="pb-st">imagem</span>' : ''}</td><td>${ac ? `Ação ${ac.numero}` : 'Problema'}</td><td>${esc(a.criado_por_nome || '—')}</td><td>${hora(a.criado_em)}</td>
-      <td class="num">${esc(P.tamanhoTxt(a.tamanho))}</td><td>${aberto && pode() && (a.criado_por === state.user?.id || conduz(p)) ? `<button class="btn small" data-del="${a.id}">Excluir</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Nenhum anexo.</td></tr>'}
+    ${L.map(a => { const ac = A.find(x => x.id === a.acao_id); return `<tr><td style="white-space:normal"><a href="#" data-ver="${esc(a.caminho)}">${esc(a.nome)}</a>${img(a) ? ' <span class="pb-st">imagem</span>' : ''}${a.descricao ? `<div class="pb-sub">${esc(a.descricao)}</div>` : ''}</td><td>${meuOuConduz(a) && !ac ? `<select data-mv="${a.id}" title="Mudar a análise deste anexo" style="min-height:0;padding:2px 6px"><option value="">Problema</option>${Object.entries(P.ETAPAS_ANEXO).map(([k, t]) => `<option value="${k}" ${a.etapa === k ? 'selected' : ''}>${t}</option>`).join('')}</select>` : esc(P.anexoLigadoA(a, A))}</td><td>${esc(a.criado_por_nome || '—')}</td><td>${hora(a.criado_em)}</td>
+      <td class="num">${esc(P.tamanhoTxt(a.tamanho))}</td><td>${meuOuConduz(a) ? `<button class="btn small" data-del="${a.id}">Excluir</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Nenhum anexo.</td></tr>'}
     </tbody></table></div>`;
   $$('[data-ver]', c).forEach(a => a.onclick = (ev) => { ev.preventDefault(); verAnexo(a.dataset.ver); });
   if ($('#ax-ok', c)) $('#ax-ok', c).onclick = async () => { const fs = [...$('#ax-f', c).files]; if (!fs.length) return toast('Escolha ao menos um arquivo.', true);
     const b = $('#ax-ok', c); b.disabled = true; b.textContent = 'Enviando…';
-    try { const n = await enviarAnexos(p, fs, $('#ax-a', c).value || null); toast(`${n} anexo(s) enviado(s).`); } catch (e) { fail(e); } await recarregar(pintar); };
+    const lig = $('#ax-a', c).value;
+    try { const n = await enviarAnexos(p, fs, lig && !lig.startsWith('e:') ? lig : null, lig.startsWith('e:') ? lig.slice(2) : null, $('#ax-d', c).value.trim() || null); toast(`${n} anexo(s) enviado(s).`); } catch (e) { fail(e); } await recarregar(pintar); };
+  $$('[data-mv]', c).forEach(s => s.onchange = async () => { const a = L.find(x => x.id === s.dataset.mv);
+    try { await rpc('prob_anexo_classificar', { p_id: a.id, p_etapa: s.value || null, p_descricao: a.descricao || null }); toast('Anexo ligado a: ' + (P.ETAPAS_ANEXO[s.value] || 'problema') + '.'); } catch (e) { fail(e); } await recarregar(pintar); });
   $$('[data-del]', c).forEach(b => b.onclick = async () => { const a = L.find(x => x.id === b.dataset.del); if (!await confirmDialog(`Excluir o anexo "${a.nome}"?`)) return;
     try { const cam = await rpc('prob_anexo_excluir', { p_id: a.id }); if (cam) await sb.storage.from(BUCKET).remove([cam]).catch(() => null); toast('Anexo excluído.'); await recarregar(pintar); } catch (e) { fail(e); } });
 }
@@ -508,6 +530,6 @@ function imprimir(p, A) {
       <p>${pr.feitas} de ${pr.total} ação(ões) concluída(s) · custo previsto R$ ${nv(pr.previsto)}${pr.real ? ` · custo real R$ ${nv(pr.real)}` : ''}</p>
       ${P.compensacao(A).n ? `<p><b>Compensação de valores</b></p>${T(['Ação', 'O quê', 'A compensar (R$)', 'Compensado (R$)', 'Falta (R$)', 'Documento que compensa'], A.filter(a => P.saldoCompensar(a)).map(a => { const s = P.saldoCompensar(a); return [a.numero, esc(a.o_que), nv(s.total), nv(s.feito), nv(s.saldo), esc(a.doc_compensacao || '—')]; }))}` : ''}
       <h2>${G ? 6 : 5}. Eficácia</h2><p>${p.eficacia ? `${p.eficacia === 'eficaz' ? 'Ações eficazes' : 'Ações não eficazes'}${p.eficacia_em ? ' em ' + dateBR(p.eficacia_em) : ''}. ${esc(p.eficacia_obs || '')}` : 'Ainda não verificada.'}</p>
-      ${anexosDe(p.id).length ? `<h2>${G ? 7 : 6}. Anexos</h2>${T(['Arquivo', 'Ligado a', 'Enviado por', 'Quando'], anexosDe(p.id).map(a => [esc(a.nome), A.find(x => x.id === a.acao_id) ? 'Ação ' + A.find(x => x.id === a.acao_id).numero : 'Problema', esc(a.criado_por_nome || '—'), hora(a.criado_em)]))}` : ''}
+      ${anexosDe(p.id).length ? `<h2>${G ? 7 : 6}. Anexos</h2>${T(['Arquivo', 'Descrição', 'Ligado a', 'Enviado por', 'Quando'], anexosDe(p.id).map(a => [esc(a.nome), esc(a.descricao || '—'), esc(P.anexoLigadoA(a, A)), esc(a.criado_por_nome || '—'), hora(a.criado_em)]))}` : ''}
       <div class="ass"><div>Responsável pelo problema</div><div>Aprovação</div></div>`, rodape: 'Base: Análise de Problemas da plataforma (Pareto, Ishikawa, 5 Porquês e 5W2H)' });
 }
