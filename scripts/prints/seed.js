@@ -3124,3 +3124,55 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     vu_nota: 6.19, icms_nota: 7, nota_simples: false, ipi_nota: 0, st_un_nota: 0, comparavel: true }].filter(x => !a.p_pedido || x.pedido_id === a.p_pedido);
   window.RPC.compras_confrontar = window.RPC.compras_confrontar || (() => []);
 }
+// ---------- atendimento pelo WhatsApp com IA (SQL 201)
+{
+  const E0 = DB.empresas[0].id, ha = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const cli = DB.favorecidos.filter(f => f.tipo === 'CLIENTES'), forn = DB.favorecidos.filter(f => f.tipo === 'FORNECEDORES');
+  DB.atd_config = [{ empresa_id: E0, ativo: true, ia_ativa: true, nome_assistente: 'Lia', modelo: 'claude-sonnet-5-5', instrucoes: 'Trate por você. Pedidos de orçamento vão para Vendas.', fuso: 'America/Recife',
+    dias: [1, 2, 3, 4, 5], hora_inicio: '08:00:00', hora_fim: '18:00:00', prazo_resposta_min: 30, confiar_telefone: true, assuntos: ['boletos', 'recebimentos', 'notas', 'pedidos_compra', 'cotacoes'],
+    limite_ia_dia: 300, encerrar_horas: 24, papeis_atender: ['admin', 'diretor', 'financeiro', 'compras', 'vendas'] }];
+  DB.atd_setores = [
+    { id: 'as1', empresa_id: E0, nome: 'Financeiro', quando: 'boleto vencido, negociação de prazo, comprovante de pagamento', responsaveis: ['u2'], prazo_min: 20, ordem: 1, ativo: true },
+    { id: 'as2', empresa_id: E0, nome: 'Entregas', quando: 'atraso, avaria ou falta na entrega', responsaveis: ['u5'], prazo_min: 10, ordem: 2, ativo: true },
+    { id: 'as3', empresa_id: E0, nome: 'Vendas', quando: 'orçamento, novo pedido, amostras', responsaveis: [], prazo_min: null, ordem: 3, ativo: true }];
+  const conv = (id, fav, numero, perfil, situacao, extra = {}) => ({ id, empresa_id: E0, numero, nome_perfil: perfil, favorecido_id: fav?.id || null, identificado: !!fav, identificado_por: fav ? 'telefone' : null,
+    situacao, setor_id: null, atendente: null, resumo: null, motivo_transferencia: null, nao_lidas: 0, simulada: false, criado_em: ha(300), ultima_em: ha(5), ultima_cliente_em: ha(6), aguardando_desde: null, encerrada_em: null, ...extra });
+  DB.atd_conversas = [
+    conv('ac1', cli[0], '5581999990001', 'Rafael', 'aguardando', { setor_id: 'as2', nao_lidas: 1, aguardando_desde: ha(4), ultima_em: ha(2), ultima_cliente_em: ha(2),
+      resumo: 'Rafael, da ' + (cli[0]?.nome || 'cliente') + ': a entrega do pedido chegou com 2 caixas a menos pela segunda vez. Pediu para falar com uma pessoa.', motivo_transferencia: 'pediu pessoa' }),
+    conv('ac2', cli[1], '5581988880002', 'Compras Serra', 'ia', { ultima_em: ha(1), ultima_cliente_em: ha(1) }),
+    conv('ac3', forn[0], '5511977770003', 'Marcos', 'humano', { setor_id: 'as1', atendente: 'u2', ultima_em: ha(18), ultima_cliente_em: ha(25) }),
+    conv('ac4', null, '5581966660004', 'Juliana', 'aguardando', { nao_lidas: 2, aguardando_desde: ha(52), ultima_em: ha(50), ultima_cliente_em: ha(50),
+      resumo: 'Juliana diz ser da Padaria Exemplo e pede a 2ª via de um boleto. Número fora do cadastro: confirmar quem é antes de informar.', motivo_transferencia: 'contato não identificado' }),
+    conv('ac5', cli[2], '5581955550005', 'Paulo', 'encerrada', { ultima_em: ha(1500), ultima_cliente_em: ha(1510), encerrada_em: ha(1490) }),
+    conv('ac6', cli[0], 'simulacao', 'Simulação', 'ia', { simulada: true, identificado_por: 'simulacao', ultima_em: ha(0), ultima_cliente_em: ha(0) })];
+  let k = 0; const msg = (c, autor, texto, min, extra = {}) => ({ id: 'am' + (++k), empresa_id: E0, conversa_id: c, direcao: autor === 'contato' ? 'entrada' : autor === 'sistema' ? 'interna' : 'saida', autor, user_id: null, texto, tipo: 'texto',
+    situacao: autor === 'contato' || autor === 'sistema' ? 'recebida' : 'enviada', provedor_id: null, erro: null, criado_em: ha(min), ...extra });
+  DB.atd_mensagens = [
+    msg('ac1', 'contato', 'a entrega chegou faltando de novo', 6), msg('ac1', 'contato', 'quero falar com uma pessoa', 6),
+    msg('ac1', 'ia', 'entendi, Rafael, já te passo pro pessoal de Entregas', 5), msg('ac1', 'ia', 'o Diego te responde em até 10 minutos', 5),
+    msg('ac1', 'ia', 'me confirma o número do pedido ou da nota que ele já abre o caso', 5),
+    msg('ac1', 'sistema', 'Passada para a equipe (Entregas). Resumo: a entrega chegou com 2 caixas a menos pela segunda vez. Pediu para falar com uma pessoa.', 4),
+    msg('ac1', 'contato', 'nota 4512', 2),
+    msg('ac2', 'contato', 'bom dia, tem como me mandar o boleto que vence essa semana?', 3),
+    msg('ac2', 'ia', 'bom dia! tem um título em aberto: R$ 4.870,00, vence em 04/12, da nota 4498', 2),
+    msg('ac2', 'ia', 'a linha digitável é 34191.79001 01043.510047 91020.150008 5 99990000487000', 2),
+    msg('ac2', 'contato', 'perfeito, obrigado', 1), msg('ac2', 'ia', 'por nada! qualquer coisa é só chamar', 1),
+    msg('ac3', 'contato', 'boa tarde, o pagamento da NF 880 já foi programado?', 40), msg('ac3', 'ia', 'boa tarde, Marcos. a NF 880 está em conferência aqui, então ainda não tem data', 39),
+    msg('ac3', 'ia', 'vou passar pro Financeiro te dar o retorno certo, a Ana responde em até 20 minutos', 39),
+    msg('ac3', 'sistema', 'Passada para a equipe (Financeiro). Resumo: fornecedor pergunta a data do pagamento da NF 880, que está em conferência.', 39),
+    msg('ac3', 'sistema', 'Atendimento assumido pela equipe.', 30), msg('ac3', 'humano', 'Oi, Marcos, aqui é a Ana. A nota veio com o ICMS diferente do pedido; assim que o comercial de vocês confirmar a correção eu libero.', 28, { user_id: 'u2' }),
+    msg('ac3', 'contato', 'entendi, vou ver com eles e te aviso', 25),
+    msg('ac4', 'contato', 'oi, preciso da segunda via do boleto da Padaria Exemplo', 52), msg('ac4', 'ia', 'oi, Juliana! consigo te ajudar, sim. como esse número não está no nosso cadastro, me passa o CNPJ da empresa?', 52),
+    msg('ac4', 'contato', '00.000.000/0001-00', 51), msg('ac4', 'ia', 'obrigada. vou passar pro pessoal confirmar o cadastro e te mandar o boleto, a resposta sai em até 30 minutos', 50),
+    msg('ac4', 'sistema', 'Passada para a equipe. Resumo: Juliana diz ser da Padaria Exemplo e pede a 2ª via de um boleto. Número fora do cadastro.', 50),
+    msg('ac5', 'contato', 'qual o horário de vocês?', 1510), msg('ac5', 'ia', 'de segunda a sexta, das 8h às 18h', 1509), msg('ac5', 'sistema', 'Conversa encerrada.', 1490),
+    msg('ac6', 'contato', 'minha nota de novembro já saiu?', 1, { situacao: 'recebida' }), msg('ac6', 'ia', 'saiu, sim: nota 4512, emitida em 18/11, no valor de R$ 12.340,00', 0, { situacao: 'simulada' }),
+    msg('ac6', 'ia', 'quer que eu confira também o boleto dela?', 0, { situacao: 'simulada' })];
+  Object.assign(window.RPC, {
+    atd_acesso: () => ({ pode: true, admin: true, configurado: true, whatsapp: true }),
+    atd_uso: () => ({ conversas: 184, resolvidas_ia: 121, passadas: 63, aguardando: 2, identificadas: 150, respostas_ia: 506, tokens_entrada: 742300, tokens_saida: 38120 }),
+    atd_ler: () => null, atd_assumir: () => null, atd_enviar: () => 'x', atd_encerrar: () => null, atd_devolver_ia: () => null, atd_passar: () => null, atd_vincular: () => null,
+    atd_config_salvar: () => null, atd_setor_salvar: () => 'x', atd_simular: () => 'ac6' });
+  window.FN = Object.assign(window.FN || {}, { ia: () => ({ respostas: 1 }), enviar: () => ({ enviadas: 1 }) });
+}

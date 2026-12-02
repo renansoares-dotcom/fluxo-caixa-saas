@@ -58,6 +58,8 @@ export const MANUAIS = [
     resumo: 'Dados fiscais na cotação por link, mapa pelo custo líquido (créditos de ICMS, IPI e PIS/COFINS), PRODEPE, reforma, questionário de fornecedores e relatório para a direção.' },
   { id: 'cadastro-reforma', titulo: 'Atualização Cadastral da Reforma — questionário por link para o cliente', area: 'Comercial', rotas: ['comercial/cadastro-reforma'],
     resumo: 'Escolha os clientes, gere o link e mande por WhatsApp ou e-mail; o cliente responde sem login; você compara com o cadastro e aplica.' },
+  { id: 'atendimento', titulo: 'Atendimento — WhatsApp com atendente automático (IA)', area: 'Comercial', rotas: ['comercial/atendimento'],
+    resumo: 'O atendente automático responde como gente, informa só os dados do próprio contato e passa para a equipe com o resumo; a equipe assume, responde e encerra na mesma tela.' },
   { id: 'competitividade', titulo: 'Análise de Competitividade de Preço — custo líquido para o cliente', area: 'Comercial', rotas: ['comercial/competitividade'],
     resumo: 'Nossa proposta contra o fornecedor atual: créditos de ICMS e PIS/COFINS, DIFAL, antecipação, preço de empate, faixa de negociação, margem interna, reforma e PDF interno e para o cliente.' },
   { id: 'preimpressao', titulo: 'Pré-impressão — artes, aprovação do cliente no Portal e clicheria', area: 'Comercial', rotas: ['preimpressao', 'preimpressao/artes'],
