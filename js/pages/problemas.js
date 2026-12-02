@@ -26,7 +26,7 @@ const CSS = `<style>
   .pb-cat h4{margin:0 0 6px;font-size:13px;color:var(--primary)}.pb-ca{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:3px 0}.pb-ca span{flex:1;overflow-wrap:anywhere}
   .pb-ca.pv span{font-weight:600;color:var(--warn)}.pb-ca button,.pb-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:14px}
   .pb-cad{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface)}.pb-pq{display:grid;grid-template-columns:78px 1fr;gap:6px;align-items:center;margin:4px 0}
-  .pb-pq label{font-size:12px;color:var(--muted);font-weight:600}.pb-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pb-g [hidden]{display:none!important}.pb-g .c2{grid-column:span 2}.pb-g .c3{grid-column:span 3}.pb-g .c4{grid-column:span 4}.pb-g .c6{grid-column:span 6}
+  .pb-pq label{font-size:12px;color:var(--muted);font-weight:600}.pb-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pb-g [hidden]{display:none!important}.pb-ands{margin-top:4px;font-size:12px;color:var(--muted)}.pb-and{margin:2px 0 0 0;padding-left:8px;border-left:2px solid var(--border);color:var(--text);white-space:normal}.pb-and small{color:var(--muted)}.pb-andx{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px}.pb-ands summary{cursor:pointer;margin-top:2px}.pb-g .c2{grid-column:span 2}.pb-g .c3{grid-column:span 3}.pb-g .c4{grid-column:span 4}.pb-g .c6{grid-column:span 6}
   .pb-w{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;text-align:center;margin-right:4px}
   .pb-com{border-left:3px solid var(--border);padding:4px 0 4px 10px;margin:0 0 10px}.pb-com.sis{border-color:transparent;color:var(--muted);font-size:12px;padding-left:13px}.pb-com small{color:var(--muted)}
   .pb-lin{cursor:pointer}.pb-lin:hover td{background:var(--surface-2)}.pb-sub{color:var(--muted);font-size:12px}
@@ -45,11 +45,12 @@ const iniMes = (k = 0) => { const d = new Date(); d.setMonth(d.getMonth() - k, 1
 let D = null;
 async function carregar() {
   const e = state.empresa.id;
-  const [cfg, problemas, acoes, pessoas, anexos] = await Promise.all([
+  const [cfg, problemas, acoes, pessoas, anexos, andamentos] = await Promise.all([
     q(sb.from('prob_config').select('*').eq('empresa_id', e).maybeSingle()), q(sb.from('prob_problemas').select('*').eq('empresa_id', e).order('numero', { ascending: false })),
     q(sb.from('prob_acoes').select('*').eq('empresa_id', e).order('prazo')), q(sb.rpc('prob_pessoas', { p_empresa: e })).catch(() => []),
-    q(sb.from('prob_anexos').select('*').eq('empresa_id', e).order('criado_em')).catch(() => [])]);   // sem o SQL 173, a tela segue sem anexos
-  D = { cfg: { ...P.CFG0, ...(cfg || {}) }, problemas, acoes, pessoas: pessoas || [], anexos: anexos || [], porProb: new Map() };
+    q(sb.from('prob_anexos').select('*').eq('empresa_id', e).order('criado_em')).catch(() => []),
+    q(sb.from('prob_andamentos').select('*').eq('empresa_id', e).order('data')).catch(() => [])]);   // sem o SQL 204, a tela segue sem o andamento   // sem o SQL 173, a tela segue sem anexos
+  D = { cfg: { ...P.CFG0, ...(cfg || {}) }, problemas, acoes, pessoas: pessoas || [], anexos: anexos || [], andamentos: andamentos || [], porProb: new Map() };
   for (const a of acoes) (D.porProb.get(a.problema_id) || D.porProb.set(a.problema_id, []).get(a.problema_id)).push(a);
   for (const L of D.porProb.values()) L.sort((a, b) => a.numero - b.numero);
 }
@@ -151,11 +152,17 @@ function linhaAcao(a, hoje, comProblema) {
   const p = prob(a.problema_id), atr = P.acaoAtrasada(a, hoje), falta = P.faltaNo5w2h(a), cp = P.saldoCompensar(a);
   return `<tr data-ac="${a.id}"><td ${comProblema ? 'style="white-space:normal;max-width:190px"' : ''}>${comProblema ? `<a href="#/problemas?id=${a.problema_id}&aba=5w2h" data-ab="${a.problema_id}">nº ${p?.numero ?? ''}</a><div class="pb-sub">${esc(p?.titulo || '')}</div>` : a.numero}</td>
     <td style="min-width:240px;white-space:normal"><b>${esc(a.o_que)}</b>${a.tipo && a.tipo !== 'corretiva' ? ' ' + st('', P.TIPO_ACAO[a.tipo]) : ''}${cp ? `<div class="pb-sub"><span class="pb-w">Compensar</span>R$ ${nv(cp.total)} · compensado R$ ${nv(cp.feito)} · <b class="${cp.saldo ? 'warn' : 'pos'}">${cp.saldo ? 'falta R$ ' + nv(cp.saldo) : 'compensado por inteiro'}</b>${a.doc_compensacao ? ` · ${esc(a.doc_compensacao)}` : ''}</div>` : ''}${a.por_que ? `<div class="pb-sub"><span class="pb-w">Por quê</span>${esc(a.por_que)}</div>` : ''}${a.onde ? `<div class="pb-sub"><span class="pb-w">Onde</span>${esc(a.onde)}</div>` : ''}${a.como ? `<div class="pb-sub"><span class="pb-w">Como</span>${esc(a.como)}</div>` : ''}
-      ${a.evidencia ? `<div class="pb-sub">${a.situacao === 'cancelada' ? 'Motivo' : 'Evidência'}: ${esc(a.evidencia)}</div>` : ''}${(() => { const k = D.anexos.filter(x => x.acao_id === a.id).length; return k ? `<div class="pb-sub"><a href="#" data-anx="${a.problema_id}">${k} anexo(s) de evidência</a></div>` : ''; })()}${falta.length && P.acaoAberta(a) ? `<div class="pb-sub warn">Falta no 5W2H: ${esc(falta.join(', '))}</div>` : ''}</td>
+      ${a.evidencia ? `<div class="pb-sub">${a.situacao === 'cancelada' ? 'Motivo' : 'Evidência'}: ${esc(a.evidencia)}</div>` : ''}${(() => { const k = D.anexos.filter(x => x.acao_id === a.id).length; return k ? `<div class="pb-sub"><a href="#" data-anx="${a.problema_id}">${k} anexo(s) de evidência</a></div>` : ''; })()}${falta.length && P.acaoAberta(a) ? `<div class="pb-sub warn">Falta no 5W2H: ${esc(falta.join(', '))}</div>` : ''}${andamentoHTML(a, p)}</td>
     <td style="white-space:normal;max-width:150px">${esc(a.responsavel_nome)}</td>
     <td class="${atr ? 'neg' : ''}" style="white-space:nowrap">${dateBR(a.prazo)}${a.inicio ? `<div class="pb-sub">início ${dateBR(a.inicio)}</div>` : ''}${atr ? `<div class="pb-sub neg">${P.diasDeAtraso(a, hoje)} dia(s) de atraso</div>` : ''}${a.concluida_em ? `<div class="pb-sub">feita em ${dateBR(a.concluida_em)}</div>` : ''}</td>
     <td class="num">${nv(a.custo_previsto)}${a.custo_real != null ? `<div class="pb-sub">real ${nv(a.custo_real)}</div>` : ''}</td>
     <td>${st('', P.SIT_ACAO[a.situacao])}</td><td><div style="display:grid;grid-template-columns:auto auto;gap:4px;justify-content:end">${botoesAcao(a)}</div></td></tr>`;
+}
+/** diário de andamento da ação (SQL 204): os dois registros mais recentes à vista e os demais recolhidos */
+function andamentoHTML(a, p) {
+  const L = P.andamentosDe(D.andamentos, a.id); if (!L.length) return '';
+  const aberto = p && !['encerrado', 'cancelado'].includes(p.situacao), li = (x) => `<div class="pb-and"><b>${dateBR(x.data)}</b> ${esc(x.texto)} <small>(${esc(x.autor || '—')})</small>${aberto && pode() && (x.autor_id === state.user?.id || conduz(p)) ? ` <button class="pb-andx" data-andx="${x.id}" title="Excluir este registro">×</button>` : ''}</div>`;
+  return `<div class="pb-ands"><span class="pb-w">Andamento</span>${L.length} registro(s)${L.slice(0, 2).map(li).join('')}${L.length > 2 ? `<details><summary>ver os outros ${L.length - 2}</summary>${L.slice(2).map(li).join('')}</details>` : ''}</div>`;
 }
 function botoesAcao(a) {
   const p = prob(a.problema_id); if (!p || !pode() || ['encerrado', 'cancelado'].includes(p.situacao)) return '';
@@ -163,6 +170,7 @@ function botoesAcao(a) {
   if (P.acaoAberta(a) && (meu || c)) { if (a.situacao === 'pendente') B.push(['ini', 'Iniciar']); B.push(['fim', 'Concluir']); }
   if (P.acaoAberta(a)) B.push(['ed', 'Editar']);
   if (P.acaoAberta(a) && c) B.push(['can', 'Cancelar']);
+  if (a.situacao !== 'cancelada') B.push(['and', 'Andamento']);
   if (a.tipo === 'compensacao' && a.situacao !== 'cancelada' && (meu || c)) B.push(['cmp', 'Compensação']);
   if (!P.acaoAberta(a) && c) B.push(['rea', 'Reabrir']);
   return B.map(([k, t]) => `<button class="btn small ${k === 'fim' ? 'primary' : ''}" data-b="${k}">${t}</button>`).join('');
@@ -170,6 +178,8 @@ function botoesAcao(a) {
 function ligarAcoes(el, pintar) {
   $$('[data-ab]', el).forEach(a => a.onclick = (ev) => { ev.preventDefault(); ir(a.dataset.ab, '5w2h'); pintar(); });
   $$('[data-anx]', el).forEach(a => a.onclick = (ev) => { ev.preventDefault(); ir(a.dataset.anx, 'anexos'); pintar(); });
+  $$('[data-andx]', el).forEach(b => b.onclick = async () => { const x = D.andamentos.find(r => r.id === b.dataset.andx); if (!x || !await confirmDialog(`Excluir o andamento de ${dateBR(x.data)}?`)) return;
+    try { await rpc('prob_andamento_excluir', { p_id: x.id }); toast('Registro excluído.'); await recarregar(pintar); } catch (e) { fail(e); } });
   $$('tr[data-ac] [data-b]', el).forEach(b => b.onclick = async () => {
     const a = D.acoes.find(x => x.id === b.closest('tr').dataset.ac), k = b.dataset.b;
     try {
@@ -178,6 +188,7 @@ function ligarAcoes(el, pintar) {
       else if (k === 'rea') { if (await confirmDialog(`Reabrir a ação "${a.o_que}"?`)) { await rpc('prob_acao_reabrir', { p_acao: a.id }); toast('Ação reaberta.'); await recarregar(pintar); } }
       else if (k === 'fim') concluirAcao(a, pintar);
       else if (k === 'cmp') compensarAcao(a, pintar);
+      else if (k === 'and') andamentoAcao(a, pintar);
       else if (k === 'can') cancelarAcao(a, pintar);
     } catch (e) { fail(e); }
   });
@@ -197,6 +208,22 @@ function concluirAcao(a, pintar) {
         const s = await rpc('prob_acao_situacao', { p_acao: a.id, p_situacao: 'concluida', p: { concluida_em: $('[name=d]', el).value, evidencia: $('[name=e]', el).value, ...(cr ? { custo_real: cr } : {}) } });
         close(); toast(s === 'verificacao' ? 'Ação concluída. Todas as ações do plano estão feitas: verifique a eficácia.' : 'Ação concluída.'); await recarregar(pintar); } catch (e) { fail(e); } }; } });
   return m;
+}
+/** registra o que foi feito em uma ação, com a data do fato (pode ser um dia passado) e um documento opcional */
+function andamentoAcao(a, pintar) {
+  const p = prob(a.problema_id), L = P.andamentosDe(D.andamentos, a.id), min = String(p.aberto_em || '').slice(0, 10);
+  modal({ title: `Andamento da ação ${a.numero}`, body: `<p style="margin-top:0"><b>${esc(a.o_que)}</b></p><div class="pb-g">
+      <label class="c2">Data do que foi feito<input type="date" name="d" value="${today()}" max="${today()}" ${min ? `min="${min}"` : ''}></label>
+      <label class="c4">Documento (opcional, até 10 MB cada)<input type="file" name="f" multiple accept="${TIPOS}"></label>
+      <label class="c6">O que foi feito<textarea name="t" rows="4" maxlength="2000" placeholder="Ex.: falei com a transportadora, que concordou em abater R$ 500,00 no CT-e da próxima coleta"></textarea></label></div>
+      ${a.situacao === 'pendente' ? '<p class="muted small" style="margin:8px 0 0">A ação está pendente: ao registrar o andamento, ela passa para <b>em andamento</b>.</p>' : ''}
+      ${L.length ? `<p class="small" style="margin:12px 0 4px"><b>Já registrado (${L.length})</b></p><div style="max-height:180px;overflow:auto">${L.map(x => `<div class="pb-and"><b>${dateBR(x.data)}</b> ${esc(x.texto)} <small>(${esc(x.autor || '—')})</small></div>`).join('')}</div>` : ''}`,
+    foot: '<button class="btn" data-x>Voltar</button><button class="btn primary" data-ok>Registrar</button>',
+    onMount: (el, close) => { $('[data-x]', el).onclick = close; $('[data-ok]', el).onclick = async () => { const t = $('[name=t]', el).value.trim(), arq = [...$('[name=f]', el).files], b = $('[data-ok]', el);
+      try { if (t.length < 3) throw new Error('Descreva o que foi feito.'); if (arq.some(f => f.size > 10 * 1048576)) throw new Error('Cada arquivo pode ter até 10 MB.');
+        b.disabled = true; await rpc('prob_acao_andamento', { p_acao: a.id, p: { data: $('[name=d]', el).value, texto: t } });
+        if (arq.length) await enviarAnexos(p, arq, a.id, null, `Andamento de ${dateBR($('[name=d]', el).value)}`);
+        close(); toast('Andamento registrado.'); await recarregar(pintar); } catch (e) { b.disabled = false; fail(e); } }; } });
 }
 const num = (t) => String(t ?? '').trim().replace(/\./g, '').replace(',', '.');
 /** lança (ou corrige) quanto já foi compensado: a compensação pode sair em mais de um documento, mesmo depois de concluída a ação */
@@ -230,7 +257,7 @@ function tabAcoes(c, pintar) {
     <div class="table-wrap"><table>${CAB_ACOES('Problema')}<tbody>${L.map(a => linhaAcao(a, hoje, true)).join('') || '<tr><td colspan="7" class="empty">Nenhuma ação neste filtro.</td></tr>'}</tbody></table></div>`;
   $$('#pb-fa .chip', c).forEach(x => x.onclick = () => { ui.acoes = x.dataset.f; pintar(); });
   $('#pb-rela', c).onclick = () => abrirRelatorio({ rel: 'Relatório do plano de ação', nome: 'Plano de ação — Análise de Problemas', titulo: 'PLANO DE AÇÃO DOS PROBLEMAS (5W2H)', paisagem: true,
-    corpo: relatorioAcoes(L, prob, hoje, { esc, dateBR }), parametros: [['Filtro', FILTROS_ACOES.find(x => x[0] === ui.acoes)?.[1] || 'Minhas ações'], ['Ações', String(L.length)]],
+    corpo: relatorioAcoes(L, prob, hoje, { esc, dateBR, andamentos: D.andamentos }), parametros: [['Filtro', FILTROS_ACOES.find(x => x[0] === ui.acoes)?.[1] || 'Minhas ações'], ['Ações', String(L.length)]],
     rodape: 'Base: Painéis › Análise de Problemas (PAI013), aba Plano de ação.' });
   ligarAcoes(c, pintar);
 }
@@ -529,6 +556,8 @@ function imprimir(p, A) {
         A.map(a => [a.numero, (P.TIPO_ACAO[a.tipo] || P.TIPO_ACAO.corretiva)[0], esc(a.o_que), esc(a.por_que || '—'), esc(a.onde || '—'), `${a.inicio ? dateBR(a.inicio) + ' a ' : ''}${dateBR(a.prazo)}`, esc(a.responsavel_nome), esc(a.como || '—'), 'R$ ' + nv(a.custo_previsto), P.SIT_ACAO[a.situacao][0] + (a.concluida_em ? ' em ' + dateBR(a.concluida_em) : '')]))}
       <p>${pr.feitas} de ${pr.total} ação(ões) concluída(s) · custo previsto R$ ${nv(pr.previsto)}${pr.real ? ` · custo real R$ ${nv(pr.real)}` : ''}</p>
       ${P.compensacao(A).n ? `<p><b>Compensação de valores</b></p>${T(['Ação', 'O quê', 'A compensar (R$)', 'Compensado (R$)', 'Falta (R$)', 'Documento que compensa'], A.filter(a => P.saldoCompensar(a)).map(a => { const s = P.saldoCompensar(a); return [a.numero, esc(a.o_que), nv(s.total), nv(s.feito), nv(s.saldo), esc(a.doc_compensacao || '—')]; }))}` : ''}
+      ${(() => { const R = A.flatMap(a => P.andamentosDe(D.andamentos, a.id).map(x => ({ ...x, n: a.numero, o: a.o_que }))).sort((x, y) => String(x.data).localeCompare(String(y.data)) || String(x.criado_em || '').localeCompare(String(y.criado_em || '')));
+        return R.length ? `<p><b>Diário de andamento das ações</b></p>${T(['Data', 'Ação', 'O que foi feito', 'Registrado por'], R.map(x => [dateBR(x.data), `${x.n} · ${esc(x.o)}`, esc(x.texto), esc(x.autor || '—')]))}` : ''; })()}
       <h2>${G ? 6 : 5}. Eficácia</h2><p>${p.eficacia ? `${p.eficacia === 'eficaz' ? 'Ações eficazes' : 'Ações não eficazes'}${p.eficacia_em ? ' em ' + dateBR(p.eficacia_em) : ''}. ${esc(p.eficacia_obs || '')}` : 'Ainda não verificada.'}</p>
       ${anexosDe(p.id).length ? `<h2>${G ? 7 : 6}. Anexos</h2>${T(['Arquivo', 'Descrição', 'Ligado a', 'Enviado por', 'Quando'], anexosDe(p.id).map(a => [esc(a.nome), esc(a.descricao || '—'), esc(P.anexoLigadoA(a, A)), esc(a.criado_por_nome || '—'), hora(a.criado_em)]))}` : ''}
       <div class="ass"><div>Responsável pelo problema</div><div>Aprovação</div></div>`, rodape: 'Base: Análise de Problemas da plataforma (Pareto, Ishikawa, 5 Porquês e 5W2H)' });

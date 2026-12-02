@@ -397,6 +397,8 @@ export const FIGS = [
   ['analise-problemas', 'problemas?id=pb6&aba=ishikawa', '### 5.2', 'Ishikawa de um problema fiscal, com as categorias do modelo administrativo'],
   ['analise-problemas', 'problemas?id=pb6&aba=5w2h', '### 5.6', 'Ação de compensação: o valor a compensar, o que já foi compensado e o que falta'],
   ['analise-problemas', 'problemas?id=pb6&aba=ishikawa', '### 5.5', 'Documentos desta análise: os arquivos anexados no Ishikawa, com a descrição de cada um', 'scroll:#pb-fx'],
+  ['analise-problemas', 'problemas?id=pb6&aba=5w2h', '### 5.7', 'Diário de andamento: os registros na linha da ação, com a data, o que foi feito e quem registrou', 'scroll:tr[data-ac=pa8]'],
+  ['analise-problemas', 'problemas?id=pb6&aba=5w2h', '### 5.7', 'Registrar andamento: a data do que foi feito, a descrição e um documento opcional', 'click:tr[data-ac=pa8] [data-b=and]'],
   ['rma', 'rma', '## 4.', 'RMA: meses de competência, prazos e os documentos do mês com a situação de cada um'],
   ['rma', 'rma', '### 3.1', 'Parâmetros do RMA: ativação, sigla dos arquivos, primeiro mês, prazo, processo e quem recebe', 'click:#rm-par'],
   ['rma', 'rma', '### 3.2', 'Documentos pedidos: a lista que forma o pacote de cada mês', 'click:#rm-docs'],

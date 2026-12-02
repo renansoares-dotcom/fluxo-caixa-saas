@@ -1,7 +1,7 @@
 ---
 titulo: Análise de Problemas — Pareto, Ishikawa, 5 Porquês e 5W2H
 tela: Painéis › Análise de Problemas (PAI013)
-versao: 1.4
+versao: 1.5
 atualizado: 2026-12-02
 ---
 ## 1. Para que serve
@@ -193,6 +193,8 @@ Andamento de cada ação:
 | Botão | Quem usa | Efeito |
 |---|---|---|
 | **Iniciar** | Responsável pela ação ou quem conduz | Ação em andamento |
+| **Andamento** | Quem participa | Registra o que foi feito, com a data e um documento opcional (seção 5.7) |
+| **Compensação** | Responsável pela ação ou quem conduz | Só nas ações de compensação: atualiza o valor compensado e o documento (seção 5.6) |
 | **Concluir** | Responsável pela ação ou quem conduz | Pede a data, a evidência do que foi feito e o custo real. Aceita foto ou documento da evidência |
 | **Editar** | Quem participa | Altera a ação em aberto. Mudança de prazo fica no diário |
 | **Cancelar** | Quem conduz | Pede o motivo |
@@ -252,9 +254,32 @@ A linha da ação e a barra do plano mostram **quanto falta compensar**. O diár
 
 Atenção: a plataforma **registra e acompanha** a compensação. Ela não emite, não altera e não lança documento fiscal nem contábil. Combine com a contabilidade a forma correta de documentar o acerto antes de emitir o documento com valor menor.
 
+### 5.7 Diário de andamento das ações
+
+Use o botão **Andamento**, na linha da ação, para registrar o que vai sendo feito até a ação ficar pronta: a ligação, a reunião, o documento emitido, a resposta que chegou.
+
+![Figura 12 — Diário de andamento: os registros na linha da ação, com a data, o que foi feito e quem registrou (dados fictícios)](img/analise-problemas-15.jpg)
+
+1. Clique em **Andamento**.
+2. Confira a **data do que foi feito**. Ela vem com o dia de hoje e aceita um dia passado, desde a abertura do problema.
+3. Escreva **o que foi feito** (até 2.000 letras).
+4. Se houver, anexe o **documento**. Ele entra como evidência da ação.
+5. Clique em **Registrar**.
+
+![Figura 13 — Registrar andamento: a data do que foi feito, a descrição e um documento opcional (dados fictícios)](img/analise-problemas-16.jpg)
+
+- A linha da ação mostra os dois registros mais recentes; **ver os outros** abre os demais.
+- A ação **pendente** passa para **em andamento** no primeiro registro.
+- O responsável pelo problema e o responsável pela ação recebem aviso.
+- Qualquer participante registra. Só quem escreveu ou quem conduz o problema exclui um registro (o **×** ao lado), e a exclusão fica no diário do problema.
+- O relatório da ficha e o do Plano de ação trazem o **Diário de andamento das ações**, em ordem de data.
+- Com o problema encerrado, o andamento fica preservado e não aceita registro novo.
+
+Diferença para a aba **Diário**: o Diário é do problema inteiro, com os comentários da equipe e tudo o que a plataforma anota sozinha. O andamento pertence a uma ação e tem a data em que a coisa aconteceu.
+
 ## 6. Verificar a eficácia e encerrar
 
-![Figura 12 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
+![Figura 14 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
 
 Aba **Eficácia e encerramento** da ficha.
 
@@ -276,7 +301,7 @@ A aba **Diário** guarda os comentários da equipe e tudo o que a plataforma reg
 
 ## 7. Plano de ação de todos os problemas
 
-![Figura 13 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
+![Figura 15 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
 
 A aba **Plano de ação** junta as ações de todos os problemas em aberto.
 
@@ -291,7 +316,7 @@ Os botões são os mesmos da ficha. O número do problema leva à ficha dele.
 
 ## 8. Pareto fora de um problema
 
-![Figura 14 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
+![Figura 16 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
 
 A aba **Pareto** serve para descobrir onde está a maior perda antes de abrir qualquer problema.
 
@@ -309,7 +334,7 @@ Cada aba tem o botão **Gerar relatório**, que abre o PDF no padrão da platafo
 | Onde | O que o relatório traz |
 |---|---|
 | Aba **Problemas** | Resumo (em aberto, graves, vencidos, sem plano, aguardando eficácia, encerrados, ações atrasadas, tempo médio e custo), a lista dos problemas com a causa raiz e o andamento das ações, e a contagem por área e por gravidade |
-| Aba **Plano de ação** | Resumo, o plano 5W2H de todas as ações do filtro, com o tipo e os dias de atraso, a **compensação de valores** (a compensar, compensado e o que falta, por ação) e o total por responsável |
+| Aba **Plano de ação** | Resumo, o plano 5W2H de todas as ações do filtro, com o tipo e os dias de atraso, o **diário de andamento das ações**, a **compensação de valores** (a compensar, compensado e o que falta, por ação) e o total por responsável |
 | Aba **Pareto** | O que foi medido, o gráfico, a frase de leitura e a tabela dos itens com os prioritários |
 | **Ficha do problema** | O problema completo: identificação, Pareto, Ishikawa, 5 Porquês, plano 5W2H, eficácia, anexos e campos de assinatura |
 
@@ -360,6 +385,9 @@ Na verificação, responda que as ações não foram eficazes. O problema volta 
 **Qual a diferença para os 5 porquês da RNC?**
 A RNC da Qualidade trata o material não conforme e continua com os seus 5 porquês. Use **Analisar o problema** na RNC quando o caso pedir o Ishikawa e um plano de ação com vários responsáveis. O que já foi escrito na RNC vai para o problema; o que for escrito depois no problema não volta para a RNC.
 
+**Como registro o que vou fazendo em uma ação?**
+Pelo botão **Andamento**, na linha da ação (seção 5.7). Cada registro tem a data do fato e sai no relatório.
+
 **Onde anexo o documento que comprova a análise?**
 Na própria aba da análise, no quadro **Documentos desta análise**. A aba Anexos mostra tudo junto.
 
@@ -387,3 +415,4 @@ Sim, nos Parâmetros. As causas já lançadas em uma categoria que deixou de exi
 | 1.2 | 02/12/2026 | Botão **Gerar relatório** nas abas Problemas, Plano de ação e Pareto, com o que está na tela e o filtro impresso (seção 9). Na ficha, o botão Imprimir passou a se chamar Gerar relatório. |
 | 1.3 | 02/12/2026 | Modelos do Ishikawa por área: as áreas administrativas (Financeiro, Fiscal, Comercial, Compras e RH) passam a usar Processo, Pessoas, Sistema, Informação e documentos, Regras e políticas e Terceiros, ajustáveis nos Parâmetros. Tipo da ação (corretiva, preventiva e compensação) e acompanhamento da compensação de valores (seção 5.6). |
 | 1.4 | 02/12/2026 | Documentos em cada análise: Pareto, Ishikawa, 5 Porquês, 5W2H e Eficácia ganharam o quadro **Documentos desta análise**, com descrição do arquivo. A aba Anexos reúne tudo e permite mudar o anexo de análise (seção 5.5). |
+| 1.5 | 02/12/2026 | Diário de andamento das ações: botão **Andamento** em cada ação do 5W2H, com a data do que foi feito, a descrição e um documento opcional; os registros aparecem na linha da ação e nos relatórios (seção 5.7). |

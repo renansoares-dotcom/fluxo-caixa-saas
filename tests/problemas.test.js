@@ -169,3 +169,19 @@ test('anexos por análise: cada ferramenta lista os seus; a evidência de ação
   assert.deepEqual(Object.keys(P.ETAPAS_ANEXO), ['pareto', 'ishikawa', 'porques', '5w2h', 'eficacia']);
   assert.deepEqual(P.ETAPA_DA_ABA, { pareto: 'pareto', ishikawa: 'ishikawa', porques: 'porques', '5w2h': '5w2h', fechar: 'eficacia' });
 });
+
+test('diário de andamento das ações: ordem, dias sem andamento e o relatório (SQL 204)', async () => {
+  const AND = [{ id: 1, acao_id: 'a', data: '2026-11-28', criado_em: '2026-11-28T10:00:00Z', texto: 'Liguei', autor: 'Marcos' }, { id: 2, acao_id: 'a', data: '2026-12-01', criado_em: '2026-12-01T09:00:00Z', texto: 'CT-e emitido', autor: 'Renata' },
+    { id: 3, acao_id: 'a', data: '2026-12-01', criado_em: '2026-12-01T15:00:00Z', texto: 'Conferido', autor: 'Renata' }, { id: 4, acao_id: 'b', data: '2026-11-30', texto: 'Outra ação', autor: 'Carlos' }];
+  assert.deepEqual(P.andamentosDe(AND, 'a').map(x => x.id), [3, 2, 1]); assert.deepEqual(P.andamentosDe(AND, 'z'), []); assert.deepEqual(P.andamentosDe(undefined, 'a'), []);
+  assert.equal(P.diasSemAndamento(AND, { id: 'a', situacao: 'em_andamento' }, '2026-12-04'), 3); assert.equal(P.diasSemAndamento(AND, { id: 'a', situacao: 'concluida' }, '2026-12-04'), null);
+  assert.equal(P.diasSemAndamento(AND, { id: 'z', situacao: 'pendente' }, '2026-12-04'), null); assert.equal(P.diasSemAndamento(AND, { id: 'b', situacao: 'pendente' }, '2026-11-30'), 0);
+  const { relatorioAcoes } = await import('../js/lib/problemas-relatorio.js');
+  const o = { esc: (s) => String(s ?? ''), dateBR: (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : ''), andamentos: AND }, sec = (h) => [...h.matchAll(/<h2>(\d+)\. ([^<]+)<\/h2>/g)].map(m => m[1] + ' ' + m[2]);
+  const AC = [{ id: 'a', problema_id: 'p', numero: 1, o_que: 'Compensar', prazo: '2026-12-20', responsavel_nome: 'Marcos', situacao: 'em_andamento' }], probDe = () => ({ numero: 12, titulo: 'CT-e a maior' });
+  const r = relatorioAcoes(AC, probDe, '2026-12-02', o);
+  assert.deepEqual(sec(r), ['1 Resumo', '2 Plano de ação 5W2H', '3 Diário de andamento das ações', '4 Por responsável']);
+  assert.ok(r.indexOf('Liguei') < r.indexOf('CT-e emitido') && r.indexOf('CT-e emitido') < r.indexOf('Conferido'), 'em ordem de data'); assert.doesNotMatch(r, /Outra ação/);
+  assert.match(r, /<td>28\/11\/2026<\/td><td>12<\/td><td>1 · Compensar<\/td><td>Liguei<\/td><td>Marcos<\/td>/);
+  assert.deepEqual(sec(relatorioAcoes(AC, probDe, '2026-12-02', { ...o, andamentos: [] })), ['1 Resumo', '2 Plano de ação 5W2H', '3 Por responsável']);
+});

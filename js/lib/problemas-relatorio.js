@@ -39,6 +39,10 @@ export function relatorioAcoes(L, probDe, hoje, o) {
       return `<tr><td>${p ? `${esc(String(p.numero))} · ${esc(p.titulo)}` : '—'}</td><td>${esc(String(a.numero ?? ''))}</td><td>${esc((P.TIPO_ACAO[a.tipo] || P.TIPO_ACAO.corretiva)[0])}</td><td>${esc(a.o_que || '')}</td><td>${esc(a.por_que || '—')}</td><td>${esc(a.onde || '—')}</td>
         <td>${a.inicio ? dateBR(a.inicio) + ' a ' : ''}${dateBR(a.prazo)}</td><td>${esc(a.responsavel_nome || '—')}</td><td>${esc(a.como || '—')}</td><td class="n">${nv(a.custo_previsto)}</td>
         <td>${esc((P.SIT_ACAO[a.situacao] || [a.situacao])[0])}${a.concluida_em ? ' em ' + dateBR(a.concluida_em) : d ? ` (${d} dia(s) de atraso)` : ''}</td></tr>`; }), 'Nenhuma ação neste filtro.'));
+  const AND = (o.andamentos || []), ids = new Set(L.map(a => a.id)), RA = AND.filter(x => ids.has(x.acao_id)).sort((x, y) => String(x.data).localeCompare(String(y.data)) || String(x.criado_em || '').localeCompare(String(y.criado_em || '')));
+  if (RA.length) out.push(h('Diário de andamento das ações'), tab([['Data', 0], ['Problema', 0], ['Ação', 0], ['O que foi feito', 0], ['Registrado por', 0]],
+    RA.map(x => { const a = L.find(k => k.id === x.acao_id), p = probDe(a.problema_id);
+      return `<tr><td>${dateBR(x.data)}</td><td>${p ? esc(String(p.numero)) : '—'}</td><td>${esc(String(a.numero ?? ''))} · ${esc(a.o_que || '')}</td><td>${esc(x.texto)}</td><td>${esc(x.autor || '—')}</td></tr>`; })));
   const C = L.filter(a => P.saldoCompensar(a)), cs = P.compensacao(L);
   if (C.length) out.push(h('Compensação de valores'), `<p>A compensar: R$ ${nv(cs.total)}; já compensado: R$ ${nv(cs.feito)}; falta compensar: R$ ${nv(cs.saldo)}.</p>`,
     tab([['Problema', 0], ['Ação', 0], ['O quê', 0], ['A compensar (R$)', 1], ['Compensado (R$)', 1], ['Falta (R$)', 1], ['Documento que compensa', 0], ['Situação', 0]],

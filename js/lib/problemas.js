@@ -162,6 +162,14 @@ export const nomeDeArquivo = (nome) => String(nome ?? 'arquivo').normalize('NFD'
 
 /* ---------------------------------------------------------------- 5W2H e andamento */
 
+/** andamentos de uma ação (SQL 204), do mais recente para o mais antigo: pela data do fato e, no mesmo dia, pelo registro */
+export const andamentosDe = (lista = [], acaoId) => lista.filter(x => x.acao_id === acaoId).sort((a, b) => String(b.data).localeCompare(String(a.data)) || String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+/** dias desde o último andamento de uma ação em aberto (null se nunca teve ou se a ação não está aberta) */
+export function diasSemAndamento(lista, a, hoje = new Date().toISOString().slice(0, 10)) {
+  if (!(a.situacao === 'pendente' || a.situacao === 'em_andamento')) return null;
+  const u = andamentosDe(lista, a.id)[0]; if (!u) return null;
+  return Math.max(0, Math.round((Date.parse(hoje) - Date.parse(String(u.data).slice(0, 10))) / 86400000));
+}
 export const acaoAberta = (a) => a.situacao === 'pendente' || a.situacao === 'em_andamento';
 export const acaoAtrasada = (a, hoje) => acaoAberta(a) && !!a.prazo && String(a.prazo).slice(0, 10) < hoje;
 export const diasDeAtraso = (a, hoje) => acaoAtrasada(a, hoje) ? Math.round((Date.parse(hoje) - Date.parse(String(a.prazo).slice(0, 10))) / 86400000) : 0;

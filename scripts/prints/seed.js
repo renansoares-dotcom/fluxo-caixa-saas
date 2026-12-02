@@ -2768,6 +2768,12 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
   Object.assign(PAR, { entregas_atraso: [['SUPERMERCADOS BOA COMPRA LTDA', 9, 9], ['ATACADO SERTÃO LTDA', 6, 6], ['FARMÁCIAS SAÚDE MAIS S.A.', 3, 3], ['MERCADINHO DO BAIRRO ME', 2, 2], ['PADARIA PÃO QUENTE LTDA', 1, 1]],
     ocorrencias: [['Cliente ausente', 11, 11], ['Endereço errado', 6, 6], ['Recusa da mercadoria', 4, 4], ['Avaria', 3, 3], ['Problema no veículo', 2, 2]],
     atraso_fornecedor: [['PETROQUÍMICA NORTE S.A.', 7, 7], ['TINTAS GRÁFICAS LTDA', 4, 4], ['EMBALAGENS PAPELÃO ME', 2, 2], ['ADITIVOS BRASIL LTDA', 1, 1]] });
+  DB.prob_andamentos = [
+    { id: 'pn1', empresa_id: E, problema_id: 'pb6', acao_id: 'pa8', data: d(-5), texto: 'Reunião por telefone com a Rota Sul: reconheceram a diferença de R$ 1.250,00 e aceitaram compensar nos próximos fretes.', autor: 'Marcos Tavares', autor_id: 'u4', criado_em: d(-5) + 'T14:00:00Z' },
+    { id: 'pn2', empresa_id: E, problema_id: 'pb6', acao_id: 'pa8', data: d(-4), texto: 'Acordo de compensação assinado e enviado à contabilidade, que confirmou a forma de registrar o acerto.', autor: 'Marcos Tavares', autor_id: 'u4', criado_em: d(-4) + 'T15:10:00Z' },
+    { id: 'pn3', empresa_id: E, problema_id: 'pb6', acao_id: 'pa8', data: d(-1), texto: 'CT-e 4821 emitido com abatimento de R$ 500,00. Faltam R$ 750,00.', autor: 'Renata Alves', autor_id: 'u1', criado_em: d(-1) + 'T12:20:00Z' },
+    { id: 'pn4', empresa_id: E, problema_id: 'pb1', acao_id: 'pa2', data: d(-6), texto: 'Desenho do gabarito aprovado pela manutenção; material comprado.', autor: 'Renata Alves', autor_id: 'u1', criado_em: d(-6) + 'T13:00:00Z' }];
+  window.RPC.prob_acao_andamento = () => 'pn9'; window.RPC.prob_andamento_excluir = () => null;
   window.RPC.prob_anexar = () => 'px9'; window.RPC.prob_anexo_excluir = () => null;
   window.RPC.prob_pessoas = () => PES.map(([user_id, nome, papel]) => ({ user_id, nome, papel }));
   window.RPC.prob_pareto = (a) => (PAR[a.p_fonte] || []).map(([nome, valor, qtd]) => ({ nome, valor, qtd }));
