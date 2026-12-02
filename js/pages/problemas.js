@@ -26,7 +26,7 @@ const CSS = `<style>
   .pb-cat h4{margin:0 0 6px;font-size:13px;color:var(--primary)}.pb-ca{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:3px 0}.pb-ca span{flex:1;overflow-wrap:anywhere}
   .pb-ca.pv span{font-weight:600;color:var(--warn)}.pb-ca button,.pb-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:14px}
   .pb-cad{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface)}.pb-pq{display:grid;grid-template-columns:78px 1fr;gap:6px;align-items:center;margin:4px 0}
-  .pb-pq label{font-size:12px;color:var(--muted);font-weight:600}.pb-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pb-g .c2{grid-column:span 2}.pb-g .c3{grid-column:span 3}.pb-g .c4{grid-column:span 4}.pb-g .c6{grid-column:span 6}
+  .pb-pq label{font-size:12px;color:var(--muted);font-weight:600}.pb-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pb-g [hidden]{display:none!important}.pb-g .c2{grid-column:span 2}.pb-g .c3{grid-column:span 3}.pb-g .c4{grid-column:span 4}.pb-g .c6{grid-column:span 6}
   .pb-w{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;text-align:center;margin-right:4px}
   .pb-com{border-left:3px solid var(--border);padding:4px 0 4px 10px;margin:0 0 10px}.pb-com.sis{border-color:transparent;color:var(--muted);font-size:12px;padding-left:13px}.pb-com small{color:var(--muted)}
   .pb-lin{cursor:pointer}.pb-lin:hover td{background:var(--surface-2)}.pb-sub{color:var(--muted);font-size:12px}
@@ -148,9 +148,9 @@ function tabProblemas(c, pintar) {
 }
 
 function linhaAcao(a, hoje, comProblema) {
-  const p = prob(a.problema_id), atr = P.acaoAtrasada(a, hoje), falta = P.faltaNo5w2h(a);
+  const p = prob(a.problema_id), atr = P.acaoAtrasada(a, hoje), falta = P.faltaNo5w2h(a), cp = P.saldoCompensar(a);
   return `<tr data-ac="${a.id}"><td ${comProblema ? 'style="white-space:normal;max-width:190px"' : ''}>${comProblema ? `<a href="#/problemas?id=${a.problema_id}&aba=5w2h" data-ab="${a.problema_id}">nº ${p?.numero ?? ''}</a><div class="pb-sub">${esc(p?.titulo || '')}</div>` : a.numero}</td>
-    <td style="min-width:240px;white-space:normal"><b>${esc(a.o_que)}</b>${a.por_que ? `<div class="pb-sub"><span class="pb-w">Por quê</span>${esc(a.por_que)}</div>` : ''}${a.onde ? `<div class="pb-sub"><span class="pb-w">Onde</span>${esc(a.onde)}</div>` : ''}${a.como ? `<div class="pb-sub"><span class="pb-w">Como</span>${esc(a.como)}</div>` : ''}
+    <td style="min-width:240px;white-space:normal"><b>${esc(a.o_que)}</b>${a.tipo && a.tipo !== 'corretiva' ? ' ' + st('', P.TIPO_ACAO[a.tipo]) : ''}${cp ? `<div class="pb-sub"><span class="pb-w">Compensar</span>R$ ${nv(cp.total)} · compensado R$ ${nv(cp.feito)} · <b class="${cp.saldo ? 'warn' : 'pos'}">${cp.saldo ? 'falta R$ ' + nv(cp.saldo) : 'compensado por inteiro'}</b>${a.doc_compensacao ? ` · ${esc(a.doc_compensacao)}` : ''}</div>` : ''}${a.por_que ? `<div class="pb-sub"><span class="pb-w">Por quê</span>${esc(a.por_que)}</div>` : ''}${a.onde ? `<div class="pb-sub"><span class="pb-w">Onde</span>${esc(a.onde)}</div>` : ''}${a.como ? `<div class="pb-sub"><span class="pb-w">Como</span>${esc(a.como)}</div>` : ''}
       ${a.evidencia ? `<div class="pb-sub">${a.situacao === 'cancelada' ? 'Motivo' : 'Evidência'}: ${esc(a.evidencia)}</div>` : ''}${(() => { const k = D.anexos.filter(x => x.acao_id === a.id).length; return k ? `<div class="pb-sub"><a href="#" data-anx="${a.problema_id}">${k} anexo(s) de evidência</a></div>` : ''; })()}${falta.length && P.acaoAberta(a) ? `<div class="pb-sub warn">Falta no 5W2H: ${esc(falta.join(', '))}</div>` : ''}</td>
     <td style="white-space:normal;max-width:150px">${esc(a.responsavel_nome)}</td>
     <td class="${atr ? 'neg' : ''}" style="white-space:nowrap">${dateBR(a.prazo)}${a.inicio ? `<div class="pb-sub">início ${dateBR(a.inicio)}</div>` : ''}${atr ? `<div class="pb-sub neg">${P.diasDeAtraso(a, hoje)} dia(s) de atraso</div>` : ''}${a.concluida_em ? `<div class="pb-sub">feita em ${dateBR(a.concluida_em)}</div>` : ''}</td>
@@ -163,6 +163,7 @@ function botoesAcao(a) {
   if (P.acaoAberta(a) && (meu || c)) { if (a.situacao === 'pendente') B.push(['ini', 'Iniciar']); B.push(['fim', 'Concluir']); }
   if (P.acaoAberta(a)) B.push(['ed', 'Editar']);
   if (P.acaoAberta(a) && c) B.push(['can', 'Cancelar']);
+  if (a.tipo === 'compensacao' && a.situacao !== 'cancelada' && (meu || c)) B.push(['cmp', 'Compensação']);
   if (!P.acaoAberta(a) && c) B.push(['rea', 'Reabrir']);
   return B.map(([k, t]) => `<button class="btn small ${k === 'fim' ? 'primary' : ''}" data-b="${k}">${t}</button>`).join('');
 }
@@ -176,6 +177,7 @@ function ligarAcoes(el, pintar) {
       else if (k === 'ed') formAcao(prob(a.problema_id), a, pintar);
       else if (k === 'rea') { if (await confirmDialog(`Reabrir a ação "${a.o_que}"?`)) { await rpc('prob_acao_reabrir', { p_acao: a.id }); toast('Ação reaberta.'); await recarregar(pintar); } }
       else if (k === 'fim') concluirAcao(a, pintar);
+      else if (k === 'cmp') compensarAcao(a, pintar);
       else if (k === 'can') cancelarAcao(a, pintar);
     } catch (e) { fail(e); }
   });
@@ -183,16 +185,30 @@ function ligarAcoes(el, pintar) {
 function concluirAcao(a, pintar) {
   const m = modal({ title: `Concluir a ação ${a.numero}`, narrow: true, body: `<p style="margin-top:0"><b>${esc(a.o_que)}</b></p><div class="pb-g">
       <label class="c3">Concluída em<input type="date" name="d" value="${today()}" max="${today()}"></label><label class="c3">Custo real (R$)<input name="c" inputmode="decimal" placeholder="${nv(a.custo_previsto)}"></label>
+      ${a.tipo === 'compensacao' ? `<label class="c3">Valor já compensado (R$)<input name="vf" inputmode="decimal" value="${a.valor_compensado != null ? nv(a.valor_compensado) : ''}" placeholder="de R$ ${nv(a.valor_compensar)}"></label><label class="c3">Documento que compensou<input name="dc" maxlength="200" value="${esc(a.doc_compensacao || '')}" placeholder="Ex.: CT-e 1234 de 10/12"></label>` : ''}
       <label class="c6">Evidência do que foi feito<textarea name="e" rows="3" placeholder="Ex.: peça trocada, procedimento revisado e treinado, ata da reunião"></textarea></label>
       <label class="c6">Foto ou documento da evidência (opcional, até 10 MB cada)<input type="file" name="f" multiple accept="${TIPOS}"></label></div>`,
     foot: '<button class="btn" data-x>Voltar</button><button class="btn primary" data-ok>Concluir a ação</button>',
     onMount: (el, close) => { $('[data-x]', el).onclick = close; $('[data-ok]', el).onclick = async () => {
       const cr = $('[name=c]', el).value.trim().replace(/\./g, '').replace(',', '.');
       try { const arq = [...$('[name=f]', el).files]; if (arq.some(f => f.size > 10 * 1048576)) throw new Error('Cada arquivo pode ter até 10 MB.');
+        if (a.tipo === 'compensacao') await rpc('prob_acao_tipo', { p_acao: a.id, p: { tipo: 'compensacao', valor_compensar: a.valor_compensar, valor_compensado: num($('[name=vf]', el).value), doc_compensacao: $('[name=dc]', el).value } });
         if (arq.length) await enviarAnexos(prob(a.problema_id), arq, a.id);   // o arquivo entra antes: depois de concluída a ação, o problema pode estar em verificação
         const s = await rpc('prob_acao_situacao', { p_acao: a.id, p_situacao: 'concluida', p: { concluida_em: $('[name=d]', el).value, evidencia: $('[name=e]', el).value, ...(cr ? { custo_real: cr } : {}) } });
         close(); toast(s === 'verificacao' ? 'Ação concluída. Todas as ações do plano estão feitas: verifique a eficácia.' : 'Ação concluída.'); await recarregar(pintar); } catch (e) { fail(e); } }; } });
   return m;
+}
+const num = (t) => String(t ?? '').trim().replace(/\./g, '').replace(',', '.');
+/** lança (ou corrige) quanto já foi compensado: a compensação pode sair em mais de um documento, mesmo depois de concluída a ação */
+function compensarAcao(a, pintar) {
+  const s = P.saldoCompensar(a);
+  modal({ title: `Compensação da ação ${a.numero}`, narrow: true, body: `<p style="margin-top:0"><b>${esc(a.o_que)}</b></p><p class="muted small">A compensar: R$ ${nv(s.total)} · falta R$ ${nv(s.saldo)}</p><div class="pb-g">
+      <label class="c3">Valor a compensar (R$)<input name="vc" inputmode="decimal" value="${nv(a.valor_compensar)}"></label><label class="c3">Valor já compensado (R$)<input name="vf" inputmode="decimal" value="${a.valor_compensado != null ? nv(a.valor_compensado) : ''}"></label>
+      <label class="c6">Documento(s) que compensaram<input name="dc" maxlength="200" value="${esc(a.doc_compensacao || '')}" placeholder="Ex.: CT-e 1234 de 10/12; CT-e 1260 de 20/12"></label></div>`,
+    foot: '<button class="btn" data-x>Voltar</button><button class="btn primary" data-ok>Salvar</button>',
+    onMount: (el, close) => { $('[data-x]', el).onclick = close; $('[data-ok]', el).onclick = async () => {
+      try { await rpc('prob_acao_tipo', { p_acao: a.id, p: { tipo: 'compensacao', valor_compensar: num($('[name=vc]', el).value), valor_compensado: num($('[name=vf]', el).value), doc_compensacao: $('[name=dc]', el).value } });
+        close(); toast('Compensação salva.'); await recarregar(pintar); } catch (e) { fail(e); } }; } });
 }
 function cancelarAcao(a, pintar) {
   modal({ title: `Cancelar a ação ${a.numero}`, narrow: true, body: `<p style="margin-top:0"><b>${esc(a.o_que)}</b></p><label>Motivo do cancelamento<textarea name="e" rows="3"></textarea></label>`,
@@ -266,8 +282,9 @@ function tabPareto(c, pintar, root) {
 function tabParam(c, pintar) {
   const g = D.cfg;
   c.innerHTML = `<div class="card"><h3 style="margin-top:0">Parâmetros da Análise de Problemas</h3><form id="pb-pf" class="pb-g">
-      <label class="c3">Categorias do Ishikawa (uma por linha, de 3 a 10)<textarea name="cat" rows="7">${esc((g.categorias || []).join('\n'))}</textarea></label>
+      <label class="c3">Categorias gerais do Ishikawa (uma por linha, de 3 a 10)<textarea name="cat" rows="7">${esc((g.categorias || []).join('\n'))}</textarea></label>
       <label class="c3">Áreas (uma por linha)<textarea name="ar" rows="7">${esc((g.areas || []).join('\n'))}</textarea></label>
+      <label class="c6">Modelos do Ishikawa por área — uma área por linha, no formato <b>Área: categoria; categoria; categoria</b> (de 3 a 10). A área que não estiver aqui usa as categorias gerais.<textarea name="mod" rows="6" spellcheck="false">${esc(P.modelosTexto(g.categorias_por_area))}</textarea></label>
       <label class="c2">Lembrar o responsável antes do prazo (dias)<input name="dias" type="number" min="0" max="30" value="${g.dias_aviso}"></label>
       <label class="c2">Corte do Pareto (% acumulado)<input name="corte" type="number" min="50" max="95" value="${+g.pareto_corte}"></label><div class="c2"></div>
       <label class="pb-chk c6"><input type="checkbox" name="at" ${g.avisar_atraso ? 'checked' : ''}> Cobrar a ação atrasada (no dia seguinte ao prazo e depois toda segunda-feira), avisando o responsável pela ação e o responsável pelo problema</label>
@@ -276,7 +293,10 @@ function tabParam(c, pintar) {
       <label class="pb-chk c6"><input type="checkbox" name="ef" ${g.exige_eficacia ? 'checked' : ''}> Só encerrar com a eficácia verificada (se as ações não resolveram, o problema volta para a análise)</label>
       <div class="c6"><button class="btn primary">Salvar parâmetros</button></div></form></div>`;
   $('#pb-pf', c).onsubmit = async (ev) => { ev.preventDefault(); const f = ev.target, lin = (t) => t.value.split('\n').map(x => x.trim()).filter(Boolean);
-    try { await rpc('prob_config_salvar', { p_empresa: state.empresa.id, p: { categorias: lin(f.cat), areas: lin(f.ar), dias_aviso: +f.dias.value, pareto_corte: +f.corte.value, avisar_atraso: f.at.checked, exige_causa: f.ca.checked, exige_acao: f.ac.checked, exige_eficacia: f.ef.checked } });
+    try { const mod = P.modelosDoTexto(f.mod.value), fora = Object.keys(mod).filter(a => !lin(f.ar).includes(a));
+      if (fora.length) throw new Error(`O modelo cita área que não está na lista de áreas: ${fora.join(', ')}.`);
+      await rpc('prob_config_salvar', { p_empresa: state.empresa.id, p: { categorias: lin(f.cat), areas: lin(f.ar), dias_aviso: +f.dias.value, pareto_corte: +f.corte.value, avisar_atraso: f.at.checked, exige_causa: f.ca.checked, exige_acao: f.ac.checked, exige_eficacia: f.ef.checked } });
+      await rpc('prob_modelos_salvar', { p_empresa: state.empresa.id, p: mod });
       toast('Parâmetros salvos.'); await recarregar(pintar); } catch (e) { fail(e); } };
 }
 
@@ -348,9 +368,9 @@ function fPareto(c, p, A, ed, pintar) {
 
 /* ---- 2. Ishikawa */
 function fIshikawa(c, p, A, ed, pintar) {
-  const ish = P.limparIshikawa(p.ishikawa, D.cfg.categorias), tem = P.causasDoIshikawa(ish).length;
+  const ish = P.limparIshikawa(p.ishikawa, P.categoriasDe(D.cfg, p.area)), tem = P.causasDoIshikawa(ish).length;
   c.innerHTML = `<div class="card"><h3 style="margin-top:0">2. Ishikawa — por que isso acontece?</h3>
-      <p class="muted small" style="margin-top:0">Liste, em cada categoria, tudo o que pode causar o problema. Depois marque as causas mais prováveis: são elas que seguem para os 5 Porquês.</p>
+      <p class="muted small" style="margin-top:0">${D.cfg.categorias_por_area?.[p.area] ? `Categorias do modelo da área <b>${esc(p.area)}</b> (Parâmetros). ` : ''}Liste, em cada categoria, tudo o que pode causar o problema. Depois marque as causas mais prováveis: são elas que seguem para os 5 Porquês.</p>
       ${tem ? `<div style="overflow-x:auto">${P.ishikawaSVG(p.titulo, ish.filter(g => g.causas.length))}</div>` : '<div class="empty">Nenhuma causa levantada ainda. Comece pelas categorias abaixo.</div>'}</div>
     <div class="pb-cats">${ish.map((g, gi) => `<div class="pb-cat" data-g="${gi}"><h4>${esc(g.categoria)}</h4>
       ${g.causas.map((x, ci) => `<div class="pb-ca ${x.provavel ? 'pv' : ''}" data-c="${ci}">${ed ? `<input type="checkbox" ${x.provavel ? 'checked' : ''} title="Causa provável" style="width:auto;min-height:0;margin-top:3px">` : (x.provavel ? '●' : '·')}<span>${esc(x.texto)}</span>${ed ? '<button data-rm title="Remover">×</button>' : ''}</div>`).join('') || '<div class="muted small">Sem causas.</div>'}
@@ -388,8 +408,12 @@ function fPorques(c, p, A, ed, pintar) {
 
 /* ---- 4. 5W2H */
 function formAcao(p, a, pintar) {
-  const v = a || { o_que: '', por_que: p.causa_raiz ? `Eliminar a causa raiz: ${p.causa_raiz}` : '', onde: '', inicio: '', prazo: '', responsavel_id: '', responsavel_nome: '', como: '', custo_previsto: '' }, externo = a && !a.responsavel_id;
+  const v = a || { o_que: '', por_que: p.causa_raiz ? `Eliminar a causa raiz: ${p.causa_raiz}` : '', onde: '', inicio: '', prazo: '', responsavel_id: '', responsavel_nome: '', como: '', custo_previsto: '', tipo: 'corretiva' }, externo = a && !a.responsavel_id, tp = v.tipo || 'corretiva';
   modal({ title: a ? `Ação ${a.numero} do problema nº ${p.numero}` : `Nova ação do problema nº ${p.numero}`, body: `<div class="pb-g">
+      <label class="c2">Tipo da ação<select name="tipo">${Object.entries(P.TIPO_ACAO).map(([k, [t]]) => `<option value="${k}" ${k === tp ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="c2 pb-cmp" ${tp === 'compensacao' ? '' : 'hidden'}>Valor a compensar (R$)<input name="vc" inputmode="decimal" value="${v.valor_compensar ? nv(v.valor_compensar) : ''}" placeholder="0,00"></label>
+      <label class="c2 pb-cmp" ${tp === 'compensacao' ? '' : 'hidden'}>Documento que compensa<input name="dc" maxlength="200" value="${esc(v.doc_compensacao || '')}" placeholder="Se já souber"></label>
+      <p class="c6 muted small pb-tip" style="margin:0"></p>
       <label class="c6"><span><span class="pb-w">What</span> O que será feito</span><input name="o_que" maxlength="200" value="${esc(v.o_que)}" placeholder="A ação, começando por um verbo: trocar, revisar, treinar, contratar"></label>
       <label class="c6"><span><span class="pb-w">Why</span> Por que será feito</span><input name="por_que" value="${esc(v.por_que || '')}" placeholder="Qual causa esta ação elimina"></label>
       <label class="c3"><span><span class="pb-w">Where</span> Onde</span><input name="onde" value="${esc(v.onde || '')}" placeholder="Setor, máquina, cliente, filial"></label>
@@ -399,18 +423,23 @@ function formAcao(p, a, pintar) {
       <label class="c6"><span><span class="pb-w">How</span> Como será feito</span><textarea name="como" rows="2" placeholder="Os passos, o método, o recurso necessário">${esc(v.como || '')}</textarea></label>
       <label class="c2"><span><span class="pb-w">How much</span> Quanto custa (R$)</span><input name="custo" inputmode="decimal" value="${v.custo_previsto ? nv(v.custo_previsto) : ''}" placeholder="0,00"></label></div>`,
     foot: `<button class="btn" data-x>Voltar</button><button class="btn primary" data-ok>${a ? 'Salvar a ação' : 'Incluir a ação'}</button>`,
-    onMount: (el, close) => { $('[data-x]', el).onclick = close; $('[data-ok]', el).onclick = async () => { const g = (n) => $(`[name=${n}]`, el).value;
-      try { await rpc('prob_acao_salvar', { p_problema: p.id, p_acao: a?.id || null, p: { o_que: g('o_que'), por_que: g('por_que'), onde: g('onde'), inicio: g('inicio'), prazo: g('prazo'), responsavel_id: g('resp'), responsavel_nome: g('nome'), como: g('como'),
+    onMount: (el, close) => { $('[data-x]', el).onclick = close;
+      const DICA = { corretiva: 'Corretiva: elimina a causa do problema que já aconteceu.', preventiva: 'Preventiva: evita que o problema volte a acontecer.', compensacao: 'Compensação: acerta um valor cobrado ou pago a maior ou a menor em um documento futuro (por exemplo, o próximo CT-e ou a próxima nota). O relatório mostra quanto ainda falta compensar.' };
+      const tipoMudou = () => { const k = $('[name=tipo]', el).value; $$('.pb-cmp', el).forEach(x => x.hidden = k !== 'compensacao'); $('.pb-tip', el).textContent = DICA[k]; }; $('[name=tipo]', el).onchange = tipoMudou; tipoMudou();
+      $('[data-ok]', el).onclick = async () => { const g = (n) => $(`[name=${n}]`, el).value;
+      try { if (g('tipo') === 'compensacao' && !(+num(g('vc')) > 0)) throw new Error('Informe o valor a compensar.');
+        const id = await rpc('prob_acao_salvar', { p_problema: p.id, p_acao: a?.id || null, p: { o_que: g('o_que'), por_que: g('por_que'), onde: g('onde'), inicio: g('inicio'), prazo: g('prazo'), responsavel_id: g('resp'), responsavel_nome: g('nome'), como: g('como'),
           custo_previsto: g('custo').trim().replace(/\./g, '').replace(',', '.') || '0' } });
+        if (g('tipo') !== (a?.tipo || 'corretiva') || g('tipo') === 'compensacao') await rpc('prob_acao_tipo', { p_acao: a?.id || id, p: { tipo: g('tipo'), valor_compensar: num(g('vc')), valor_compensado: a?.valor_compensado ?? '', doc_compensacao: g('dc') } });
         close(); toast(a ? 'Ação salva.' : (g('resp') && g('resp') !== state.user?.id ? 'Ação incluída. O responsável foi avisado.' : 'Ação incluída.')); await recarregar(pintar); } catch (e) { fail(e); } }; } });
 }
 function f5w2h(c, p, A, ed, pintar, hoje) {
-  const pr = P.progresso(A, hoje);
+  const pr = P.progresso(A, hoje), cmp = P.compensacao(A);
   c.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">4. 5W2H — plano de ação</h3>
       <p class="muted small" style="margin:4px 0 0">${p.causa_raiz ? `Causa raiz: <b>${esc(p.causa_raiz)}</b>` : 'A causa raiz ainda não foi registrada. O plano pode começar pelas ações de contenção.'}</p></div>
       ${ed ? '<button class="btn primary" id="aw-n">Nova ação</button>' : ''}</div>
       ${pr.total ? `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px"><div class="pb-bar" style="flex:1;min-width:160px;height:8px"><i style="width:${pr.pct}%"></i></div>
-        <span class="small">${pr.feitas} de ${pr.total} concluída(s) (${pr.pct}%)${pr.atrasadas ? ` · <span class="neg">${pr.atrasadas} atrasada(s)</span>` : ''} · previsto R$ ${nv(pr.previsto)}${pr.real ? ` · real R$ ${nv(pr.real)}` : ''}</span></div>` : ''}</div>
+        <span class="small">${pr.feitas} de ${pr.total} concluída(s) (${pr.pct}%)${pr.atrasadas ? ` · <span class="neg">${pr.atrasadas} atrasada(s)</span>` : ''} · previsto R$ ${nv(pr.previsto)}${pr.real ? ` · real R$ ${nv(pr.real)}` : ''}${cmp.n ? ` · a compensar R$ ${nv(cmp.total)}, <b class="${cmp.saldo ? 'warn' : 'pos'}">${cmp.saldo ? 'falta R$ ' + nv(cmp.saldo) : 'tudo compensado'}</b>` : ''}</span></div>` : ''}</div>
     <div class="table-wrap"><table>${CAB_ACOES('Nº')}<tbody>${A.map(a => linhaAcao(a, hoje, false)).join('') || '<tr><td colspan="7" class="empty">Nenhuma ação no plano. Cada ação responde às sete perguntas: o quê, por quê, onde, quando, quem, como e quanto.</td></tr>'}</tbody></table></div>`;
   if ($('#aw-n', c)) $('#aw-n', c).onclick = () => formAcao(p, null, pintar);
   ligarAcoes(c, pintar);
@@ -464,7 +493,7 @@ async function fDiario(c, p, A, ed, pintar) {
 /* ------------------------------------------------------------------ impressão: o relatório do problema com as quatro ferramentas */
 function imprimir(p, A) {
   const COR = { texto: '#111', grade: '#ccc', barra: '#777', vital: '#111', linha: '#b3261e', cat: '#111', prov: '#b3261e', cabeca: '#111' }, hoje = today();
-  const ish = P.limparIshikawa(p.ishikawa, D.cfg.categorias).filter(g => g.causas.length), pq = P.limparPorques(p.porques), G = p.pareto?.itens?.length ? P.pareto(p.pareto.itens, D.cfg.pareto_corte) : null, pr = P.progresso(A, hoje);
+  const ish = P.limparIshikawa(p.ishikawa, P.categoriasDe(D.cfg, p.area)).filter(g => g.causas.length), pq = P.limparPorques(p.porques), G = p.pareto?.itens?.length ? P.pareto(p.pareto.itens, D.cfg.pareto_corte) : null, pr = P.progresso(A, hoje);
   const T = (cab, L) => `<table><thead><tr>${cab.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(l => `<tr>${l.map(v => `<td>${v ?? ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cab.length}">—</td></tr>`}</tbody></table>`;
   abrirRelatorio({ rel: 'Análise de problema', tipo: 'documento', nome: `Análise de Problema ${p.numero}`, titulo: `ANÁLISE DE PROBLEMA Nº ${p.numero}`, subtitulo: esc(p.titulo), paisagem: true,
     extraCss: 'svg{max-width:100%;height:auto} .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px} .ass div{border-top:1px solid #000;padding-top:4px;text-align:center;font-size:10pt} h2{break-after:avoid} table{break-inside:auto}',
@@ -474,9 +503,10 @@ function imprimir(p, A) {
       <h2>${G ? 3 : 2}. Ishikawa</h2>${ish.length ? P.ishikawaSVG(p.titulo, ish, { cores: COR }) + T(['Categoria', 'Causas levantadas (● = provável)'], ish.map(g => [esc(g.categoria), g.causas.map(x => `${x.provavel ? '● ' : ''}${esc(x.texto)}`).join('; ')])) : '<p>Sem causas levantadas.</p>'}
       <h2>${G ? 4 : 3}. 5 Porquês</h2>${pq.length ? pq.map(x => `<p><b>${esc(x.partida)}</b></p><ol>${x.respostas.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${x.causa ? `<p>Conclusão: ${esc(x.causa)}</p>` : ''}`).join('') : '<p>Sem cadeias registradas.</p>'}
       <p><b>Causa raiz:</b> ${esc(p.causa_raiz || '—')}</p>
-      <h2>${G ? 5 : 4}. Plano de ação 5W2H</h2>${T(['Nº', 'O quê (What)', 'Por quê (Why)', 'Onde (Where)', 'Quando (When)', 'Quem (Who)', 'Como (How)', 'Quanto (How much)', 'Situação'],
-        A.map(a => [a.numero, esc(a.o_que), esc(a.por_que || '—'), esc(a.onde || '—'), `${a.inicio ? dateBR(a.inicio) + ' a ' : ''}${dateBR(a.prazo)}`, esc(a.responsavel_nome), esc(a.como || '—'), 'R$ ' + nv(a.custo_previsto), P.SIT_ACAO[a.situacao][0] + (a.concluida_em ? ' em ' + dateBR(a.concluida_em) : '')]))}
+      <h2>${G ? 5 : 4}. Plano de ação 5W2H</h2>${T(['Nº', 'Tipo', 'O quê (What)', 'Por quê (Why)', 'Onde (Where)', 'Quando (When)', 'Quem (Who)', 'Como (How)', 'Quanto (How much)', 'Situação'],
+        A.map(a => [a.numero, (P.TIPO_ACAO[a.tipo] || P.TIPO_ACAO.corretiva)[0], esc(a.o_que), esc(a.por_que || '—'), esc(a.onde || '—'), `${a.inicio ? dateBR(a.inicio) + ' a ' : ''}${dateBR(a.prazo)}`, esc(a.responsavel_nome), esc(a.como || '—'), 'R$ ' + nv(a.custo_previsto), P.SIT_ACAO[a.situacao][0] + (a.concluida_em ? ' em ' + dateBR(a.concluida_em) : '')]))}
       <p>${pr.feitas} de ${pr.total} ação(ões) concluída(s) · custo previsto R$ ${nv(pr.previsto)}${pr.real ? ` · custo real R$ ${nv(pr.real)}` : ''}</p>
+      ${P.compensacao(A).n ? `<p><b>Compensação de valores</b></p>${T(['Ação', 'O quê', 'A compensar (R$)', 'Compensado (R$)', 'Falta (R$)', 'Documento que compensa'], A.filter(a => P.saldoCompensar(a)).map(a => { const s = P.saldoCompensar(a); return [a.numero, esc(a.o_que), nv(s.total), nv(s.feito), nv(s.saldo), esc(a.doc_compensacao || '—')]; }))}` : ''}
       <h2>${G ? 6 : 5}. Eficácia</h2><p>${p.eficacia ? `${p.eficacia === 'eficaz' ? 'Ações eficazes' : 'Ações não eficazes'}${p.eficacia_em ? ' em ' + dateBR(p.eficacia_em) : ''}. ${esc(p.eficacia_obs || '')}` : 'Ainda não verificada.'}</p>
       ${anexosDe(p.id).length ? `<h2>${G ? 7 : 6}. Anexos</h2>${T(['Arquivo', 'Ligado a', 'Enviado por', 'Quando'], anexosDe(p.id).map(a => [esc(a.nome), A.find(x => x.id === a.acao_id) ? 'Ação ' + A.find(x => x.id === a.acao_id).numero : 'Problema', esc(a.criado_por_nome || '—'), hora(a.criado_em)]))}` : ''}
       <div class="ass"><div>Responsável pelo problema</div><div>Aprovação</div></div>`, rodape: 'Base: Análise de Problemas da plataforma (Pareto, Ishikawa, 5 Porquês e 5W2H)' });

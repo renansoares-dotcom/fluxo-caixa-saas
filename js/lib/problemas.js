@@ -7,7 +7,12 @@ export const SIT_ACAO = { pendente: ['Pendente', ''], em_andamento: ['Em andamen
 export const ORIGEM = { manual: 'Aberto na tela', pareto: 'Pareto', rnc: 'Não conformidade', manutencao: 'Ordem de manutenção', parada: 'Parada de máquina' };
 export const CATEGORIAS = ['Método', 'Máquina', 'Mão de obra', 'Material', 'Medida', 'Meio ambiente'];
 export const AREAS = ['Produção', 'Qualidade', 'Manutenção', 'Logística', 'Comercial', 'Compras', 'Financeiro', 'Fiscal', 'RH', 'Outra'];
-export const CFG0 = { categorias: CATEGORIAS, areas: AREAS, exige_causa: true, exige_acao: true, exige_eficacia: true, dias_aviso: 2, avisar_atraso: true, pareto_corte: 80 };
+/** modelo administrativo do Ishikawa (SQL 202): as áreas de escritório não se explicam por máquina e material */
+export const CATEGORIAS_ADM = ['Processo', 'Pessoas', 'Sistema', 'Informação e documentos', 'Regras e políticas', 'Terceiros'];
+export const MODELOS0 = Object.fromEntries(['Financeiro', 'Fiscal', 'Comercial', 'Compras', 'RH'].map(a => [a, CATEGORIAS_ADM]));
+/** tipo da ação (SQL 202). A compensação guarda o valor a compensar, o já compensado e o documento que compensa */
+export const TIPO_ACAO = { corretiva: ['Corretiva', ''], preventiva: ['Preventiva', 'info'], compensacao: ['Compensação', 'warn'] };
+export const CFG0 = { categorias: CATEGORIAS, categorias_por_area: MODELOS0, areas: AREAS, exige_causa: true, exige_acao: true, exige_eficacia: true, dias_aviso: 2, avisar_atraso: true, pareto_corte: 80 };
 
 /** fontes do Pareto automático (função prob_pareto). financeiro = só administrador, financeiro e diretor */
 export const FONTES = [
@@ -156,7 +161,7 @@ export const diasDeAtraso = (a, hoje) => acaoAtrasada(a, hoje) ? Math.round((Dat
 export function faltaNo5w2h(a) {
   const f = [];
   if (!String(a.o_que || '').trim()) f.push('O quê'); if (!String(a.por_que || '').trim()) f.push('Por quê'); if (!String(a.onde || '').trim()) f.push('Onde');
-  if (!a.prazo) f.push('Quando'); if (!String(a.responsavel_nome || '').trim()) f.push('Quem'); if (!String(a.como || '').trim()) f.push('Como'); if (!(n(a.custo_previsto) > 0)) f.push('Quanto');
+  if (!a.prazo) f.push('Quando'); if (!String(a.responsavel_nome || '').trim()) f.push('Quem'); if (!String(a.como || '').trim()) f.push('Como'); if (!(n(a.custo_previsto) > 0) && !(a.tipo === 'compensacao' && n(a.valor_compensar) > 0)) f.push('Quanto');   // na compensação, o valor a compensar responde ao "quanto"
   return f;
 }
 /** andamento do plano: contagens, % concluído (as canceladas ficam de fora), atrasadas e custos */
@@ -164,6 +169,35 @@ export function progresso(acoes = [], hoje = new Date().toISOString().slice(0, 1
   const v = acoes.filter(a => a.situacao !== 'cancelada'), feitas = v.filter(a => a.situacao === 'concluida').length;
   return { total: v.length, feitas, abertas: v.length - feitas, canceladas: acoes.length - v.length, pct: v.length ? Math.round(feitas / v.length * 100) : 0,
     atrasadas: v.filter(a => acaoAtrasada(a, hoje)).length, previsto: v.reduce((s, a) => s + n(a.custo_previsto), 0), real: v.reduce((s, a) => s + n(a.custo_real), 0) };
+}
+
+/** categorias do Ishikawa do problema: as do modelo da área dele; sem modelo (ou modelo inválido), as gerais */
+export function categoriasDe(cfg = CFG0, area = '') {
+  const m = cfg?.categorias_por_area?.[area];
+  return Array.isArray(m) && m.length >= 3 ? m : (cfg?.categorias?.length ? cfg.categorias : CATEGORIAS);
+}
+/** modelos por área ⇄ texto dos parâmetros: uma área por linha, "Área: categoria; categoria; categoria" */
+export const modelosTexto = (m = {}) => Object.entries(m || {}).map(([a, c]) => `${a}: ${(c || []).join('; ')}`).join('\n');
+export function modelosDoTexto(t = '') {
+  const out = {};
+  for (const lin of String(t).split('\n')) { const i = lin.indexOf(':'); if (i < 0) { if (lin.trim()) throw new Error(`Linha sem dois-pontos: "${lin.trim()}". Use o formato Área: categoria; categoria; categoria.`); continue; }
+    const a = lin.slice(0, i).trim(), c = [...new Set(lin.slice(i + 1).split(';').map(x => x.trim()).filter(Boolean))];
+    if (!a) continue; if (c.length < 3 || c.length > 10) throw new Error(`A área "${a}" precisa de 3 a 10 categorias (tem ${c.length}).`);
+    out[a] = c; }
+  return out;
+}
+/** compensação de uma ação: quanto era para compensar, quanto já foi e o saldo (nunca negativo) */
+export function saldoCompensar(a) {
+  if (a?.tipo !== 'compensacao' || a.situacao === 'cancelada') return null;
+  const total = n(a.valor_compensar), feito = n(a.valor_compensado);
+  return { total, feito, saldo: Math.max(0, Math.round((total - feito) * 100) / 100) };
+}
+/** soma das compensações de um conjunto de ações (as canceladas ficam de fora) */
+export function compensacao(acoes = []) {
+  const r = { n: 0, total: 0, feito: 0, saldo: 0 };
+  for (const a of acoes) { const s = saldoCompensar(a); if (!s) continue; r.n++; r.total += s.total; r.feito += s.feito; r.saldo += s.saldo; }
+  for (const k of ['total', 'feito', 'saldo']) r[k] = Math.round(r[k] * 100) / 100;
+  return r;
 }
 
 /** as quatro ferramentas no problema: feita, em uso ou vazia (para o roteiro no alto da ficha) */

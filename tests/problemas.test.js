@@ -124,3 +124,38 @@ test('relatórios das abas: problemas, plano de ação e Pareto', async () => {
   assert.match(r3, /<svg/); assert.match(r3, /de 01\/11\/2026 a 30\/11\/2026/); assert.match(r3, /Dado da plataforma/); assert.match(r3, /Ocorrências/);
   assert.match(r3, /<td>Bolha<\/td><td class="n">50<\/td><td class="n">50,0%<\/td>/);
 });
+
+test('modelos do Ishikawa por área: a área com modelo usa as categorias dela; as outras, as gerais (SQL 202)', () => {
+  assert.deepEqual(P.categoriasDe(P.CFG0, 'Produção'), P.CATEGORIAS); assert.deepEqual(P.categoriasDe(P.CFG0, 'Fiscal'), P.CATEGORIAS_ADM); assert.deepEqual(P.categoriasDe(P.CFG0, 'Financeiro'), P.CATEGORIAS_ADM);
+  const cfg = { categorias: ['A', 'B', 'C'], categorias_por_area: { Fiscal: ['X', 'Y', 'Z'], Curta: ['só', 'duas'] } };
+  assert.deepEqual(P.categoriasDe(cfg, 'Fiscal'), ['X', 'Y', 'Z']); assert.deepEqual(P.categoriasDe(cfg, 'Curta'), ['A', 'B', 'C']); assert.deepEqual(P.categoriasDe(cfg, ''), ['A', 'B', 'C']);
+  assert.deepEqual(P.categoriasDe({}, 'Fiscal'), P.CATEGORIAS); assert.deepEqual(P.categoriasDe(undefined, 'RH'), P.CATEGORIAS_ADM);
+  const t = P.modelosTexto({ Fiscal: ['Processo', 'Pessoas', 'Sistema'], RH: ['A', 'B', 'C'] });
+  assert.equal(t, 'Fiscal: Processo; Pessoas; Sistema\nRH: A; B; C'); assert.deepEqual(P.modelosDoTexto(t + '\n\n'), { Fiscal: ['Processo', 'Pessoas', 'Sistema'], RH: ['A', 'B', 'C'] });
+  assert.deepEqual(P.modelosDoTexto(' Fiscal :  a ;b; b ; c;; '), { Fiscal: ['a', 'b', 'c'] }); assert.deepEqual(P.modelosDoTexto(''), {});
+  assert.throws(() => P.modelosDoTexto('Fiscal: a; b'), /3 a 10 categorias \(tem 2\)/); assert.throws(() => P.modelosDoTexto('Fiscal a; b; c'), /dois-pontos/);
+});
+
+test('tipo da ação e compensação: saldo por ação e total, sem contar a cancelada (SQL 202)', () => {
+  assert.equal(P.saldoCompensar({ tipo: 'corretiva' }), null); assert.equal(P.saldoCompensar({}), null); assert.equal(P.saldoCompensar({ tipo: 'compensacao', situacao: 'cancelada', valor_compensar: 100 }), null);
+  assert.deepEqual(P.saldoCompensar({ tipo: 'compensacao', valor_compensar: '1250.00', valor_compensado: '500' }), { total: 1250, feito: 500, saldo: 750 });
+  assert.deepEqual(P.saldoCompensar({ tipo: 'compensacao', valor_compensar: 100, valor_compensado: 130 }), { total: 100, feito: 130, saldo: 0 });
+  assert.deepEqual(P.saldoCompensar({ tipo: 'compensacao', valor_compensar: 0.3, valor_compensado: 0.1 }), { total: 0.3, feito: 0.1, saldo: 0.2 });
+  const A = [{ tipo: 'compensacao', valor_compensar: 1250, valor_compensado: 500 }, { tipo: 'compensacao', valor_compensar: 300 }, { tipo: 'preventiva' }, { tipo: 'compensacao', situacao: 'cancelada', valor_compensar: 999 }];
+  assert.deepEqual(P.compensacao(A), { n: 2, total: 1550, feito: 500, saldo: 1050 }); assert.deepEqual(P.compensacao([]), { n: 0, total: 0, feito: 0, saldo: 0 });
+  assert.deepEqual(Object.keys(P.TIPO_ACAO), ['corretiva', 'preventiva', 'compensacao']);
+});
+
+test('relatório do plano de ação: coluna Tipo e a seção de compensação só quando há ação de compensação (SQL 202)', async () => {
+  const { relatorioAcoes, relatorioProblemas } = await import('../js/lib/problemas-relatorio.js');
+  const o = { esc: (s) => String(s ?? ''), dateBR: (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '') }, sec = (h) => [...h.matchAll(/<h2>(\d+)\. ([^<]+)<\/h2>/g)].map(m => m[1] + ' ' + m[2]);
+  const PB = [{ id: 'p', numero: 12, titulo: 'CT-e a maior', area: 'Fiscal', gravidade: 'media', situacao: 'em_acao', aberto_em: '2026-11-20' }], probDe = (id) => PB.find(p => p.id === id);
+  const AC = [{ problema_id: 'p', numero: 1, tipo: 'compensacao', o_que: 'Compensar no próximo CT-e', prazo: '2026-12-20', responsavel_nome: 'Marcos', situacao: 'em_andamento', valor_compensar: 1250, valor_compensado: 500, doc_compensacao: 'CT-e 4821' },
+    { problema_id: 'p', numero: 2, tipo: 'preventiva', o_que: 'Conferir o CT-e na emissão', prazo: '2026-12-10', responsavel_nome: 'Renata', situacao: 'pendente' }, { problema_id: 'p', numero: 3, o_que: 'Sem tipo', prazo: '2026-12-10', responsavel_nome: 'Renata', situacao: 'pendente' }];
+  const r = relatorioAcoes(AC, probDe, '2026-12-02', o);
+  assert.deepEqual(sec(r), ['1 Resumo', '2 Plano de ação 5W2H', '3 Compensação de valores', '4 Por responsável']);
+  assert.match(r, /A compensar: R\$ 1\.250,00; já compensado: R\$ 500,00; falta compensar: R\$ 750,00/); assert.match(r, /<td class="n">750,00<\/td><td>CT-e 4821<\/td>/);
+  assert.match(r, /<td>Compensação<\/td><td>Compensar no próximo CT-e/); assert.match(r, /<td>Preventiva<\/td>/); assert.match(r, /<td>Corretiva<\/td><td>Sem tipo/);
+  assert.deepEqual(sec(relatorioAcoes(AC.slice(1), probDe, '2026-12-02', o)), ['1 Resumo', '2 Plano de ação 5W2H', '3 Por responsável']);
+  assert.match(relatorioProblemas(PB, () => AC, '2026-12-02', o), /Compensação de valores: R\$ 1\.250,00, falta compensar R\$ 750,00/);
+});

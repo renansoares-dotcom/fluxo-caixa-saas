@@ -18,7 +18,7 @@ export function relatorioProblemas(L, acoesDe, hoje, o) {
     ['Problemas no relatório', L.length], ['Em aberto', R.abertos], ['De gravidade alta ou crítica (em aberto)', R.criticos], ['Em aberto com o prazo vencido', R.problemasAtrasados],
     ['Em aberto sem plano de ação', R.semPlano], ['Aguardando a verificação da eficácia', R.verificar], ['Encerrados', L.filter(p => p.situacao === 'encerrado').length],
     ['Ações em aberto', R.acoesAbertas], ['Ações atrasadas', R.acoesAtrasadas]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`)),
-    `<p>${R.diasMedios != null ? `Tempo médio para resolver: ${R.diasMedios} dia(s). ` : ''}Custo previsto das ações: R$ ${nv(pr.previsto)}${pr.real ? `; custo real: R$ ${nv(pr.real)}` : ''}.</p>`);
+    `<p>${R.diasMedios != null ? `Tempo médio para resolver: ${R.diasMedios} dia(s). ` : ''}Custo previsto das ações: R$ ${nv(pr.previsto)}${pr.real ? `; custo real: R$ ${nv(pr.real)}` : ''}.${P.compensacao(todas).n ? ` Compensação de valores: R$ ${nv(P.compensacao(todas).total)}, falta compensar R$ ${nv(P.compensacao(todas).saldo)}.` : ''}</p>`);
   out.push(h('Problemas'), tab([['Nº', 0], ['Problema', 0], ['Área', 0], ['Gravidade', 0], ['Responsável', 0], ['Aberto em', 0], ['Prazo', 0], ['Causa raiz', 0], ['Ações', 1], ['Situação', 0]],
     L.map(p => { const A = acoesDe(p.id), q = P.progresso(A, hoje), atr = aberto(p) && p.prazo && String(p.prazo).slice(0, 10) < hoje;
       return `<tr><td>${esc(String(p.numero))}</td><td>${esc(p.titulo)}</td><td>${esc(p.area || '')}</td><td>${esc((P.GRAV[p.gravidade] || P.GRAV.media)[0])}</td><td>${esc(p.responsavel_nome || '—')}</td>
@@ -34,11 +34,16 @@ export function relatorioProblemas(L, acoesDe, hoje, o) {
 export function relatorioAcoes(L, probDe, hoje, o) {
   const { esc, dateBR } = o; let n = 0; const h = (t) => `<h2>${++n}. ${t}</h2>`, out = [], pr = P.progresso(L, hoje);
   out.push(h('Resumo'), `<p>${L.length} ação(ões): ${pr.feitas} concluída(s), ${L.filter(P.acaoAberta).length} em aberto, ${pr.atrasadas} atrasada(s). Custo previsto: R$ ${nv(pr.previsto)}${pr.real ? `; custo real: R$ ${nv(pr.real)}` : ''}.</p>`);
-  out.push(h('Plano de ação 5W2H'), tab([['Problema', 0], ['Nº', 0], ['O quê (What)', 0], ['Por quê (Why)', 0], ['Onde (Where)', 0], ['Quando (When)', 0], ['Quem (Who)', 0], ['Como (How)', 0], ['Quanto (How much)', 1], ['Situação', 0]],
+  out.push(h('Plano de ação 5W2H'), tab([['Problema', 0], ['Nº', 0], ['Tipo', 0], ['O quê (What)', 0], ['Por quê (Why)', 0], ['Onde (Where)', 0], ['Quando (When)', 0], ['Quem (Who)', 0], ['Como (How)', 0], ['Quanto (How much)', 1], ['Situação', 0]],
     L.map(a => { const p = probDe(a.problema_id), d = P.diasDeAtraso(a, hoje);
-      return `<tr><td>${p ? `${esc(String(p.numero))} · ${esc(p.titulo)}` : '—'}</td><td>${esc(String(a.numero ?? ''))}</td><td>${esc(a.o_que || '')}</td><td>${esc(a.por_que || '—')}</td><td>${esc(a.onde || '—')}</td>
+      return `<tr><td>${p ? `${esc(String(p.numero))} · ${esc(p.titulo)}` : '—'}</td><td>${esc(String(a.numero ?? ''))}</td><td>${esc((P.TIPO_ACAO[a.tipo] || P.TIPO_ACAO.corretiva)[0])}</td><td>${esc(a.o_que || '')}</td><td>${esc(a.por_que || '—')}</td><td>${esc(a.onde || '—')}</td>
         <td>${a.inicio ? dateBR(a.inicio) + ' a ' : ''}${dateBR(a.prazo)}</td><td>${esc(a.responsavel_nome || '—')}</td><td>${esc(a.como || '—')}</td><td class="n">${nv(a.custo_previsto)}</td>
         <td>${esc((P.SIT_ACAO[a.situacao] || [a.situacao])[0])}${a.concluida_em ? ' em ' + dateBR(a.concluida_em) : d ? ` (${d} dia(s) de atraso)` : ''}</td></tr>`; }), 'Nenhuma ação neste filtro.'));
+  const C = L.filter(a => P.saldoCompensar(a)), cs = P.compensacao(L);
+  if (C.length) out.push(h('Compensação de valores'), `<p>A compensar: R$ ${nv(cs.total)}; já compensado: R$ ${nv(cs.feito)}; falta compensar: R$ ${nv(cs.saldo)}.</p>`,
+    tab([['Problema', 0], ['Ação', 0], ['O quê', 0], ['A compensar (R$)', 1], ['Compensado (R$)', 1], ['Falta (R$)', 1], ['Documento que compensa', 0], ['Situação', 0]],
+      C.map(a => { const p = probDe(a.problema_id), s = P.saldoCompensar(a);
+        return `<tr><td>${p ? `${esc(String(p.numero))} · ${esc(p.titulo)}` : '—'}</td><td>${esc(String(a.numero ?? ''))}</td><td>${esc(a.o_que || '')}</td><td class="n">${nv(s.total)}</td><td class="n">${nv(s.feito)}</td><td class="n">${nv(s.saldo)}</td><td>${esc(a.doc_compensacao || '—')}</td><td>${esc((P.SIT_ACAO[a.situacao] || [a.situacao])[0])}</td></tr>`; })));
   if (L.length) out.push(h('Por responsável'), tab([['Responsável', 0], ['Ações', 1], ['Em aberto', 1], ['Atrasadas', 1], ['Custo previsto (R$)', 1]],
     contar(L, a => a.responsavel_nome || '—').map(([r, q]) => { const X = L.filter(a => (a.responsavel_nome || '—') === r);
       return `<tr><td>${esc(r)}</td><td class="n">${q}</td><td class="n">${X.filter(P.acaoAberta).length}</td><td class="n">${X.filter(a => P.acaoAtrasada(a, hoje)).length}</td><td class="n">${nv(X.reduce((s, a) => s + (+a.custo_previsto || 0), 0))}</td></tr>`; })));

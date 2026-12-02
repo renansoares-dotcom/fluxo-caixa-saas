@@ -1,7 +1,7 @@
 ---
 titulo: Análise de Problemas — Pareto, Ishikawa, 5 Porquês e 5W2H
 tela: Painéis › Análise de Problemas (PAI013)
-versao: 1.2
+versao: 1.3
 atualizado: 2026-12-02
 ---
 ## 1. Para que serve
@@ -34,13 +34,14 @@ A fonte **Títulos a receber vencidos** do Pareto só aparece para Administrador
 
 ## 3. Parâmetros
 
-![Figura 1 — Parâmetros: categorias do Ishikawa, áreas, avisos de prazo e regras para encerrar (dados fictícios)](img/analise-problemas-10.jpg)
+![Figura 1 — Parâmetros: categorias gerais e modelos do Ishikawa por área, áreas, avisos de prazo e regras para encerrar (dados fictícios)](img/analise-problemas-10.jpg)
 
 Aba **Parâmetros**, visível para Administrador e Diretor. A tela funciona sem nenhum ajuste, com os padrões abaixo.
 
 | Parâmetro | Padrão | Para que serve |
 |---|---|---|
-| Categorias do Ishikawa | Método, Máquina, Mão de obra, Material, Medida, Meio ambiente | As espinhas do diagrama. De 3 a 10. Uma área administrativa pode preferir, por exemplo, Pessoas, Processo, Sistema, Política, Fornecedor |
+| Categorias gerais do Ishikawa | Método, Máquina, Mão de obra, Material, Medida, Meio ambiente | As espinhas do diagrama das áreas que não têm modelo próprio. De 3 a 10 |
+| Modelos do Ishikawa por área | Financeiro, Fiscal, Comercial, Compras e RH: Processo, Pessoas, Sistema, Informação e documentos, Regras e políticas, Terceiros | Categorias próprias de cada área. Uma área por linha, no formato `Área: categoria; categoria; categoria`, de 3 a 10. Apague a linha para a área voltar às categorias gerais |
 | Áreas | Produção, Qualidade, Manutenção, Logística, Comercial, Compras, Financeiro, Fiscal, RH, Outra | Classificam e filtram os problemas |
 | Lembrar o responsável antes do prazo | 2 dias | Aviso ao responsável pela ação |
 | Cobrar a ação atrasada | Ligado | Aviso no dia seguinte ao prazo e depois toda segunda-feira |
@@ -129,6 +130,21 @@ O prazo das entregas é o parâmetro "dias de atraso" da Logística, o mesmo usa
 
 ![Figura 4 — Ishikawa: o diagrama do problema e as causas por categoria, com as prováveis marcadas (dados fictícios)](img/analise-problemas-3.jpg)
 
+As categorias dependem da **área do problema**. Produção, Qualidade, Manutenção e Logística usam as categorias gerais (os 6M). Financeiro, Fiscal, Comercial, Compras e RH usam o modelo administrativo, porque um erro de cobrança ou de nota fiscal não se explica por máquina e material:
+
+| Categoria do modelo administrativo | O que procurar |
+|---|---|
+| Processo | Etapa que falta, conferência feita tarde, retrabalho |
+| Pessoas | Treinamento, sobrecarga, falta de substituto |
+| Sistema | Cadastro errado, tabela desatualizada, falta de trava |
+| Informação e documentos | Dado que não chega, documento incompleto, combinado só por telefone |
+| Regras e políticas | Alçada, prazo, regra fiscal ou contratual |
+| Terceiros | Cliente, fornecedor, transportadora, banco, contabilidade |
+
+![Figura 5 — Ishikawa de um problema fiscal, com as categorias do modelo administrativo (dados fictícios)](img/analise-problemas-12.jpg)
+
+Os dois modelos são ajustados nos Parâmetros (seção 3).
+
 1. Em cada categoria, digite uma causa possível e aperte **Enter**. Liste tudo o que a equipe lembrar, sem julgar ainda.
 2. Marque a caixa das causas **mais prováveis**. Elas ficam em destaque no diagrama.
 3. Use o **×** para remover uma causa.
@@ -139,7 +155,7 @@ As causas prováveis seguem para os 5 Porquês.
 
 ### 5.3 5 Porquês: até a causa raiz
 
-![Figura 5 — 5 Porquês: uma cadeia por causa provável e a causa raiz (dados fictícios)](img/analise-problemas-4.jpg)
+![Figura 6 — 5 Porquês: uma cadeia por causa provável e a causa raiz (dados fictícios)](img/analise-problemas-4.jpg)
 
 1. Clique no botão de uma **causa provável sem análise** (ou em **Nova cadeia de porquês**).
 2. Responda "por quê?" em sequência. A cada resposta salva, aparece o campo da próxima. Cabem até sete.
@@ -151,12 +167,13 @@ Dica: se a resposta for uma pessoa ("o operador errou"), pergunte mais uma vez. 
 
 ### 5.4 5W2H: o plano de ação
 
-![Figura 6 — 5W2H: o plano de ação com responsável, prazo, custo e situação de cada ação (dados fictícios)](img/analise-problemas-5.jpg)
+![Figura 7 — 5W2H: o plano de ação com responsável, prazo, custo e situação de cada ação (dados fictícios)](img/analise-problemas-5.jpg)
 
 Clique em **Nova ação** e responda às sete perguntas:
 
 | Pergunta | Campo | Exemplo |
 |---|---|---|
+| Tipo | Tipo da ação | Corretiva (elimina a causa do que já aconteceu), Preventiva (evita que volte a acontecer) ou Compensação (seção 5.6) |
 | What | O que será feito | Fabricar o gabarito de centralização do anel |
 | Why | Por que será feito | Garantir a mesma folga em toda a volta |
 | Where | Onde | Ferramentaria |
@@ -165,7 +182,7 @@ Clique em **Nova ação** e responda às sete perguntas:
 | How | Como será feito | Usinar em alumínio conforme o desenho do fabricante |
 | How much | Quanto custa | R$ 1.800,00 |
 
-![Figura 7 — Nova ação: as sete perguntas do 5W2H (dados fictícios)](img/analise-problemas-6.jpg)
+![Figura 8 — Nova ação: as sete perguntas do 5W2H (dados fictícios)](img/analise-problemas-6.jpg)
 
 - O prazo e o responsável são obrigatórios.
 - O responsável que é usuário da plataforma **recebe aviso**. Quem é de fora não recebe.
@@ -187,7 +204,7 @@ Quando a última ação é concluída, o problema passa para **Verificar eficác
 
 ### 5.5 Anexos
 
-![Figura 8 — Anexos do problema: fotos e documentos, ligados ao problema ou a uma ação do plano (dados fictícios)](img/analise-problemas-11.jpg)
+![Figura 9 — Anexos do problema: fotos e documentos, ligados ao problema ou a uma ação do plano (dados fictícios)](img/analise-problemas-11.jpg)
 
 Aba **Anexos** da ficha. Guarda fotos e documentos do problema: a peça com defeito, a planilha de medição, o procedimento novo, a evidência de uma ação.
 
@@ -200,9 +217,29 @@ Aba **Anexos** da ficha. Guarda fotos e documentos do problema: a peça com defe
 - **Excluir**: quem enviou ou quem conduz o problema, enquanto o problema está aberto. Depois de encerrado, os anexos ficam preservados.
 - Cada inclusão e exclusão fica registrada no diário. O limite é de 40 anexos por problema.
 
+### 5.6 Compensação de valores
+
+Use o tipo **Compensação** quando o problema deixou uma diferença em dinheiro que será acertada em um documento futuro. Exemplo: um CT-e emitido acima do frete combinado, que não pode mais ser cancelado, e cuja diferença será abatida nos próximos CT-e.
+
+![Figura 10 — Ação de compensação: o valor a compensar, o que já foi compensado e o que falta (dados fictícios)](img/analise-problemas-13.jpg)
+
+1. Em **Nova ação**, escolha o tipo **Compensação** e informe o **valor a compensar**. O documento que compensa pode ficar para depois.
+2. A cada documento emitido com o abatimento, clique em **Compensação** na linha da ação e atualize o **valor já compensado** e os **documentos** (por exemplo, "CT-e 4821; CT-e 4850"). O botão continua disponível depois de a ação ser concluída, porque a compensação pode sair em mais de um documento.
+3. Ao **Concluir** a ação, a tela pede também o valor compensado e o documento.
+
+A linha da ação e a barra do plano mostram **quanto falta compensar**. O diário do problema registra cada alteração de valor.
+
+| Situação | O que aparece |
+|---|---|
+| Compensado menor que o valor a compensar | "falta R$ …" em destaque |
+| Compensado igual ou maior | "compensado por inteiro" |
+| Ação cancelada | Sai da soma |
+
+Atenção: a plataforma **registra e acompanha** a compensação. Ela não emite, não altera e não lança documento fiscal nem contábil. Combine com a contabilidade a forma correta de documentar o acerto antes de emitir o documento com valor menor.
+
 ## 6. Verificar a eficácia e encerrar
 
-![Figura 9 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
+![Figura 11 — Verificar a eficácia e encerrar o problema (dados fictícios)](img/analise-problemas-7.jpg)
 
 Aba **Eficácia e encerramento** da ficha.
 
@@ -224,7 +261,7 @@ A aba **Diário** guarda os comentários da equipe e tudo o que a plataforma reg
 
 ## 7. Plano de ação de todos os problemas
 
-![Figura 10 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
+![Figura 12 — Plano de ação de todos os problemas, com as ações atrasadas (dados fictícios)](img/analise-problemas-8.jpg)
 
 A aba **Plano de ação** junta as ações de todos os problemas em aberto.
 
@@ -239,7 +276,7 @@ Os botões são os mesmos da ficha. O número do problema leva à ficha dele.
 
 ## 8. Pareto fora de um problema
 
-![Figura 11 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
+![Figura 13 — Pareto com o dado da plataforma: horas de máquina parada por motivo (dados fictícios)](img/analise-problemas-9.jpg)
 
 A aba **Pareto** serve para descobrir onde está a maior perda antes de abrir qualquer problema.
 
@@ -257,7 +294,7 @@ Cada aba tem o botão **Gerar relatório**, que abre o PDF no padrão da platafo
 | Onde | O que o relatório traz |
 |---|---|
 | Aba **Problemas** | Resumo (em aberto, graves, vencidos, sem plano, aguardando eficácia, encerrados, ações atrasadas, tempo médio e custo), a lista dos problemas com a causa raiz e o andamento das ações, e a contagem por área e por gravidade |
-| Aba **Plano de ação** | Resumo, o plano 5W2H de todas as ações do filtro, com os dias de atraso, e o total por responsável |
+| Aba **Plano de ação** | Resumo, o plano 5W2H de todas as ações do filtro, com o tipo e os dias de atraso, a **compensação de valores** (a compensar, compensado e o que falta, por ação) e o total por responsável |
 | Aba **Pareto** | O que foi medido, o gráfico, a frase de leitura e a tabela dos itens com os prioritários |
 | **Ficha do problema** | O problema completo: identificação, Pareto, Ishikawa, 5 Porquês, plano 5W2H, eficácia, anexos e campos de assinatura |
 
@@ -311,6 +348,15 @@ A RNC da Qualidade trata o material não conforme e continua com os seus 5 porqu
 **Não consigo enviar um arquivo.**
 Confira o tamanho (até 10 MB) e o tipo: imagem, PDF, planilha .xlsx, documento .docx, .csv ou .txt. Problema cancelado não recebe anexo.
 
+**O problema é do financeiro ou do fiscal. As categorias de produção não servem.**
+Escolha a área certa no problema. Financeiro, Fiscal, Comercial, Compras e RH já usam o modelo administrativo. Para outra área, inclua uma linha em "Modelos do Ishikawa por área", nos Parâmetros.
+
+**Um documento saiu com valor errado e não pode ser cancelado. Como registro o acerto?**
+Abra o problema na área Fiscal ou Financeiro e inclua uma ação do tipo **Compensação** com o valor da diferença. A cada documento que abater a diferença, atualize o valor compensado (seção 5.6).
+
+**Mudei a área de um problema que já tinha causas no Ishikawa.**
+As causas continuam no problema. As categorias que não existem no modelo da nova área aparecem no fim.
+
 **Posso mudar as categorias do Ishikawa?**
 Sim, nos Parâmetros. As causas já lançadas em uma categoria que deixou de existir continuam aparecendo no problema.
 
@@ -321,3 +367,4 @@ Sim, nos Parâmetros. As causas já lançadas em uma categoria que deixou de exi
 | 1.0 | 20/11/2026 | Primeira versão: problemas com Pareto (dado da plataforma ou lista digitada), Ishikawa, 5 Porquês e plano de ação 5W2H, avisos de prazo, verificação da eficácia, impressão e parâmetros. |
 | 1.1 | 20/11/2026 | Anexos no problema e nas ações. Três fontes novas do Pareto: entregas fora do prazo, ocorrências de entrega e pedidos de compra atrasados. A RNC e a OS levam os porquês e a causa para o problema. Resumo no Painel da Diretoria. |
 | 1.2 | 02/12/2026 | Botão **Gerar relatório** nas abas Problemas, Plano de ação e Pareto, com o que está na tela e o filtro impresso (seção 9). Na ficha, o botão Imprimir passou a se chamar Gerar relatório. |
+| 1.3 | 02/12/2026 | Modelos do Ishikawa por área: as áreas administrativas (Financeiro, Fiscal, Comercial, Compras e RH) passam a usar Processo, Pessoas, Sistema, Informação e documentos, Regras e políticas e Terceiros, ajustáveis nos Parâmetros. Tipo da ação (corretiva, preventiva e compensação) e acompanhamento da compensação de valores (seção 5.6). |

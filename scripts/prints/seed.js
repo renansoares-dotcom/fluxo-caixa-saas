@@ -2731,7 +2731,16 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     { id: 'pb5', empresa_id: E, numero: 5, titulo: 'Sacos impressos devolvidos por cor fora do padrão', descricao: null, area: 'Qualidade', gravidade: 'alta', origem_tipo: 'rnc', origem_ref: 'nº 12', responsavel_id: 'u3', responsavel_nome: 'Juliana Prado', prazo: d(-30), pareto: null,
       ishikawa: [{ categoria: 'Medida', causas: [{ texto: 'Cor aprovada só no visual', provavel: true }] }], porques: [{ partida: 'Cor aprovada só no visual', respostas: ['Não havia padrão físico assinado pelo cliente'], causa: 'Falta de padrão de cor aprovado por pedido' }],
       causa_raiz: 'Falta de padrão de cor aprovado por pedido', situacao: 'encerrado', eficacia: 'eficaz', eficacia_obs: 'Dois meses sem devolução por cor; conferido nas RNC de agosto e setembro.', eficacia_em: d(-20),
-      aberto_por: 'u3', aberto_por_nome: 'Juliana Prado', aberto_em: d(-75) + 'T12:00:00Z', encerrado_em: d(-20) + 'T15:00:00Z', encerrado_por: 'Juliana Prado', atualizado_em: d(-20) + 'T15:00:00Z' }];
+      aberto_por: 'u3', aberto_por_nome: 'Juliana Prado', aberto_em: d(-75) + 'T12:00:00Z', encerrado_em: d(-20) + 'T15:00:00Z', encerrado_por: 'Juliana Prado', atualizado_em: d(-20) + 'T15:00:00Z' },
+    { id: 'pb6', empresa_id: E, numero: 6, titulo: 'CT-e da Transportadora Rota Sul emitido R$ 1.250,00 acima do frete combinado', descricao: 'O CT-e saiu com o valor da tabela antiga. O pagamento foi feito pelo valor combinado, e o prazo de cancelamento do documento já passou.',
+      area: 'Fiscal', gravidade: 'media', origem_tipo: 'manual', origem_ref: null, responsavel_id: 'u4', responsavel_nome: 'Marcos Tavares', prazo: d(20), pareto: null,
+      ishikawa: [{ categoria: 'Processo', causas: [{ texto: 'O valor do frete é combinado por telefone e não fica registrado', provavel: true }, { texto: 'O CT-e só é conferido depois do prazo de cancelamento', provavel: true }] },
+        { categoria: 'Sistema', causas: [{ texto: 'Tabela de frete da transportadora desatualizada', provavel: false }] },
+        { categoria: 'Informação e documentos', causas: [{ texto: 'Pedido de coleta sem o valor do frete', provavel: true }] },
+        { categoria: 'Terceiros', causas: [{ texto: 'A transportadora emite pelo valor da tabela, não pelo combinado', provavel: false }] }],
+      porques: [{ partida: 'O CT-e só é conferido depois do prazo de cancelamento', respostas: ['A conferência acontece no pagamento', 'Ninguém confere o CT-e na chegada', 'Não há rotina de conferência do CT-e contra o frete combinado'], causa: 'Falta de conferência do CT-e na emissão, contra o frete combinado' }],
+      causa_raiz: 'Falta de conferência do CT-e na emissão, contra o frete combinado', situacao: 'em_acao', eficacia: null, eficacia_obs: null, eficacia_em: null,
+      aberto_por: 'u4', aberto_por_nome: 'Marcos Tavares', aberto_em: d(-6) + 'T12:00:00Z', encerrado_em: null, encerrado_por: null, cancelado_motivo: null, atualizado_em: d(-1) + 'T12:00:00Z' }];
   const ac = (id, pb, numero, o_que, por_que, onde, ini, prazo, rid, como, custo, situacao = 'pendente', x = {}) => ({ id, empresa_id: E, problema_id: pb, numero, o_que, por_que, onde, inicio: ini == null ? null : d(ini), prazo: d(prazo),
     responsavel_id: rid, responsavel_nome: rid ? PES.find(p => p[0] === rid)[1] : x.nome, como, custo_previsto: custo, custo_real: null, situacao, concluida_em: null, evidencia: null, ...x });
   DB.prob_acoes = [
@@ -2741,7 +2750,9 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     ac('pa4', 'pb1', 4, 'Instalar cortina de ar no portão da expedição', 'A corrente de ar desestabiliza a bolha', 'Galpão 1', 5, 20, null, 'Três orçamentos e instalação no fim de semana', 7500, 'pendente', { nome: 'Engenharia Frio Norte (terceiro)' }),
     ac('pa5', 'pb2', 1, 'Aprovar verba mensal de manutenção da frota', 'Peça em falta para o caminhão', 'Diretoria', -30, -20, 'u4', 'Incluir no orçamento do centro de custo Logística', 4000, 'concluida', { concluida_em: d(-21), custo_real: 4200, evidencia: 'Verba aprovada na reunião de diretoria' }),
     ac('pa6', 'pb2', 2, 'Montar o roteiro de entregas na véspera', 'O roteiro no dia atrasa a saída', 'Expedição', -25, -10, 'u1', 'Usar a tela de Fretes para fechar a carga até as 16h', 0, 'concluida', { concluida_em: d(-12), evidencia: 'Rotina implantada em 3 semanas seguidas' }),
-    ac('pa7', 'pb5', 1, 'Exigir padrão físico de cor assinado em cada arte nova', 'Aprovação só no visual', 'Pré-impressão', -70, -50, 'u3', 'Campo obrigatório na aprovação da arte', 0, 'concluida', { concluida_em: d(-52), evidencia: 'Campo criado e usado em 14 artes' })];
+    ac('pa7', 'pb5', 1, 'Exigir padrão físico de cor assinado em cada arte nova', 'Aprovação só no visual', 'Pré-impressão', -70, -50, 'u3', 'Campo obrigatório na aprovação da arte', 0, 'concluida', { concluida_em: d(-52), evidencia: 'Campo criado e usado em 14 artes' }),
+    ac('pa8', 'pb6', 1, 'Compensar a diferença nos próximos CT-e da Rota Sul', 'O CT-e a maior não pode mais ser cancelado', 'Fiscal e transportadora', -5, 18, 'u4', 'Combinar por escrito com a transportadora e a contabilidade; emitir os próximos fretes com valor menor até zerar a diferença', 0, 'em_andamento', { tipo: 'compensacao', valor_compensar: 1250, valor_compensado: 500, doc_compensacao: 'CT-e 4821' }),
+    ac('pa9', 'pb6', 2, 'Conferir todo CT-e contra o frete combinado no dia da emissão', 'Eliminar a causa raiz: falta de conferência na emissão', 'Logística', 1, 10, 'u1', 'Registrar o frete combinado no pedido de coleta e conferir o CT-e antes do prazo de cancelamento', 0, 'pendente', { tipo: 'preventiva' })];
   DB.prob_diario = [
     { id: 'pd1', empresa_id: E, problema_id: 'pb1', tipo: 'sistema', texto: 'Problema aberto por Renata Alves.', autor: 'Renata Alves', criado_em: d(-18) + 'T13:10:00Z' },
     { id: 'pd2', empresa_id: E, problema_id: 'pb1', tipo: 'comentario', texto: 'Medimos a folga do anel hoje: 1,2 mm de um lado e 0,4 mm do outro.', autor: 'Carlos Menezes', criado_em: d(-16) + 'T18:40:00Z' },
@@ -2757,7 +2768,7 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
   window.RPC.prob_anexar = () => 'px9'; window.RPC.prob_anexo_excluir = () => null;
   window.RPC.prob_pessoas = () => PES.map(([user_id, nome, papel]) => ({ user_id, nome, papel }));
   window.RPC.prob_pareto = (a) => (PAR[a.p_fonte] || []).map(([nome, valor, qtd]) => ({ nome, valor, qtd }));
-  for (const f of ['prob_abrir', 'prob_salvar', 'prob_acao_salvar', 'prob_acao_situacao', 'prob_encerrar', 'prob_cancelar', 'prob_reabrir', 'prob_acao_reabrir', 'prob_comentar', 'prob_config_salvar']) window.RPC[f] = () => null;
+  for (const f of ['prob_abrir', 'prob_salvar', 'prob_acao_salvar', 'prob_acao_situacao', 'prob_encerrar', 'prob_cancelar', 'prob_reabrir', 'prob_acao_reabrir', 'prob_comentar', 'prob_config_salvar', 'prob_modelos_salvar', 'prob_acao_tipo']) window.RPC[f] = () => null;
 }
 
 // ---------- padrão de relatórios (SQL 174): catálogo, emissões, variantes e parâmetros ----------
