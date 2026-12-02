@@ -1,7 +1,7 @@
 ---
 titulo: Patrimônio físico e descarte — etiquetar bens e controlar a sucata
 tela: Compras › Estoque › Patrimônio físico e descarte (EST013)
-versao: 1.1
+versao: 1.2
 atualizado: 2026-12-02
 ---
 ## 1. Para que serve
@@ -117,7 +117,7 @@ Vender, doar e descartar dependem da aprovação de um **administrador** ou **di
 - **Aprovar** libera a baixa do bem.
 - **Devolver** exige o motivo e volta o destino para "a definir".
 
-A exigência de aprovação pode ser desligada nos parâmetros (seção 9).
+A exigência de aprovação pode ser desligada nos parâmetros (seção 10).
 
 ## 7. Baixa: a saída do bem
 
@@ -138,7 +138,35 @@ Com o destino aprovado, quem tem perfil **financeiro** ou **administrador** vê 
 
 Atenção: vender, doar ou descartar um bem da empresa pode ter efeito contábil, fiscal e jurídico (por exemplo, nota fiscal na venda e regras próprias para empresa em recuperação judicial). A plataforma **registra e organiza**; confirme o procedimento com a contabilidade e o jurídico antes de dar saída no bem.
 
-## 8. Relatório
+## 8. Editar e excluir
+
+Estes dois botões só aparecem para os **perfis autorizados no parâmetro** (seção 10). No padrão, só o **administrador**.
+
+**Editar** corrige os dados físicos do bem: o que é, marca, modelo, série, onde está, responsável e observação.
+
+- O estado e o destino continuam no botão **Estado**.
+- No bem do imobilizado, valor, classe e datas não mudam por aqui.
+- A mudança de local ou de responsável entra no histórico do bem.
+- Depois de editar, **imprima a etiqueta de novo**.
+
+**Excluir** apaga o bem de controle físico, com as fotos e o histórico. Serve para cadastro errado, duplicado ou de teste.
+
+![Figura 5 — Excluir bem: só para os perfis autorizados, com o motivo (dados fictícios)](img/patrimonio-fisico-5.jpg)
+
+1. Clique em **Excluir** na linha do bem.
+2. Informe o **motivo**.
+3. Confirme. A exclusão **não tem volta**.
+
+| Situação | O que fazer |
+|---|---|
+| Cadastro errado, duplicado ou de teste | Excluir |
+| O bem existiu e saiu da empresa (vendido, doado, descartado) | **Baixar** (seção 7): o registro fica guardado |
+| Bem do imobilizado (com valor) | Não é excluído por aqui; sai pela baixa |
+
+- O motivo e quem excluiu ficam na trilha de auditoria.
+- Retire a etiqueta do equipamento: a plaqueta deixa de existir. Se o bem excluído era o último cadastrado, o próximo cadastro reaproveita o número.
+
+## 9. Relatório
 
 **Gerar relatório** monta a **Fila de descarte de bens** no padrão de relatórios da plataforma, pronto para levar à Diretoria:
 
@@ -148,7 +176,7 @@ Atenção: vender, doar ou descartar um bem da empresa pode ter efeito contábil
 
 O relatório não traz valores.
 
-## 9. Parâmetros
+## 10. Parâmetros
 
 Ficam em **Contabilidade › Ativo Imobilizado › Parâmetros do imobilizado**, em Regras gerais.
 
@@ -157,9 +185,10 @@ Ficam em **Contabilidade › Ativo Imobilizado › Parâmetros do imobilizado**,
 | Descarte exige aprovação | Ligado | Vender, doar ou descartar só libera a baixa depois da aprovação de administrador ou diretor |
 | Alerta de bem parado (dias) | 30 | Bem na fila há mais dias que isso aparece em destaque e é contado no cartão do painel |
 | Etiqueta com a faixa de aviso | Ligado | A etiqueta do bem quebrado ou sucateado sai com a faixa preta |
+| Quem pode editar e excluir bens | Administrador | Perfis que veem os botões **Editar** e **Excluir**: administrador (sempre), diretor, financeiro, compras e produção. **Só o administrador muda esta lista** |
 | Prefixo da plaqueta | PAT | Início do código da plaqueta (PAT-000001) |
 
-## 10. Quem pode o quê
+## 11. Quem pode o quê
 
 | Ação | Quem |
 |---|---|
@@ -167,8 +196,9 @@ Ficam em **Contabilidade › Ativo Imobilizado › Parâmetros do imobilizado**,
 | Etiquetar bem, mudar estado e destino, enviar foto | Administrador, financeiro, diretor, compras e produção |
 | Aprovar ou devolver o destino | Administrador e diretor |
 | Baixar o bem | Administrador e financeiro |
+| Editar os dados e excluir o bem de controle físico | Os perfis do parâmetro (padrão: só o administrador) |
 
-## 11. Dúvidas frequentes
+## 12. Dúvidas frequentes
 
 **Encontrei um equipamento sem nota e sem valor. Posso cadastrar?**
 Sim, por **+ Etiquetar bem**. Ele entra como controle físico e não mexe na contabilidade.
@@ -178,6 +208,12 @@ Não. Ele já aparece aqui com a mesma plaqueta. Use **Estado** para marcar como
 
 **O que acontece com a depreciação do bem do imobilizado que quebrou?**
 Nada muda sozinho. A depreciação segue até a baixa. Fale com a contabilidade se o bem ficar parado por muito tempo.
+
+**Cadastrei um bem errado. Como apago?**
+O administrador (ou outro perfil autorizado no parâmetro) usa **Excluir**, informando o motivo. Quem não tem a permissão pede a ele.
+
+**Não vejo os botões Editar e Excluir.**
+Seu perfil não está na lista do parâmetro "Quem pode editar e excluir bens". Só o administrador altera essa lista.
 
 **Aprovei o destino por engano.**
 Mude o destino em **Estado e destino**: a aprovação cai e o pedido volta para a fila de aprovação.
@@ -194,3 +230,4 @@ Ele só aparece para o financeiro ou administrador, depois de o destino (vender,
 |---|---|---|
 | 1.0 | 02/12/2026 | Primeira versão: cadastro rápido com etiqueta, estado do bem, fila de descarte, aprovação do destino, baixa e relatório. |
 | 1.1 | 02/12/2026 | Etiqueta no mesmo tamanho das etiquetas de mercadoria (padrão 100 × 70 mm, uma por página) e com mais detalhes: estado, local, marca e modelo, série, responsável, destino, data e observação (seção 4). |
+| 1.2 | 02/12/2026 | Editar e excluir bem, só para os perfis autorizados no parâmetro (padrão: administrador), com motivo na exclusão (seção 8). |

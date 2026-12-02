@@ -90,6 +90,7 @@ export const FIGS = [
   ['patrimonio-fisico', 'estoque/patrimonio', '## 3.', 'Etiquetar bem: o cadastro rápido do que foi encontrado, com o estado e a foto', 'click:#pf-novo|fill:.modal [name=descricao]=Motor elétrico trifásico 5 cv|fill:.modal [name=marca]=WEG|fill:.modal [name=local]=Almoxarifado, fundo|select:.modal [name=estado]=Sucata'],
   ['patrimonio-fisico', 'estoque/patrimonio', '## 5.', 'Estado e destino: o que fazer com o bem quebrado ou sucateado', 'click:tr[data-id=pf4] [data-b=estado]|select:.modal [name=destino]=Vender'],
   ['patrimonio-fisico', 'estoque/patrimonio', '## 6.', 'Aprovação do destino pelo administrador ou diretor', 'click:tr[data-id=pf2] [data-b=aprovar]'],
+  ['patrimonio-fisico', 'estoque/patrimonio', '## 8.', 'Excluir bem: só para os perfis autorizados, com o motivo', 'click:tr[data-id=pf4] [data-b=excluir]|fill:.modal [name=motivo]=Cadastro em duplicidade com o PAT-000007'],
   ['enderecos', 'estoque/enderecos', '## 3.', 'Endereços do almoxarifado: estante, prateleira e nível, quantos produtos em cada um e a etiqueta de prateleira'],
   ['enderecos', 'estoque/enderecos', '## 4.', 'Gerar endereços em massa: estantes, prateleiras e níveis, com a prévia dos códigos', 'click:#ea-ger|fill:#ge-e=A-F|fill:#ge-p=5|fill:#ge-n=3'],
   ['enderecos', 'estoque/parametros', '## 5.', 'Parâmetros da etiqueta de prateleira, com a prévia', 'etiquetas|scroll:#pe-eprev'],

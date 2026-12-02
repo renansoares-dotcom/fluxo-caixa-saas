@@ -2789,7 +2789,8 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
       bem(7, 'Esmerilhadeira angular', { marca: 'Bosch', local: 'Manutenção', estado: 'bom' }),
       bem(8, 'Bomba d\'água 1 cv', { local: 'Recuperadora', estado: 'sucata', ...fora(62, 'doar', { destino_obs: 'Doar para a oficina-escola do bairro.' }) }),
       bem(9, 'Extrusora balão EX-01', { classe: 'Máquinas e equipamentos', controle_fisico: false, local: 'Extrusão', estado: null, data_aquisicao: '2019-03-10' })];
-    window.RPC.af_fisico_lista = () => ({ parametros: { aprovar_destino: true, dias_alerta_descarte: 30, etiqueta_faixa: true }, opera: true, aprova: true, baixa: true, bens: PF });
+    window.RPC.af_fisico_lista = () => ({ parametros: { aprovar_destino: true, dias_alerta_descarte: 30, etiqueta_faixa: true, fisico_editar_papeis: ['admin'] }, opera: true, aprova: true, baixa: true, edita: true, bens: PF });
+    window.RPC.af_fisico_editar = () => null; window.RPC.af_fisico_excluir = () => [];
     for (const f of ['af_bem_estado', 'af_destino_aprovar', 'af_baixar']) window.RPC[f] = () => null;
     window.RPC.af_achado_cadastrar = () => ({ id: 'pf1', numero: 1, plaqueta: 'PAT-000001' }); }
   window.RPC.prob_anexar = () => 'px9'; window.RPC.prob_anexo_excluir = () => null;

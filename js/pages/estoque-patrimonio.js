@@ -22,7 +22,7 @@ const selo = (t, c = '') => `<span class="pf-s ${c}">${esc(t)}</span>`;
 
 async function carregar() {
   const r = await rpc('af_fisico_lista', { p_empresa: state.empresa.id });
-  D = { bens: r.bens || [], cfg: { ...F.CFG0, ...(r.parametros || {}) }, opera: !!r.opera, aprova: !!r.aprova, baixa: !!r.baixa };
+  D = { bens: r.bens || [], cfg: { ...F.CFG0, ...(r.parametros || {}) }, opera: !!r.opera, aprova: !!r.aprova, baixa: !!r.baixa, edita: !!r.edita };
 }
 
 export async function render(root) {
@@ -52,7 +52,7 @@ function pintar(root) {
     <select id="pf-fil">${FILTROS.map(([v, t]) => `<option value="${v}" ${ui.filtro === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <span class="spacer"></span><button class="btn small" id="pf-etq">Etiquetas</button><button class="btn small" id="pf-rel">Gerar relatório</button></div>
   <div class="card" style="margin-top:12px"><div id="pf-lista"></div></div>
-  <p class="muted small" style="margin-top:8px">Aqui não aparecem valores. Custo, depreciação e nota fiscal ficam em Contabilidade › Ativo Imobilizado. O bem de controle físico (achado sem nota e sem valor) não entra na depreciação nem na contabilidade.</p>`;
+  <p class="muted small" style="margin-top:8px">Aqui não aparecem valores. Custo, depreciação e nota fiscal ficam em Contabilidade › Ativo Imobilizado. O bem de controle físico (achado sem nota e sem valor) não entra na depreciação nem na contabilidade. Editar e excluir: ${esc(F.quemEdita(D.cfg))} (parâmetro do imobilizado).</p>`;
   const lista = () => {
     let L = F.filtrar(D.bens, { filtro: ui.filtro, busca: ui.busca, cfg: D.cfg }); if (['fila', 'definir', 'aprovar', 'baixar', 'consertar'].includes(ui.filtro)) L = F.ordenarFila(L, hoje);
     $('#pf-lista', root).innerHTML = `<div class="table-wrap"><table><thead><tr><th>Plaqueta / Bem<div class="small">Marca, modelo, série</div></th><th>Local<div class="small">Responsável</div></th><th>Estado</th><th>Fora de uso<div class="small">dias</div></th><th>Destino<div class="small">Observação</div></th><th>Andamento</th><th></th></tr></thead><tbody>
@@ -68,7 +68,7 @@ function pintar(root) {
         || `<tr><td colspan="7" class="empty">${ui.filtro === 'fila' && !ui.busca ? 'Nenhum bem quebrado ou sucateado aguardando destino.' : 'Nenhum bem com este filtro.'}</td></tr>`}
       </tbody></table></div>${L.length ? `<p class="muted small" style="margin:8px 0 0">${L.length} bem(ns)${L.length > 400 ? ' (mostrando 400; use a busca)' : ''}</p>` : ''}`;
     $$('[data-b]', root).forEach(x => x.onclick = (ev) => { ev.preventDefault(); const b = D.bens.find(y => y.id === x.closest('tr').dataset.id), a = x.dataset.b;
-      ({ estado: () => estado(b, root), etq: () => etiquetas([b]), fotos: () => fotos(b, root), aprovar: () => aprovar(b, root), baixar: () => baixar(b, root) })[a](); });
+      ({ editar: () => editar(b, root), excluir: () => excluir(b, root), estado: () => estado(b, root), etq: () => etiquetas([b]), fotos: () => fotos(b, root), aprovar: () => aprovar(b, root), baixar: () => baixar(b, root) })[a](); });
     return L;
   };
   lista();
@@ -83,13 +83,14 @@ function pintar(root) {
 }
 
 function botoes(b, p) {
-  if (b.situacao === 'baixado') return [];
+  if (b.situacao === 'baixado') return D.edita && F.podeExcluir(b) ? [['excluir', 'Excluir']] : [];
   const B = [];
   if (p === 'aprovar' && D.aprova) B.push(['aprovar', 'Aprovar destino', 'primary']);
   if (p === 'baixar' && D.baixa) B.push(['baixar', 'Baixar', 'primary']);
   if (D.opera) B.push(['estado', p ? 'Estado e destino' : 'Estado']);
   B.push(['etq', 'Etiqueta']);
   if (D.opera && !+b.fotos) B.push(['fotos', 'Foto']);
+  if (D.edita) { B.push(['editar', 'Editar']); if (F.podeExcluir(b)) B.push(['excluir', 'Excluir']); }   // só os perfis do parâmetro (padrão: administrador)
   return B;
 }
 
@@ -128,6 +129,37 @@ function novo(root) {
           if (b.dataset.ok === '2') { close(); pintar(root); etiquetas(D.bens.filter(x => x.id === r.id)); }
           else { pintar(root); ['descricao', 'marca', 'modelo', 'serie', 'observacao'].forEach(n => { g(n).value = ''; }); g('foto').value = ''; $$('[data-ok]', el).forEach(x => x.disabled = false); g('descricao').focus(); }
         } catch (e) { $$('[data-ok]', el).forEach(x => x.disabled = false); fail(e); } }); } });
+}
+
+/** corrige os dados físicos do bem. Só os perfis do parâmetro (padrão: administrador). */
+function editar(b, root) {
+  const L = F.locais(D.bens), v = (n) => esc(b[n] || '');
+  modal({ title: `Editar ${b.plaqueta}`, body: `${b.controle_fisico ? '' : '<p class="muted small" style="margin-top:0">Bem do imobilizado: aqui mudam só os dados físicos. Valor, classe e datas ficam em Contabilidade › Ativo Imobilizado.</p>'}
+    <div class="pf-g"><label class="c6">O que é<input name="descricao" maxlength="200" value="${v('descricao')}"></label>
+      <label class="c2">Marca<input name="marca" maxlength="80" value="${v('marca')}"></label><label class="c2">Modelo<input name="modelo" maxlength="80" value="${v('modelo')}"></label><label class="c2">Série<input name="serie" maxlength="80" value="${v('serie')}"></label>
+      <label class="c3">Onde está<input name="local" maxlength="120" list="pf-locais-e" value="${v('local')}"><datalist id="pf-locais-e">${L.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+      <label class="c3">Responsável<input name="responsavel" maxlength="120" value="${v('responsavel')}"></label>
+      <label class="c6">Observação<textarea name="observacao" rows="2" maxlength="500">${v('observacao')}</textarea></label></div>
+    <p class="muted small" style="margin:8px 0 0">O estado e o destino mudam pelo botão Estado. Depois de editar, imprima a etiqueta de novo.</p>`,
+    foot: '<button class="btn" data-close>Voltar</button><button class="btn primary" data-ok>Salvar</button>',
+    onMount: (el, close) => { $('[data-ok]', el).onclick = async () => { const g = (n) => $(`[name=${n}]`, el).value;
+      try { if (g('descricao').trim().length < 3) throw new Error('Descreva o bem.');
+        await rpc('af_fisico_editar', { p_bem: b.id, p: Object.fromEntries(['descricao', 'marca', 'modelo', 'serie', 'local', 'responsavel', 'observacao'].map(n => [n, g(n)])) });
+        close(); toast(`Bem ${b.plaqueta} atualizado.`); await carregar(); pintar(root); } catch (e) { fail(e); } }; } });
+}
+
+/** exclui o bem de controle físico (cadastro errado, duplicado ou de teste), com o motivo. Não tem volta. */
+function excluir(b, root) {
+  modal({ title: `Excluir ${b.plaqueta}`, narrow: true, body: `<p style="margin-top:0"><b>${esc(b.descricao)}</b>${b.local ? ` · ${esc(b.local)}` : ''}</p>
+    <p class="small warn">A exclusão apaga o bem, as fotos e o histórico, e <b>não tem volta</b>. Use para cadastro errado, duplicado ou de teste. Se o bem existiu e saiu da empresa, o certo é a <b>baixa</b>, que mantém o registro.</p>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Motivo da exclusão<textarea name="motivo" rows="2" maxlength="300" placeholder="Ex.: cadastro em duplicidade com o PAT-000012"></textarea></label>
+    <p class="muted small" style="margin:8px 0 0">Retire a etiqueta do equipamento: a plaqueta ${esc(b.plaqueta)} deixa de existir. O motivo fica na trilha de auditoria.</p>`,
+    foot: '<button class="btn" data-close>Voltar</button><button class="btn danger" data-ok>Excluir</button>',
+    onMount: (el, close) => { $('[data-ok]', el).onclick = async () => { const m = $('[name=motivo]', el).value.trim();
+      try { if (m.length < 5) throw new Error('Informe o motivo da exclusão.');
+        const cam = await rpc('af_fisico_excluir', { p_bem: b.id, p_motivo: m });
+        if (cam?.length) await sb.storage.from(BUCKET).remove(cam).catch(() => null);   // os arquivos das fotos; se o perfil não puder apagar, ficam órfãos e invisíveis
+        close(); toast(`Bem ${b.plaqueta} excluído.`); await carregar(); pintar(root); } catch (e) { fail(e); } }; } });
 }
 
 /** estado do bem e, se quebrado ou sucata, o destino proposto */

@@ -7,7 +7,15 @@ export const ESTADOS = { bom: ['Bom', 'pos'], regular: ['Regular', ''], ruim: ['
 export const DESTINOS = { a_definir: 'A definir', consertar: 'Consertar', vender: 'Vender', doar: 'Doar', descartar: 'Descartar' };
 /** destino de saída → tipo da baixa do imobilizado (af_baixar) */
 export const DESTINO_BAIXA = { vender: 'venda', doar: 'doacao', descartar: 'sucata' };
-export const CFG0 = { aprovar_destino: true, dias_alerta_descarte: 30, etiqueta_faixa: true };
+export const CFG0 = { aprovar_destino: true, dias_alerta_descarte: 30, etiqueta_faixa: true, fisico_editar_papeis: ['admin'] };
+/** perfis que o administrador pode autorizar a editar e excluir bens no Patrimônio físico (SQL 206). O administrador sempre pode. */
+export const PAPEIS_EDITAR = { admin: 'Administrador', diretor: 'Diretor', financeiro: 'Financeiro', compras: 'Compras', producao: 'Produção' };
+/** lista de perfis marcada na tela → o que vai para o banco: só perfis válidos, sem repetir e sempre com o administrador */
+export const papeisEditar = (marcados = []) => ['admin', ...Object.keys(PAPEIS_EDITAR).filter(k => k !== 'admin' && marcados.includes(k))];
+/** quem edita e exclui, por extenso, para a tela e o manual */
+export const quemEdita = (cfg = CFG0) => papeisEditar(cfg?.fisico_editar_papeis || []).map(k => PAPEIS_EDITAR[k].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
+/** só o bem de controle físico é excluído por aqui; o do imobilizado sai pela baixa */
+export const podeExcluir = (b) => !!b.controle_fisico;
 export const PASSOS = { definir: ['Definir o destino', 'warn'], consertar: ['Aguardando conserto', ''], aprovar: ['Aguardando aprovação', 'warn'], baixar: ['Liberado para a baixa', 'pos'] };
 
 const ativo = (b) => b.situacao !== 'baixado';

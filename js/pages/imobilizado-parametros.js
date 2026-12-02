@@ -3,6 +3,7 @@
 import { sb, state, q, fetchAll, loadCadastros, podeEditar } from '../lib/data.js';
 import { $, $$, esc, toast, fail, modal, money, parseNum, erroTela } from '../lib/ui.js';
 import * as I from '../lib/imobilizado.js';
+import { PAPEIS_EDITAR, papeisEditar } from '../lib/patrimonio-fisico.js';
 
 export const title = 'Parâmetros do Imobilizado';
 let D = null;
@@ -55,6 +56,9 @@ export async function render(root) {
       <label class="chk span2"><input type="checkbox" name="aprovar_destino" ${P.aprovar_destino ?? true ? 'checked' : ''} ${dis}> Descarte: vender, doar ou descartar bem quebrado ou sucateado exige aprovação de administrador ou diretor</label>
       <label class="xs">Alerta de bem parado (dias)<input name="dias_alerta_descarte" type="number" min="1" max="3650" value="${P.dias_alerta_descarte ?? 30}" ${dis} title="Bem na fila de descarte há mais dias que isso aparece em destaque"></label>
       <label class="chk span2"><input type="checkbox" name="etiqueta_faixa" ${P.etiqueta_faixa ?? true ? 'checked' : ''} ${dis}> Etiqueta do bem quebrado ou sucateado sai com a faixa de aviso</label>
+      <div class="full"><div class="small" style="font-weight:600;margin-bottom:4px">Patrimônio físico: quem pode editar e excluir bens</div><div style="display:flex;gap:16px;flex-wrap:wrap" id="pf-papeis">
+        ${Object.entries(PAPEIS_EDITAR).map(([k, t]) => `<label class="chk" style="padding-bottom:0"><input type="checkbox" value="${k}" ${k === 'admin' || (P.fisico_editar_papeis || ['admin']).includes(k) ? 'checked' : ''} ${k === 'admin' || state.papel !== 'admin' ? 'disabled' : ''}> ${t}</label>`).join('')}</div>
+        <div class="muted small">O administrador sempre pode. Só o administrador muda esta lista. A exclusão vale apenas para o bem de controle físico; o bem do imobilizado sai pela baixa.</div></div>
       <label class="full">Classificações do nosso plano usadas na compra de bens (aparecem em "A imobilizar")
         <select name="planos" multiple size="8" data-nobusca ${dis}>${state.cad.plano.filter(p => p.nivel >= 2 && p.natureza !== 'C').map(p => `<option value="${p.id}" ${(P.planos_imobilizado || []).includes(p.id) ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select>
         <span class="muted small">Ctrl/⌘ + clique para escolher várias.</span></label>
@@ -78,7 +82,8 @@ export async function render(root) {
     try { await q(sb.from('af_parametros').upsert({ empresa_id: state.empresa.id, prefixo: f.prefixo.value.trim().toUpperCase() || 'PAT', regra_inicio: f.regra_inicio.value, valor_minimo: parseNum(f.valor_minimo.value),
       conta_custo_baixa_id: f.conta_custo_baixa_id.value || null, pis_cofins_ate: f.pis_cofins_ate.value || '2026-12-31', gerar_contabil: f.gerar_contabil.checked,
       planos_imobilizado: [...f.planos.selectedOptions].map(o => o.value), ncm_imobilizado: [...new Set(ncm)],
-      ...(D.P && 'aprovar_destino' in D.P ? { aprovar_destino: f.aprovar_destino.checked, dias_alerta_descarte: Math.min(3650, Math.max(1, +f.dias_alerta_descarte.value || 30)), etiqueta_faixa: f.etiqueta_faixa.checked } : {}) }));   // os três do descarte só depois do SQL 205
+      ...(D.P && 'aprovar_destino' in D.P ? { aprovar_destino: f.aprovar_destino.checked, dias_alerta_descarte: Math.min(3650, Math.max(1, +f.dias_alerta_descarte.value || 30)), etiqueta_faixa: f.etiqueta_faixa.checked } : {}),
+      ...(D.P && 'fisico_editar_papeis' in D.P && state.papel === 'admin' ? { fisico_editar_papeis: papeisEditar([...$$('#pf-papeis input:checked', root)].map(x => x.value)) } : {}) }));   // só o administrador grava (SQL 206)   // os três do descarte só depois do SQL 205
       toast('Regras salvas'); render(root); } catch (e) { fail(e); }
   };
   const pd = $('#kl-padrao', root); if (pd) pd.onclick = async () => { try { const n = await q(sb.rpc('af_classes_padrao', { p_empresa: state.empresa.id })); toast(`${n} classes criadas`); render(root); } catch (e) { fail(e); } };

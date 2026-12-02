@@ -68,3 +68,12 @@ test('relatório da fila: resumo e uma seção por passo, sem valores', () => {
   assert.doesNotMatch(r, /Bomba baixada|R\$/);
   assert.deepEqual(sec(F.relatorioFila([B[0]], F.CFG0, HOJE, o)), ['1 Resumo', '2 Fila de descarte']);
 });
+
+test('editar e excluir: perfis do parâmetro, sempre com o administrador; só o controle físico é excluído (SQL 206)', () => {
+  assert.deepEqual(F.CFG0.fisico_editar_papeis, ['admin']);
+  assert.deepEqual(F.papeisEditar([]), ['admin']); assert.deepEqual(F.papeisEditar(['financeiro', 'leitura', 'compras', 'compras']), ['admin', 'financeiro', 'compras']);
+  assert.deepEqual(F.papeisEditar(['admin', 'producao', 'diretor']), ['admin', 'diretor', 'producao'], 'na ordem da lista, sem repetir');
+  assert.equal(F.quemEdita(), 'administrador'); assert.equal(F.quemEdita({ fisico_editar_papeis: ['admin', 'diretor'] }), 'administrador e diretor');
+  assert.equal(F.quemEdita({ fisico_editar_papeis: ['financeiro', 'compras'] }), 'administrador, financeiro e compras'); assert.equal(F.quemEdita({}), 'administrador');
+  assert.equal(F.podeExcluir({ controle_fisico: true }), true); assert.equal(F.podeExcluir({ controle_fisico: false }), false); assert.equal(F.podeExcluir({}), false);
+});
