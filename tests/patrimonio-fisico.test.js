@@ -42,13 +42,21 @@ test('filtro e busca: por passo, por texto sem acento e pela plaqueta lida no QR
   assert.deepEqual(F.locais(B), ['Almoxarifado', 'Fundo']);
 });
 
-test('etiqueta: faixa de aviso só no quebrado e na sucata, e só quando o parâmetro liga', () => {
+test('etiqueta: mesmo tamanho das etiquetas de mercadoria, com os detalhes do bem e a faixa de aviso', () => {
   assert.equal(F.faixaEtiqueta(B[0]), ''); assert.equal(F.faixaEtiqueta(B[1]), 'SUCATA — AGUARDANDO DESCARTE'); assert.equal(F.faixaEtiqueta(B[2]), 'QUEBRADO — NÃO USAR');
-  const o = { esc: (s) => String(s ?? ''), dateBR: (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : ''), empresa: 'Plásticos Exemplo', qr: (b) => `<svg data-q="${b.plaqueta}"></svg>` };
-  const h = F.etiquetasHTML([B[0], B[1], B[6]], o);
-  assert.equal((h.match(/class="e( fx)?"/g) || []).length, 3); assert.equal((h.match(/class="fx-t"/g) || []).length, 1); assert.match(h, /SUCATA — AGUARDANDO DESCARTE/);
-  assert.match(h, /<svg data-q="PAT-000002">/); assert.match(h, /Plásticos Exemplo · Patrimônio/); assert.match(h, /S\/N X9/); assert.match(h, /10\/03\/2019/, 'bem do imobilizado mostra a aquisição');
-  assert.doesNotMatch(F.etiquetasHTML([B[1]], { ...o, faixa: false }), /class="fx-t"/);
+  const dBR = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '');
+  const o = { esc: (s) => String(s ?? ''), dateBR: dBR, empresa: 'Plásticos Exemplo', qr: (b) => `<svg data-q="${b.plaqueta}"></svg>` };
+  const X = { ...B[1], marca: 'WEG', modelo: 'W22', responsavel: 'Almoxarife', destino_obs: 'Bobina queimada', criado_em: '2026-12-01T12:00:00Z' };
+  assert.deepEqual(F.detalhesEtiqueta(X, dBR), [['Estado', 'Sucata desde 15/10/2026'], ['Local', 'Fundo'], ['Marca / modelo', 'WEG W22'], ['Série', 'X9'], ['Responsável', 'Almoxarife'], ['Destino', 'Vender'], ['Etiquetado em', '01/12/2026'], ['Obs.', 'Bobina queimada']]);
+  assert.deepEqual(F.detalhesEtiqueta(B[0], dBR), [['Estado', 'Bom'], ['Local', 'Almoxarifado']]);
+  assert.deepEqual(F.detalhesEtiqueta({ ...B[6], classe: 'Máquinas' }, dBR), [['Classe', 'Máquinas'], ['Aquisição', '10/03/2019']], 'bem do imobilizado: classe e aquisição');
+  assert.deepEqual(F.detalhesEtiqueta({ situacao: 'em_uso', estado: 'bom', observacao: 'veio da filial', destino_obs: 'antiga' }, dBR).pop(), ['Obs.', 'veio da filial'], 'fora da fila vale a observação do bem');
+  const h = F.etiquetasHTML([B[0], X, B[6]], o);
+  assert.match(h, /@page\{size:100mm 70mm;margin:0\}/, 'padrão 100 × 70 mm'); assert.equal((h.match(/class="e( fx)?"/g) || []).length, 3); assert.equal((h.match(/class="fx-t"/g) || []).length, 1);
+  assert.match(h, /SUCATA — AGUARDANDO DESCARTE/); assert.match(h, /<svg data-q="PAT-000002">/); assert.match(h, /Plásticos Exemplo · Patrimônio/);
+  assert.match(h, /Marca \/ modelo: <b>WEG W22<\/b>/); assert.match(h, /Série: <b>X9<\/b>/); assert.match(h, /class="l o">Obs\.: <b>Bobina queimada<\/b>/); assert.match(h, /Aquisição: <b>10\/03\/2019<\/b>/);
+  const p = F.etiquetasHTML([X], { ...o, faixa: false, cfg: { largura_mm: 50, altura_mm: 35 } });
+  assert.match(p, /@page\{size:50mm 35mm;margin:0\}/); assert.match(p, /\.e\{width:50mm;height:35mm;padding:1\.50mm/, 'as medidas encolhem com a etiqueta'); assert.doesNotMatch(p, /class="fx-t"/);
 });
 
 test('relatório da fila: resumo e uma seção por passo, sem valores', () => {

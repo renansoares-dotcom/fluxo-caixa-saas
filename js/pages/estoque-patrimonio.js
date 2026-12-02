@@ -7,6 +7,7 @@ import { sb, state, q } from '../lib/data.js';
 import { $, $$, esc, toast, fail, modal, today, dateBR, debounce } from '../lib/ui.js';
 import { abrirRelatorio } from '../lib/relatorio.js';
 import { qrSvg } from '../lib/crachas.js';
+import { etqConfig } from '../lib/etiquetas-ui.js';
 import { qrConteudo } from '../lib/imobilizado.js';
 import * as F from '../lib/patrimonio-fisico.js';
 
@@ -183,8 +184,10 @@ async function fotos(b, root) {
 
 async function etiquetas(lista) {
   if (!lista.length) return toast('Nenhum bem para etiquetar.', true);
+  if (lista.length > 300) return toast('Muitas etiquetas de uma vez (máximo 300). Use o filtro e imprima em partes.', true);
   const base = `${location.origin}${location.pathname}`, w = window.open('', '_blank'); if (!w) return toast('Libere as janelas pop-up para imprimir.', true);
+  const cfg = await etqConfig();   // mesmo tamanho das etiquetas de mercadoria (Estoque › Parâmetros › Etiquetas)
   const svg = new Map(); for (const b of lista) { try { svg.set(b.id, await qrSvg(qrConteudo(b.plaqueta, base))); } catch { svg.set(b.id, ''); } }
-  w.document.write(F.etiquetasHTML(lista, { esc, dateBR, empresa: state.empresa.nome || '', qr: (b) => svg.get(b.id) || '', faixa: D.cfg.etiqueta_faixa }));
+  w.document.write(F.etiquetasHTML(lista, { esc, dateBR, empresa: state.empresa.nome || '', qr: (b) => svg.get(b.id) || '', faixa: D.cfg.etiqueta_faixa, cfg }));
   w.document.close();
 }

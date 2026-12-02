@@ -52,20 +52,44 @@ export const ordenarFila = (L, hoje) => [...L].sort((a, b) => (diasFora(b, hoje)
 export const faixaEtiqueta = (b) => b.estado === 'sucata' ? 'SUCATA — AGUARDANDO DESCARTE' : b.estado === 'quebrado' ? 'QUEBRADO — NÃO USAR' : '';
 export const locais = (bens = []) => [...new Set(bens.map(b => (b.local || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-/** folha de etiquetas (A4, 3 colunas de 66 × 34 mm). o.qr(b) devolve o SVG do QR; o.faixa liga a faixa de aviso. */
+/** linhas de detalhe da etiqueta, na ordem de importância (as últimas são as primeiras a ficar de fora na etiqueta pequena) */
+export function detalhesEtiqueta(b, dateBR = (d) => d) {
+  const L = [], mm = [b.marca, b.modelo].filter(Boolean).join(' ');
+  if (b.estado && ESTADOS[b.estado]) L.push(['Estado', ESTADOS[b.estado][0] + (naFila(b) && b.fora_uso_desde ? ` desde ${dateBR(b.fora_uso_desde)}` : '')]);
+  if (b.local) L.push(['Local', b.local]);
+  if (mm) L.push(['Marca / modelo', mm]);
+  if (b.serie) L.push(['Série', b.serie]);
+  if (b.responsavel) L.push(['Responsável', b.responsavel]);
+  if (naFila(b)) L.push(['Destino', DESTINOS[b.destino] || 'A definir']);
+  if (b.classe && !b.controle_fisico) L.push(['Classe', b.classe]);
+  const dt = b.controle_fisico ? b.criado_em : b.data_aquisicao; if (dt) L.push([b.controle_fisico ? 'Etiquetado em' : 'Aquisição', dateBR(dt)]);
+  const obs = (naFila(b) && b.destino_obs) || b.observacao; if (obs) L.push(['Obs.', obs]);
+  return L;
+}
+/** etiqueta patrimonial no MESMO tamanho das etiquetas de mercadoria (Estoque › Parâmetros › Etiquetas; padrão 100 × 70 mm),
+ *  uma por página, para a impressora de etiquetas. o.cfg = { largura_mm, altura_mm }; o.qr(b) devolve o SVG do QR;
+ *  o.faixa liga a faixa de aviso do bem quebrado ou sucateado. As medidas escalam com o tamanho da etiqueta. */
 export function etiquetasHTML(lista, o) {
-  const { esc, dateBR, empresa = '', qr = () => '', faixa = true } = o;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas patrimoniais</title><style>
-    @page{size:A4;margin:8mm 6mm} body{font-family:Arial,sans-serif;margin:0} .g{display:grid;grid-template-columns:repeat(3,66mm);grid-auto-rows:34mm;gap:0 0}
-    .e{box-sizing:border-box;border:1px dashed #bbb;padding:2.5mm 3mm;display:grid;grid-template-columns:24mm 1fr;gap:2.5mm;align-items:center;overflow:hidden;break-inside:avoid;position:relative}
-    .e svg{width:24mm;height:24mm} .emp{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.3px} .p{font-family:monospace;font-size:13pt;font-weight:700;margin:1mm 0}
-    .d{font-size:7.5pt;line-height:1.2;max-height:3.6em;overflow:hidden} .s{font-size:6.5pt;color:#444;margin-top:1mm}
-    .e.fx{padding-bottom:6.5mm} .e.fx svg{width:21mm;height:21mm} .e.fx .d{max-height:2.4em}
-    .fx-t{position:absolute;left:0;right:0;bottom:0;height:5mm;background:#000;color:#fff;font-size:7pt;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div class="g">
+  const { esc, dateBR, empresa = '', qr = () => '', faixa = true, cfg = {} } = o;
+  const W = +cfg.largura_mm || 100, H = +cfg.altura_mm || 70, u = Math.min(H / 70, W / 100), mm = (v) => (v * u).toFixed(2) + 'mm';
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Etiquetas patrimoniais (${lista.length})</title><style>
+    @page{size:${W}mm ${H}mm;margin:0} *{box-sizing:border-box} html,body{margin:0;padding:0} body{font-family:Arial,Helvetica,sans-serif;color:#000}
+    .e{width:${W}mm;height:${H}mm;padding:${mm(3)};display:flex;flex-direction:column;overflow:hidden;position:relative;page-break-after:always;break-after:page}
+    .e:last-child{page-break-after:auto;break-after:auto} .e.fx{padding-bottom:${mm(9.5)}}
+    .emp{font-size:${mm(2.6)};font-weight:700;text-transform:uppercase;letter-spacing:.2mm;border-bottom:.25mm solid #000;padding-bottom:${mm(0.8)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .c{display:flex;gap:${mm(3)};margin-top:${mm(1.5)};flex:1;min-height:0} .q{flex:0 0 ${mm(27)};width:${mm(27)}} .q svg{display:block;width:100%;height:auto}
+    .i{flex:1;min-width:0;overflow:hidden} .p{font-family:"Courier New",monospace;font-size:${mm(6.4)};font-weight:700;line-height:1;white-space:nowrap}
+    .d{font-size:${mm(4.3)};font-weight:700;line-height:1.1;margin:${mm(1)} 0 ${mm(0.8)};max-height:${mm(9.6)};overflow:hidden}
+    .l{font-size:${mm(3.3)};line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .l b{font-weight:700} .l.o{white-space:normal}
+    .fx-t{position:absolute;left:0;right:0;bottom:0;height:${mm(7.5)};background:#000;color:#fff;font-size:${mm(3.5)};font-weight:700;letter-spacing:.3mm;display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .barra{position:fixed;top:6px;right:6px;font-family:system-ui,sans-serif} .barra button{padding:8px 14px;font-size:13px;cursor:pointer}
+    @media screen{body{background:#ddd;padding:12px} .e{background:#fff;margin:0 auto 10px;box-shadow:0 1px 4px rgba(0,0,0,.3)}} @media print{.barra{display:none}}</style></head><body>
+    <div class="barra"><button onclick="print()">Imprimir</button></div>
     ${lista.map(b => { const f = faixa ? faixaEtiqueta(b) : '';
-      return `<div class="e${f ? ' fx' : ''}"><div>${qr(b)}</div><div><div class="emp">${esc(empresa)} · Patrimônio</div><div class="p">${esc(b.plaqueta)}</div>
-      <div class="d">${esc(b.descricao)}</div><div class="s">${esc([b.serie && 'S/N ' + b.serie, b.controle_fisico ? '' : dateBR(b.data_aquisicao)].filter(Boolean).join(' · '))}</div></div>${f ? `<div class="fx-t">${f}</div>` : ''}</div>`; }).join('')}
-    </div><script>window.onload=()=>window.print()</script></body></html>`;
+      return `<div class="e${f ? ' fx' : ''}"><div class="emp">${esc(empresa)} · Patrimônio</div><div class="c"><div class="q">${qr(b)}</div>
+      <div class="i"><div class="p">${esc(b.plaqueta)}</div><div class="d">${esc(b.descricao)}</div>
+      ${detalhesEtiqueta(b, dateBR).map(([r, v]) => `<div class="l${r === 'Obs.' ? ' o' : ''}">${esc(r)}: <b>${esc(v)}</b></div>`).join('')}</div></div>${f ? `<div class="fx-t">${f}</div>` : ''}</div>`; }).join('')}
+    <script>window.onload=()=>setTimeout(()=>print(),400)</script></body></html>`;
 }
 
 const tab = (cab, linhas, vazio = 'Sem registros.') => `<table><thead><tr>${cab.map(([t, n]) => `<th${n ? ' class="n"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${linhas.length ? linhas.join('') : `<tr><td colspan="${cab.length}">${vazio}</td></tr>`}</tbody></table>`;

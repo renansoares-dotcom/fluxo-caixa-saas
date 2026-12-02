@@ -1,7 +1,7 @@
 ---
 titulo: Patrimônio físico e descarte — etiquetar bens e controlar a sucata
 tela: Compras › Estoque › Patrimônio físico e descarte (EST013)
-versao: 1.0
+versao: 1.1
 atualizado: 2026-12-02
 ---
 ## 1. Para que serve
@@ -65,9 +65,25 @@ O bem cadastrado aqui é de **controle físico**: não tem valor, não deprecia 
 ## 4. A etiqueta
 
 - **Etiqueta**, na linha do bem, imprime a plaqueta dele.
-- **Etiquetas**, na barra da lista, imprime as de todos os bens do filtro atual, em folha A4 com três colunas.
-- A etiqueta traz o código QR, a plaqueta e a descrição.
-- O bem **quebrado** ou **sucata** sai com uma **faixa preta de aviso** ("QUEBRADO — NÃO USAR" ou "SUCATA — AGUARDANDO DESCARTE"). Se o estado mudar, imprima a etiqueta de novo.
+- **Etiquetas**, na barra da lista, imprime as de todos os bens do filtro atual (até 300 por vez).
+- A etiqueta sai no **mesmo tamanho das etiquetas de mercadoria** (padrão 100 × 70 mm), uma por página, para a impressora de etiquetas. O tamanho é definido em **Estoque › Parâmetros › Etiquetas** e vale para as duas.
+
+O que vem impresso:
+
+| Campo | Quando aparece |
+|---|---|
+| Empresa, código QR, plaqueta e descrição | Sempre |
+| Estado (e desde quando, se quebrado ou sucata) | Quando o estado foi informado |
+| Local | Quando informado |
+| Marca / modelo, série e responsável | Quando informados |
+| Destino | Bem na fila de descarte |
+| Classe e data de aquisição | Bem do imobilizado |
+| Etiquetado em | Bem de controle físico |
+| Observação | Quando há: a do destino, na fila de descarte, ou a do cadastro |
+
+- O bem **quebrado** ou **sucata** sai com uma **faixa preta de aviso** ("QUEBRADO — NÃO USAR" ou "SUCATA — AGUARDANDO DESCARTE").
+- A etiqueta mostra os dados do momento da impressão. Se o estado, o local ou o destino mudar, **imprima de novo**.
+- Em etiqueta menor, as letras encolhem na mesma proporção e as últimas linhas podem ficar de fora.
 
 Ao ler o QR com o celular, a plataforma abre o bem.
 
@@ -177,3 +193,4 @@ Ele só aparece para o financeiro ou administrador, depois de o destino (vender,
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 02/12/2026 | Primeira versão: cadastro rápido com etiqueta, estado do bem, fila de descarte, aprovação do destino, baixa e relatório. |
+| 1.1 | 02/12/2026 | Etiqueta no mesmo tamanho das etiquetas de mercadoria (padrão 100 × 70 mm, uma por página) e com mais detalhes: estado, local, marca e modelo, série, responsável, destino, data e observação (seção 4). |

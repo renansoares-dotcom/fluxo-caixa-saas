@@ -8,6 +8,7 @@ import { abrirRelatorio } from '../lib/relatorio.js';
 import { barList } from '../lib/componentes.js';
 import * as I from '../lib/imobilizado.js';
 import * as PF from '../lib/patrimonio-fisico.js';
+import { etqConfig } from '../lib/etiquetas-ui.js';
 
 export const title = 'Ativo Imobilizado';
 const BUCKET = 'patrimonio';
@@ -687,7 +688,8 @@ export async function etiquetas(lista) {
   if (!lista.length) return toast('Nenhum bem para etiquetar', true);
   let gerar = null; try { const lib = await qr(); gerar = (t) => { const c = lib(0, 'M'); c.addData(t); c.make(); return c.createSvgTag({ cellSize: 2, margin: 0 }); }; } catch { gerar = null; }
   const base = `${location.origin}${location.pathname}`, w = window.open('', '_blank'); if (!w) return toast('Libere as janelas pop-up para imprimir', true);
-  // a folha é a mesma do Patrimônio físico (SQL 205): o bem quebrado ou sucateado sai com a faixa de aviso
-  w.document.write(PF.etiquetasHTML(lista, { esc, dateBR, empresa: state.empresa.nome || '', qr: (b) => (gerar ? gerar(I.qrConteudo(b.plaqueta, base)) : ''), faixa: D?.P?.etiqueta_faixa ?? true }));
+  // a mesma etiqueta do Patrimônio físico (SQL 205): tamanho das etiquetas de mercadoria, detalhes do bem e a faixa de aviso do quebrado ou sucateado
+  const cfg = await etqConfig(), kNome = (b) => ({ ...b, classe: D?.kById?.[b.classe_id]?.nome || '' });
+  w.document.write(PF.etiquetasHTML(lista.map(kNome), { esc, dateBR, empresa: state.empresa.nome || '', qr: (b) => (gerar ? gerar(I.qrConteudo(b.plaqueta, base)) : ''), faixa: D?.P?.etiqueta_faixa ?? true, cfg }));
   w.document.close();
 }
