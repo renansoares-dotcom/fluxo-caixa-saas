@@ -87,3 +87,40 @@ test('anexos: nome de arquivo seguro e tamanho legível; fontes novas do Pareto'
   assert.deepEqual(['entregas_atraso', 'ocorrencias', 'atraso_fornecedor'].map(k => P.FONTES.find(f => f.k === k)?.area), ['Logística', 'Logística', 'Compras']);
   assert.equal(new Set(P.FONTES.map(f => f.k)).size, 10);
 });
+
+// ---- relatórios das abas (02/12/2026): lista de problemas, plano de ação e Pareto
+test('relatórios das abas: problemas, plano de ação e Pareto', async () => {
+  const { relatorioProblemas, relatorioAcoes, relatorioPareto } = await import('../js/lib/problemas-relatorio.js');
+  const o = { esc: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'), dateBR: (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '') };
+  const hoje = '2026-12-02';
+  const PR = [
+    { id: 'p1', numero: 1, titulo: 'Refugo alto <extrusora 2>', area: 'Produção', gravidade: 'critica', responsavel_nome: 'Ana', aberto_em: '2026-11-01', prazo: '2026-11-20', situacao: 'em_acao', causa_raiz: 'Rosca gasta' },
+    { id: 'p2', numero: 2, titulo: 'Atraso de entrega', area: 'Logística', gravidade: 'media', responsavel_nome: 'Diego', aberto_em: '2026-11-10', prazo: '2026-12-20', situacao: 'aberto' },
+    { id: 'p3', numero: 3, titulo: 'Erro de etiqueta', area: 'Produção', gravidade: 'baixa', responsavel_nome: 'Ana', aberto_em: '2026-10-01', encerrado_em: '2026-10-11', prazo: '2026-10-15', situacao: 'encerrado', causa_raiz: 'Modelo antigo' }];
+  const AC = [
+    { id: 'a1', problema_id: 'p1', numero: 1, o_que: 'Trocar a rosca', por_que: 'desgaste', onde: 'Extrusora 2', como: 'parada programada', prazo: '2026-11-25', responsavel_nome: 'Carlos', custo_previsto: 12000, situacao: 'pendente' },
+    { id: 'a2', problema_id: 'p1', numero: 2, o_que: 'Treinar operadores', prazo: '2026-12-10', responsavel_nome: 'Ana', custo_previsto: 500, situacao: 'concluida', concluida_em: '2026-11-28', custo_real: 450 },
+    { id: 'a3', problema_id: 'p3', numero: 1, o_que: 'Atualizar o modelo', prazo: '2026-10-10', responsavel_nome: 'Ana', custo_previsto: 0, situacao: 'concluida', concluida_em: '2026-10-09' }];
+  const acoesDe = (id) => AC.filter(a => a.problema_id === id), probDe = (id) => PR.find(p => p.id === id);
+  const sec = (html) => [...html.matchAll(/<h2>(\d+)\. ([^<]+)<\/h2>/g)].map(m => `${m[1]} ${m[2]}`);
+
+  const r1 = relatorioProblemas(PR, acoesDe, hoje, o);
+  assert.deepEqual(sec(r1), ['1 Resumo', '2 Problemas', '3 Por área e por gravidade']);
+  assert.match(r1, /Refugo alto &lt;extrusora 2>/, 'texto do usuário escapado');
+  assert.match(r1, /20\/11\/2026 \(vencido\)/); assert.match(r1, /1 de 2 \(1 atras\.\)/); assert.match(r1, /Rosca gasta/);
+  assert.match(r1, /<td>Em aberto<\/td><td class="n">2<\/td>/); assert.match(r1, /Tempo médio para resolver: 10 dia/); assert.match(r1, /12\.500,00/);
+  assert.match(r1, /<td>Produção<\/td><td class="n">2<\/td><td class="n">1<\/td>/);
+  assert.ok(r1.indexOf('Crítica') < r1.lastIndexOf('Baixa'), 'gravidade da mais alta para a mais baixa');
+  assert.match(relatorioProblemas([], acoesDe, hoje, o), /Nenhum problema neste filtro/);
+
+  const r2 = relatorioAcoes(AC, probDe, hoje, o);
+  assert.deepEqual(sec(r2), ['1 Resumo', '2 Plano de ação 5W2H', '3 Por responsável']);
+  assert.match(r2, /3 ação\(ões\): 2 concluída\(s\), 1 em aberto, 1 atrasada\(s\)/); assert.match(r2, /7 dia\(s\) de atraso/); assert.match(r2, /Concluída em 28\/11\/2026/);
+  assert.match(r2, /<td>Carlos<\/td><td class="n">1<\/td><td class="n">1<\/td><td class="n">1<\/td><td class="n">12\.000,00<\/td>/);
+  assert.match(relatorioAcoes([], probDe, hoje, o), /Nenhuma ação neste filtro/);
+
+  const r3 = relatorioPareto({ itens: [{ nome: 'Bolha', valor: 50, qtd: 5 }, { nome: 'Furo', valor: 30 }, { nome: 'Cor', valor: 20 }], unidade: 'kg', titulo: 'Refugo por motivo', de: '2026-11-01', ate: '2026-11-30', fonte: 'refugo' }, 80, o);
+  assert.deepEqual(sec(r3), ['1 O que foi medido', '2 Gráfico de Pareto', '3 Itens']);
+  assert.match(r3, /<svg/); assert.match(r3, /de 01\/11\/2026 a 30\/11\/2026/); assert.match(r3, /Dado da plataforma/); assert.match(r3, /Ocorrências/);
+  assert.match(r3, /<td>Bolha<\/td><td class="n">50<\/td><td class="n">50,0%<\/td>/);
+});

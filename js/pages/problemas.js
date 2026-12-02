@@ -6,6 +6,7 @@ import { sb, state, q } from '../lib/data.js';
 import { $, $$, esc, toast, fail, modal, dateBR, today, confirmDialog, loading } from '../lib/ui.js';
 import { kpiGrid } from '../lib/componentes.js';
 import { abrirRelatorio } from '../lib/relatorio.js';
+import { relatorioProblemas, relatorioAcoes, relatorioPareto } from '../lib/problemas-relatorio.js';
 import * as P from '../lib/problemas.js';
 
 export const title = 'Análise de Problemas';
@@ -116,6 +117,8 @@ function lista(root, pintar) {
   ({ problemas: tabProblemas, acoes: tabAcoes, pareto: tabPareto, param: tabParam }[ui.aba] || tabProblemas)(c, pintar, root);
 }
 
+const FILTROS = [['abertos', 'Em aberto'], ['meus', 'Meus'], ['semplano', 'Sem plano de ação'], ['verificar', 'Aguardando eficácia'], ['encerrados', 'Encerrados'], ['todos', 'Todos']];
+const FILTROS_ACOES = [['minhas', 'Minhas ações'], ['atrasadas', 'Atrasadas'], ['abertas', 'Todas em aberto'], ['concluidas', 'Concluídas']];
 function tabProblemas(c, pintar) {
   const hoje = today(), F = { abertos: (p) => !['encerrado', 'cancelado'].includes(p.situacao), semplano: (p) => !['encerrado', 'cancelado'].includes(p.situacao) && !acoesDe(p.id).some(a => a.situacao !== 'cancelada'),
     verificar: (p) => p.situacao === 'verificacao', meus: (p) => !['encerrado', 'cancelado'].includes(p.situacao) && p.responsavel_id === state.user?.id, encerrados: (p) => p.situacao === 'encerrado', todos: () => true };
@@ -123,9 +126,10 @@ function tabProblemas(c, pintar) {
   const L = D.problemas.filter(F[ui.filtro] || F.abertos).filter(p => !ui.area || p.area === ui.area).filter(p => !b || `${p.numero} ${p.titulo} ${p.responsavel_nome || ''} ${p.causa_raiz || ''}`.toLowerCase().includes(b));
   const areas = [...new Set(D.problemas.map(p => p.area))].sort();
   c.innerHTML = `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <div class="chips" id="pb-f">${[['abertos', 'Em aberto'], ['meus', 'Meus'], ['semplano', 'Sem plano de ação'], ['verificar', 'Aguardando eficácia'], ['encerrados', 'Encerrados'], ['todos', 'Todos']].map(([k, t]) => `<span class="chip ${ui.filtro === k ? 'on' : ''}" data-f="${k}">${t}</span>`).join('')}</div>
+      <div class="chips" id="pb-f">${FILTROS.map(([k, t]) => `<span class="chip ${ui.filtro === k ? 'on' : ''}" data-f="${k}">${t}</span>`).join('')}</div>
       <select id="pb-ar" style="width:auto"><option value="">Todas as áreas</option>${areas.map(a => `<option ${a === ui.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
-      <input id="pb-b" placeholder="Buscar por número, problema ou responsável" value="${esc(ui.busca)}" style="flex:1;min-width:200px"></div></div>
+      <input id="pb-b" placeholder="Buscar por número, problema ou responsável" value="${esc(ui.busca)}" style="flex:1;min-width:200px">
+      <button class="btn" id="pb-rel" title="Relatório em PDF dos problemas que estão na lista, com este filtro">Gerar relatório</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Nº</th><th>Problema</th><th>Gravidade</th><th>Responsável</th><th>Prazo</th><th title="Pareto, Ishikawa, 5 Porquês e 5W2H">Ferramentas</th><th>Plano de ação</th><th>Situação</th></tr></thead><tbody>
     ${L.map(p => { const A = acoesDe(p.id), pr = P.progresso(A, hoje), E = P.etapas(p, A), atr = p.prazo && p.prazo < hoje && !['encerrado', 'cancelado'].includes(p.situacao);
       return `<tr class="pb-lin" data-id="${p.id}"><td>${p.numero}</td><td style="min-width:220px;white-space:normal"><b>${esc(p.titulo)}</b><div class="pb-sub">${esc(p.area)} · ${esc(P.ORIGEM[p.origem_tipo] || '')}${p.origem_ref ? ' ' + esc(p.origem_ref) : ''}</div></td>
@@ -135,6 +139,9 @@ function tabProblemas(c, pintar) {
         <td>${st('', P.SIT[p.situacao])}</td></tr>`; }).join('') || `<tr><td colspan="8" class="empty">${D.problemas.length ? 'Nenhum problema neste filtro.' : 'Nenhum problema registrado. Clique em Novo problema ou comece pelo Pareto para descobrir onde está a maior perda.'}</td></tr>`}
     </tbody></table></div>`;
   $$('#pb-f .chip', c).forEach(x => x.onclick = () => { ui.filtro = x.dataset.f; pintar(); });
+  $('#pb-rel', c).onclick = () => abrirRelatorio({ rel: 'Relatório de análise de problemas', nome: 'Análise de Problemas', titulo: 'ANÁLISE DE PROBLEMAS', paisagem: true,
+    corpo: relatorioProblemas(L, acoesDe, hoje, { esc, dateBR }), parametros: [['Filtro', FILTROS.find(x => x[0] === ui.filtro)?.[1] || 'Em aberto'], ['Área', ui.area || 'todas'], ...(b ? [['Busca', ui.busca.trim()]] : []), ['Problemas', String(L.length)]],
+    rodape: 'Base: Painéis › Análise de Problemas (PAI013). O relatório de cada problema, com Pareto, Ishikawa, 5 Porquês e 5W2H, sai pela ficha do problema.' });
   $('#pb-ar', c).onchange = (e) => { ui.area = e.target.value; pintar(); };
   $('#pb-b', c).oninput = (e) => { ui.busca = e.target.value; const pos = e.target.selectionStart; pintar(); const n = $('#pb-b'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   $$('.pb-lin', c).forEach(tr => tr.onclick = () => { ir(tr.dataset.id); pintar(); });
@@ -201,10 +208,14 @@ function tabAcoes(c, pintar) {
     abertas: (a) => P.acaoAberta(a) && vivos.has(a.problema_id), concluidas: (a) => a.situacao === 'concluida' };
   const L = D.acoes.filter(F[ui.acoes] || F.minhas).sort((a, b) => String(a.prazo).localeCompare(String(b.prazo)));
   const tot = P.progresso(L, hoje);
-  c.innerHTML = `<div class="card"><div class="chips" id="pb-fa">${[['minhas', 'Minhas ações'], ['atrasadas', 'Atrasadas'], ['abertas', 'Todas em aberto'], ['concluidas', 'Concluídas']].map(([k, t]) => `<span class="chip ${ui.acoes === k ? 'on' : ''}" data-f="${k}">${t}</span>`).join('')}</div>
+  c.innerHTML = `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div class="chips" id="pb-fa">${FILTROS_ACOES.map(([k, t]) => `<span class="chip ${ui.acoes === k ? 'on' : ''}" data-f="${k}">${t}</span>`).join('')}</div>
+      <button class="btn" id="pb-rela" title="Relatório em PDF das ações que estão na lista, com este filtro">Gerar relatório</button></div>
       <p class="muted small" style="margin:8px 0 0">${L.length} ação(ões) · custo previsto R$ ${nv(tot.previsto)}${tot.real ? ` · custo real R$ ${nv(tot.real)}` : ''}. O responsável é avisado ao receber a ação, ${D.cfg.dias_aviso} dia(s) antes do prazo${D.cfg.avisar_atraso ? ' e quando ela atrasa' : ''}.</p></div>
     <div class="table-wrap"><table>${CAB_ACOES('Problema')}<tbody>${L.map(a => linhaAcao(a, hoje, true)).join('') || '<tr><td colspan="7" class="empty">Nenhuma ação neste filtro.</td></tr>'}</tbody></table></div>`;
   $$('#pb-fa .chip', c).forEach(x => x.onclick = () => { ui.acoes = x.dataset.f; pintar(); });
+  $('#pb-rela', c).onclick = () => abrirRelatorio({ rel: 'Relatório do plano de ação', nome: 'Plano de ação — Análise de Problemas', titulo: 'PLANO DE AÇÃO DOS PROBLEMAS (5W2H)', paisagem: true,
+    corpo: relatorioAcoes(L, prob, hoje, { esc, dateBR }), parametros: [['Filtro', FILTROS_ACOES.find(x => x[0] === ui.acoes)?.[1] || 'Minhas ações'], ['Ações', String(L.length)]],
+    rodape: 'Base: Painéis › Análise de Problemas (PAI013), aba Plano de ação.' });
   ligarAcoes(c, pintar);
 }
 
@@ -242,7 +253,12 @@ function editorPareto(c, par, aoMudar) {
 function tabPareto(c, pintar, root) {
   c.innerHTML = `<div class="card"><h3 style="margin-top:0">Pareto: onde está a maior perda</h3><p class="muted small" style="margin-top:0">Poucas causas costumam responder pela maior parte do problema. Monte o gráfico e abra um problema para os itens em destaque.</p><div id="pp-e"></div></div><div class="card" id="pp-r" ${ui.par.res ? '' : 'hidden'}></div>`;
   editorPareto($('#pp-e', c), ui.par, pintar);
-  if (ui.par.res) { const r = $('#pp-r', c); r.innerHTML = paretoHTML(ui.par.res, D.cfg.pareto_corte, pode() ? 'Abrir problema' : '');
+  if (ui.par.res) { const r = $('#pp-r', c), temDados = P.pareto(ui.par.res.itens, D.cfg.pareto_corte).linhas.length > 0;
+    r.innerHTML = (temDados ? '<div style="text-align:right;margin-bottom:6px"><button class="btn" id="pp-rel" title="Relatório em PDF deste Pareto">Gerar relatório</button></div>' : '') + paretoHTML(ui.par.res, D.cfg.pareto_corte, pode() ? 'Abrir problema' : '');
+    if ($('#pp-rel', r)) $('#pp-rel', r).onclick = () => { const x = ui.par.res; abrirRelatorio({ rel: 'Relatório de Pareto', nome: `Pareto — ${x.titulo || 'lista'}`, titulo: 'GRÁFICO DE PARETO', subtitulo: esc(x.titulo || ''), paisagem: true,
+      extraCss: 'svg{max-width:100%;height:auto}', corpo: relatorioPareto(x, D.cfg.pareto_corte, { esc, dateBR }),
+      parametros: [['Medida', x.titulo || '—'], ['Período', x.de ? `${dateBR(x.de)} a ${dateBR(x.ate)}` : 'não se aplica'], ['Fonte', x.fonte === 'manual' ? 'lista digitada' : 'dado da plataforma'], ['Corte', `${D.cfg.pareto_corte}%`]],
+      rodape: 'Base: Painéis › Análise de Problemas (PAI013), aba Pareto.' }); };
     $$('[data-item]', r).forEach(b => b.onclick = () => { const f = P.FONTES.find(x => x.k === ui.par.res.fonte);
       novoProblema({ titulo: `${f ? f.nome : ui.par.res.titulo}: ${b.dataset.item}`, area: f?.area || '', origem_tipo: 'pareto', origem_ref: `${f ? f.nome : 'Lista'} · ${b.dataset.item}`, pareto: { ...ui.par.res, foco: [b.dataset.item] } }, root, pintar); }); }
 }
@@ -295,7 +311,7 @@ function ficha(root, pintar) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${st('', P.SIT[p.situacao])}${st('', P.GRAV[p.gravidade])}<span class="pb-st">${esc(p.area)}</span>
           <span class="muted small">Responsável: <b>${esc(p.responsavel_nome || '—')}</b>${p.prazo ? ` · prazo ${dateBR(p.prazo)}` : ''} · aberto em ${dateBR(p.aberto_em)}${p.aberto_por_nome ? ' por ' + esc(p.aberto_por_nome) : ''}${p.origem_ref ? ` · origem: ${esc(P.ORIGEM[p.origem_tipo] || '')} ${esc(p.origem_ref)}` : ''}</span></div>
         ${p.descricao ? `<p style="margin:8px 0 0;max-width:900px">${esc(p.descricao)}</p>` : ''}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${ed ? '<button class="btn" id="pb-ed">Editar dados</button>' : ''}<button class="btn" id="pb-imp">Imprimir</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${ed ? '<button class="btn" id="pb-ed">Editar dados</button>' : ''}<button class="btn" id="pb-imp" title="Relatório em PDF deste problema, com Pareto, Ishikawa, 5 Porquês e 5W2H">Gerar relatório</button>
         ${aberto && conduz(p) ? '<button class="btn" id="pb-can">Cancelar problema</button>' : ''}${!aberto && gerencia() ? '<button class="btn" id="pb-rea">Reabrir</button>' : ''}</div></div>
     <div class="pb-rot">${E.map((x, i) => `<button class="pb-et ${ui.ficha === x.k ? 'on' : ''} ${x.feito ? 'ok' : ''}" data-e="${x.k}"><span class="n">${x.feito ? '✓' : i + 1}</span><b>${x.nome}</b><small>${x.sub}</small><small>${esc(x.txt)}</small></button>`).join('')}</div>
     <div class="chips tabs" id="pb-fa2">${[['fechar', p.situacao === 'encerrado' ? 'Encerramento' : 'Eficácia e encerramento'], ['anexos', `Anexos${anexosDe(p.id).length ? ` (${anexosDe(p.id).length})` : ''}`], ['diario', 'Diário']].map(([k, t]) => `<span class="chip ${ui.ficha === k ? 'on' : ''}" data-e="${k}">${t}</span>`).join('')}</div>

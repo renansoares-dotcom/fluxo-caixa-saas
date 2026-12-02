@@ -1,8 +1,8 @@
 ---
 titulo: Análise de Problemas — Pareto, Ishikawa, 5 Porquês e 5W2H
 tela: Painéis › Análise de Problemas (PAI013)
-versao: 1.1
-atualizado: 2026-11-20
+versao: 1.2
+atualizado: 2026-12-02
 ---
 ## 1. Para que serve
 
@@ -218,7 +218,7 @@ Aba **Eficácia e encerramento** da ficha.
 
 O administrador e o diretor podem **reabrir** um problema encerrado ou cancelado, informando o motivo.
 
-**Imprimir**, no alto da ficha, gera o relatório do problema com o Pareto, o Ishikawa, os 5 Porquês, o plano 5W2H, a eficácia e a lista de anexos.
+**Gerar relatório**, no alto da ficha, gera o relatório do problema com o Pareto, o Ishikawa, os 5 Porquês, o plano 5W2H, a eficácia e a lista de anexos.
 
 A aba **Diário** guarda os comentários da equipe e tudo o que a plataforma registrou: abertura, ações incluídas, mudanças de prazo, conclusões e a verificação.
 
@@ -250,7 +250,20 @@ O problema é aberto com o título sugerido, a área da fonte e o gráfico guard
 
 O **Painel da Diretoria** mostra o resumo da Análise de Problemas com a situação do dia: problemas em aberto, ações atrasadas, problemas sem plano, aguardando eficácia e encerrados. O quadro aparece quando a empresa tem ao menos um problema registrado, e leva a esta tela.
 
-## 9. Avisos
+## 9. Relatórios
+
+Cada aba tem o botão **Gerar relatório**, que abre o PDF no padrão da plataforma. O relatório traz **o que está na tela**, com o filtro escolhido, e os filtros saem impressos no cabeçalho.
+
+| Onde | O que o relatório traz |
+|---|---|
+| Aba **Problemas** | Resumo (em aberto, graves, vencidos, sem plano, aguardando eficácia, encerrados, ações atrasadas, tempo médio e custo), a lista dos problemas com a causa raiz e o andamento das ações, e a contagem por área e por gravidade |
+| Aba **Plano de ação** | Resumo, o plano 5W2H de todas as ações do filtro, com os dias de atraso, e o total por responsável |
+| Aba **Pareto** | O que foi medido, o gráfico, a frase de leitura e a tabela dos itens com os prioritários |
+| **Ficha do problema** | O problema completo: identificação, Pareto, Ishikawa, 5 Porquês, plano 5W2H, eficácia, anexos e campos de assinatura |
+
+Exemplos de uso: filtre **Em aberto** e uma área para a reunião do setor; use **Atrasadas** no Plano de ação para cobrar os responsáveis; monte o Pareto do mês e leve o gráfico para a diretoria.
+
+## 10. Avisos
 
 Os avisos chegam no sino da plataforma e, conforme a configuração de cada usuário em **Meus avisos**, por e-mail, WhatsApp ou no celular (tipo "Análise de problemas").
 
@@ -265,7 +278,7 @@ Os avisos chegam no sino da plataforma e, conforme a configuração de cada usu�
 
 Quem faz a alteração não recebe o aviso da própria alteração. Os avisos de prazo saem uma vez por dia, de manhã.
 
-## 10. Regras e travas
+## 11. Regras e travas
 
 - Problema **encerrado** ou **cancelado** não aceita alteração nem ação nova. É preciso reabrir.
 - Ação **concluída** ou **cancelada** não é alterada. É preciso reabrir a ação.
@@ -275,7 +288,7 @@ Quem faz a alteração não recebe o aviso da própria alteração. Os avisos de
 - O Pareto guardado no problema não muda quando os dados da plataforma mudam: é o retrato do dia.
 - Cada empresa só vê os seus problemas.
 
-## 11. Perguntas frequentes
+## 12. Perguntas frequentes
 
 **Preciso usar as quatro ferramentas em todo problema?**
 Não. O Pareto é opcional. Para encerrar, o padrão exige a causa raiz, ao menos uma ação concluída e a eficácia. Os três podem ser desligados nos Parâmetros.
@@ -301,9 +314,10 @@ Confira o tamanho (até 10 MB) e o tipo: imagem, PDF, planilha .xlsx, documento 
 **Posso mudar as categorias do Ishikawa?**
 Sim, nos Parâmetros. As causas já lançadas em uma categoria que deixou de existir continuam aparecendo no problema.
 
-## 12. Histórico de alterações
+## 13. Histórico de alterações
 
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 20/11/2026 | Primeira versão: problemas com Pareto (dado da plataforma ou lista digitada), Ishikawa, 5 Porquês e plano de ação 5W2H, avisos de prazo, verificação da eficácia, impressão e parâmetros. |
 | 1.1 | 20/11/2026 | Anexos no problema e nas ações. Três fontes novas do Pareto: entregas fora do prazo, ocorrências de entrega e pedidos de compra atrasados. A RNC e a OS levam os porquês e a causa para o problema. Resumo no Painel da Diretoria. |
+| 1.2 | 02/12/2026 | Botão **Gerar relatório** nas abas Problemas, Plano de ação e Pareto, com o que está na tela e o filtro impresso (seção 9). Na ficha, o botão Imprimir passou a se chamar Gerar relatório. |
