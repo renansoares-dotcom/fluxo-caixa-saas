@@ -257,7 +257,7 @@ function abaPops(c) {
   c.innerHTML = `<div class="card" style="margin-bottom:12px"><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
     <label>Procurar<input id="pp-b" value="${esc(ui.busca)}" placeholder="código, título ou processo"></label>
     <label>Mostrar<select id="pp-s"><option value="">Em uso e em elaboração</option><option value="obsoletos" ${ui.sitPop === 'obsoletos' ? 'selected' : ''}>Obsoletos</option></select></label></div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="pp-xls">Excel</button><button class="btn ghost" id="pp-rel">Lista mestra (PDF)</button><span class="spacer"></span><span class="small muted">${L.length} POP(s). Para escrever um POP, abra o processo no Mapa e use Novo POP.</span></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" id="pp-xls">Excel</button><button class="btn ghost" id="pp-rel">Lista mestra (PDF)</button>${D.procs.some(podePop) ? '<button class="btn primary" id="pp-novo">Novo POP</button>' : ''}<span class="spacer"></span><span class="small muted">${L.length} POP(s).</span></div></div>
     <div class="card flush"><div class="table-wrap"><table id="pp-tab"><thead><tr><th>Código</th><th>Título</th><th>Processo</th><th>Situação</th><th>Em vigor desde</th><th>Revisar em</th><th>Minha leitura</th></tr></thead><tbody>
     ${L.map(p => { const V = D.versoesDe(p.id), vg = V.find(v => v.situacao === 'vigente'), s = situacaoPop(p, V), deve = vg && D.pend.ler.some(x => x.versao.id === vg.id);
       return `<tr data-pop="${p.id}" style="cursor:pointer"><td><b>${esc(p.codigo)}</b></td><td class="wrap">${esc(p.titulo)}</td><td>${esc(D.pr[p.processo_id]?.codigo || '')}</td><td>${s.html}</td>
@@ -267,12 +267,23 @@ function abaPops(c) {
   $('#pp-b', c).oninput = (ev) => { clearTimeout(ui.t); ui.t = setTimeout(() => { ui.busca = ev.target.value; abaPops(c); const i = $('#pp-b', c); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); };
   $('#pp-s', c).onchange = (ev) => { ui.sitPop = ev.target.value; abaPops(c); };
   $$('[data-pop]', c).forEach(tr => tr.onclick = () => verPop(D.pops.find(x => x.id === tr.dataset.pop)));
+  $('#pp-novo', c) && ($('#pp-novo', c).onclick = escolherProcessoPop);
   $('#pp-xls', c).onclick = () => exportXLSX($('#pp-tab', c), 'lista_de_pops');
   $('#pp-rel', c).onclick = () => abrirRelatorio({ rel: 'Lista mestra de POPs', nome: 'Lista Mestra de POPs', titulo: 'LISTA MESTRA DE POPs',
     corpo: `<table><thead><tr><th>Código</th><th>Título</th><th>Processo</th><th>Versão</th><th>Em vigor desde</th><th>Aprovado por</th><th>Revisar em</th></tr></thead><tbody>
       ${L.map(p => { const vg = D.versoesDe(p.id).find(v => v.situacao === 'vigente'); return `<tr><td>${esc(p.codigo)}</td><td>${esc(p.titulo)}</td><td>${esc(D.pr[p.processo_id]?.codigo || '')}</td><td>${vg ? 'v' + vg.versao : 'em elaboração'}</td>
         <td>${dateBR(vg?.vigente_desde)}</td><td>${esc([vg?.aprovado_nome, vg?.diretoria_nome].filter(Boolean).join(' / '))}</td><td>${dateBR(p.revisar_em)}</td></tr>`; }).join('')}</tbody></table>`,
     rodape: 'Só vale a versão em vigor na plataforma; cópia impressa é para consulta. Base: Gestão de Processos (PAI016).' });
+}
+
+// Novo POP pela aba POPs: todo POP pertence a um processo, então pergunta qual antes de abrir o cadastro.
+function escolherProcessoPop() {
+  const P = D.procs.filter(podePop).sort((a, b) => a.codigo.localeCompare(b.codigo));
+  if (P.length === 1) return novoPop(P[0]);
+  const m = modal({ title: 'Novo POP', narrow: true, body: `<label>Processo a que o POP pertence<select id="ep-pr">${P.map(p => `<option value="${p.id}">${esc(p.codigo)} — ${esc(p.nome)}${p.dono_id ? '' : ' (sem dono)'}</option>`).join('')}</select></label>
+    <p class="small muted">Quem aprova o POP é o dono do processo. Em processo sem dono, a aprovação vai para a Diretoria.</p>`,
+    foot: '<button class="btn" data-close>Cancelar</button><button class="btn primary" id="ep-ok">Continuar</button>' });
+  $('#ep-ok', m.el).onclick = () => { const p = D.pr[$('#ep-pr', m.el).value]; m.close(); if (p) novoPop(p); };
 }
 
 async function novoPop(p) {

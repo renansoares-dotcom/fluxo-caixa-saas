@@ -1,8 +1,8 @@
 ---
 titulo: Gestão de Processos — mapa, fluxograma e POPs
 tela: Painéis › Gestão de Processos (PAI016)
-versao: 1.0
-atualizado: 2026-11-23
+versao: 1.1
+atualizado: 2026-12-03
 ---
 ## 1. Para que serve
 
@@ -81,7 +81,7 @@ O dono altera o texto e as etapas do próprio processo. Dono, crítico e macropr
 
 ## 6. Escrever um POP
 
-Na ficha do processo, use **Novo POP** e dê o título. O código sai sozinho: POP, o macroprocesso e o número (POP-SUP-001).
+Use **Novo POP** na aba POPs (a plataforma pergunta a qual processo ele pertence) ou na ficha do processo, e dê o título. O código sai sozinho: POP, o macroprocesso e o número (POP-SUP-001).
 
 ![Figura 4 — O rascunho do POP: as seções, as etapas que ele cobre, quem precisa ler e o anexo (dados fictícios)](img/processos-4.jpg)
 
@@ -187,3 +187,4 @@ Só o administrador muda.
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 23/11/2026 | Primeira versão: macroprocessos e processos com dono, objetivo, entradas, saídas, clientes e processo crítico; etapas com responsável, prazo e tela da plataforma; fluxograma gerado das etapas em raias; 11 processos sugeridos; POP com código, seções, etapas, leitores e anexo; aprovação pelo dono (Diretoria no lugar dele ou também, no crítico); versões e histórico; revisão periódica e confirmação de leitura com avisos e cobrança; lista mestra (SQL 196). |
+| 1.1 | 03/12/2026 | Botão Novo POP também na aba POPs, com a escolha do processo. Quadro de identificação do POP impresso e da ficha do processo no padrão dos relatórios. |

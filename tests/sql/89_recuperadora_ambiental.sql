@@ -18,6 +18,10 @@ begin
   raise exception 'FALHOU (devia dar erro): %', p_msg;
 end $$;
 \set E '''e000000a-0000-0000-0000-000000000000'''
+-- O balanço data o consumo pela hora do registro (criado_em). Os testes 87 e 88 montam novembro, mas gravam "agora":
+-- fora de novembro o consumo caía em outro mês e o balanço deixava de fechar. Alinha o registro com a data da ordem.
+update rec_ordem_entradas e set criado_em = (o.data + time '12:00') at time zone 'America/Sao_Paulo'
+  from rec_ordens o where o.id = e.ordem_id and e.empresa_id = 'e000000a-0000-0000-0000-000000000000';
 select pg_temp.entrar('a0000000-0000-0000-0000-00000000000a');
 update rec_config set plano_residuos_id = '87000000-0000-0000-0000-0000000000f1', balanco_tolerancia_pct = 2 where empresa_id = :E;
 
