@@ -172,8 +172,8 @@ function ficha(p) {
   $('#fp-ex', m.el) && ($('#fp-ex', m.el).onclick = async () => { if (!await confirmDialog(`Excluir o processo ${p.codigo}? As etapas são apagadas.`)) return;
     try { await q(sb.rpc('proc_excluir', { p_processo: p.id })); m.close(); toast('Processo excluído'); recarregar(); } catch (err) { fail(err); } });
   $('#fp-pdf', m.el).onclick = () => abrirRelatorio({ rel: 'Processo', tipo: 'documento', nome: `Processo ${p.codigo}`, titulo: `PROCESSO ${p.codigo}`, subtitulo: esc(p.nome),
-    corpo: `<h2>1. Identificação</h2><table><tbody><tr><th style="width:24%">Macroprocesso</th><td>${esc(D.mac[p.macro_id]?.nome || '')}</td></tr><tr><th>Dono</th><td>${esc(nomeP(p.dono_id) || 'sem dono')}${p.critico ? ' — processo crítico' : ''}</td></tr>
-      <tr><th>Objetivo</th><td>${esc(p.objetivo || '')}</td></tr><tr><th>Entradas</th><td>${esc(p.entradas || '')}</td></tr><tr><th>Saídas</th><td>${esc(p.saidas || '')}</td></tr><tr><th>Clientes</th><td>${esc(p.clientes || '')}</td></tr></tbody></table>
+    corpo: `<h2>1. Identificação</h2><table class="info"><tbody><tr><td>Macroprocesso</td><td>${esc(D.mac[p.macro_id]?.nome || '')}</td></tr><tr><td>Dono</td><td>${esc(nomeP(p.dono_id) || 'sem dono')}${p.critico ? ' — processo crítico' : ''}</td></tr>
+      <tr><td>Objetivo</td><td>${esc(p.objetivo || '')}</td></tr><tr><td>Entradas</td><td>${esc(p.entradas || '')}</td></tr><tr><td>Saídas</td><td>${esc(p.saidas || '')}</td></tr><tr><td>Clientes</td><td>${esc(p.clientes || '')}</td></tr></tbody></table>
       <h2>2. Fluxograma</h2><div class="fx">${fluxoDe(p)}</div><h2>3. Etapas</h2>${tabEtapas(E)}
       <h2>4. POPs</h2><table><thead><tr><th>Código</th><th>Título</th><th>Versão em vigor</th><th>Revisar em</th></tr></thead><tbody>${ps.filter(x => x.ativo).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.titulo)}</td><td>${x.versao_vigente ? 'v' + x.versao_vigente : 'em elaboração'}</td><td>${dateBR(x.revisar_em)}</td></tr>`).join('') || '<tr><td colspan="4">Nenhum.</td></tr>'}</tbody></table>`,
     extraCss: '.fx svg{max-width:100%;height:auto}.fx{page-break-inside:auto}', rodape: 'Base: Gestão de Processos (PAI016).' });
@@ -351,10 +351,10 @@ function verPop(pp, vid) {
       $('#vp-lei', m.el).scrollIntoView({ behavior: 'smooth' });
     } catch (err) { fail(err); } });
   $('#vp-pdf', m.el).onclick = () => abrirRelatorio({ rel: 'POP', tipo: 'documento', nome: `${pp.codigo} v${v.versao}`, titulo: `PROCEDIMENTO OPERACIONAL PADRÃO`, subtitulo: `${esc(pp.codigo)} — ${esc(pp.titulo)}`,
-    corpo: `<table><tbody><tr><th style="width:22%">Código</th><td>${esc(pp.codigo)}</td><th style="width:18%">Versão</th><td>v${v.versao} — ${SITV[v.situacao][0].toLowerCase()}</td></tr>
-      <tr><th>Processo</th><td>${esc(x.codigo || '')} ${esc(x.nome || '')}</td><th>Em vigor desde</th><td>${dateBR(v.vigente_desde) || '—'}</td></tr>
-      <tr><th>Elaborado por</th><td>${esc(v.elaborado_nome || '')} em ${dateBR(v.elaborado_em)}</td><th>Revisar até</th><td>${v.situacao === 'vigente' ? dateBR(pp.revisar_em) : '—'}</td></tr>
-      <tr><th>Aprovado por</th><td colspan="3">${esc([v.aprovado_nome && `${v.aprovado_nome} em ${dateBR(v.aprovado_em)}`, v.diretoria_nome && `${v.diretoria_nome} (Diretoria) em ${dateBR(v.diretoria_em)}`].filter(Boolean).join('; ') || '—')}</td></tr></tbody></table>
+    corpo: `<table class="par"><tbody><tr><td class="k">Código</td><td class="v">${esc(pp.codigo)}</td><td class="k">Versão</td><td class="v">v${v.versao} — ${SITV[v.situacao][0].toLowerCase()}</td></tr>
+      <tr><td class="k">Processo</td><td class="v">${esc(x.codigo || '')} ${esc(x.nome || '')}</td><td class="k">Em vigor desde</td><td class="v">${dateBR(v.vigente_desde) || '—'}</td></tr>
+      <tr><td class="k">Elaborado por</td><td class="v">${esc(v.elaborado_nome || '')} em ${dateBR(v.elaborado_em)}</td><td class="k">Revisar até</td><td class="v">${v.situacao === 'vigente' ? dateBR(pp.revisar_em) : '—'}</td></tr>
+      <tr><td class="k">Aprovado por</td><td colspan="3">${esc([v.aprovado_nome && `${v.aprovado_nome} em ${dateBR(v.aprovado_em)}`, v.diretoria_nome && `${v.diretoria_nome} (Diretoria) em ${dateBR(v.diretoria_em)}`].filter(Boolean).join('; ') || '—')}</td></tr></tbody></table>
       ${textoPop(v, E, { esc, tela: telaTxt, numerar: true })}
       ${v.etapas?.length && E.length ? `<h2>Onde está no processo</h2><div class="fx">${svgFluxo(E, { codigo: codigoDa, destaque: v.etapas })}</div>` : ''}
       <h2>Histórico de versões</h2><table><thead><tr><th>Versão</th><th>O que mudou</th><th>Em vigor</th></tr></thead><tbody>${V.filter(y => y.vigente_desde).map(y => `<tr><td>v${y.versao}</td><td>${esc(y.motivo || (y.versao === 1 ? 'Emissão inicial' : ''))}</td><td>${dateBR(y.vigente_desde)}${y.obsoleta_em ? ' a ' + dateBR(y.obsoleta_em) : ''}</td></tr>`).join('') || '<tr><td colspan="3">Ainda não entrou em vigor.</td></tr>'}</tbody></table>`,
