@@ -58,6 +58,8 @@ export const MANUAIS = [
     resumo: 'Dados fiscais na cotação por link, mapa pelo custo líquido (créditos de ICMS, IPI e PIS/COFINS), PRODEPE, reforma, questionário de fornecedores e relatório para a direção.' },
   { id: 'cadastro-reforma', titulo: 'Atualização Cadastral da Reforma — questionário por link para o cliente', area: 'Comercial', rotas: ['comercial/cadastro-reforma'],
     resumo: 'Escolha os clientes, gere o link e mande por WhatsApp ou e-mail; o cliente responde sem login; você compara com o cadastro e aplica.' },
+  { id: 'pos-venda', titulo: 'Pós-venda — devolução de venda e visão única do cliente', area: 'Comercial', rotas: ['comercial/pos-venda'],
+    resumo: 'Pedido de devolução ligado à nota de venda, com análise e alçada, recebimento da mercadoria e a solução dada ao cliente; tudo o que aconteceu com cada cliente depois da venda em uma tela; indicadores de devolução.' },
   { id: 'atendimento', titulo: 'Atendimento — WhatsApp com atendente automático (IA)', area: 'Comercial', rotas: ['comercial/atendimento'],
     resumo: 'O atendente automático responde como gente, informa só os dados do próprio contato e passa para a equipe com o resumo; a equipe assume, responde e encerra na mesma tela.' },
   { id: 'competitividade', titulo: 'Análise de Competitividade de Preço — custo líquido para o cliente', area: 'Comercial', rotas: ['comercial/competitividade'],
