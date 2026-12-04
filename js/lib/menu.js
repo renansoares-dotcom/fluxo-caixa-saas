@@ -40,6 +40,7 @@ function visivel(rota) {
   if (state.papel === 'compras' && !a.classList.contains('nav-compras')) return false;
   if (state.papel === 'vendas' && !a.classList.contains('nav-vendas')) return false;
   if (state.papel === 'producao' && !a.classList.contains('nav-producao')) return false;
+  if (state.papel === 'portaria' && !a.classList.contains('nav-portaria')) return false;
   return true;
 }
 

@@ -60,6 +60,8 @@ export const MANUAIS = [
     resumo: 'Escolha os clientes, gere o link e mande por WhatsApp ou e-mail; o cliente responde sem login; você compara com o cadastro e aplica.' },
   { id: 'pos-venda', titulo: 'Pós-venda — devolução de venda e visão única do cliente', area: 'Comercial', rotas: ['comercial/pos-venda'],
     resumo: 'Pedido de devolução ligado à nota de venda, com análise e alçada, recebimento da mercadoria e a solução dada ao cliente; tudo o que aconteceu com cada cliente depois da venda em uma tela; indicadores de devolução.' },
+  { id: 'portaria', titulo: 'Portaria — veículos, visitantes, documentos e saída de material', area: 'Logística', rotas: ['portaria'],
+    resumo: 'Entrada e saída de veículos e pessoas, veículo da empresa com quilometragem, protocolo de documentos e encomendas com a baixa na retirada, saída de material por nota ou por autorização, alertas e o livro da portaria.' },
   { id: 'atendimento', titulo: 'Atendimento — WhatsApp com atendente automático (IA)', area: 'Comercial', rotas: ['comercial/atendimento'],
     resumo: 'O atendente automático responde como gente, informa só os dados do próprio contato e passa para a equipe com o resumo; a equipe assume, responde e encerra na mesma tela.' },
   { id: 'competitividade', titulo: 'Análise de Competitividade de Preço — custo líquido para o cliente', area: 'Comercial', rotas: ['comercial/competitividade'],

@@ -84,6 +84,7 @@ const routes = {
   'producao/planta': () => import(`./pages/producao-planta.js?v=${V}`),
   'logistica': () => import(`./pages/logistica.js?v=${V}`),
   'logistica/motorista': () => import(`./pages/logistica-motorista.js?v=${V}`),
+  'portaria': () => import(`./pages/portaria.js?v=${V}`),
   'logistica/frota': () => import(`./pages/logistica-frota.js?v=${V}`),
   'logistica/fretes': () => import(`./pages/logistica-fretes.js?v=${V}`),
   'logistica/gestao-frota': () => import(`./pages/frota.js?v=${V}`),
@@ -368,6 +369,16 @@ async function aplicarRecuperadora(empresa, papel) {
 }
 document.addEventListener('rec-config', () => { if (state.empresa) aplicarRecuperadora(state.empresa.id, state.papel).catch(() => {}); });
 // RMA da recuperação judicial (SQL 162): função ligada por empresa; desligada, só o administrador vê o link (para poder ativar)
+// Portaria (SQL 210): o item só aparece para quem opera, consulta ou autoriza saída (parâmetros da portaria)
+async function aplicarPortaria(empresa) {
+  const a = $('#nav a[data-route="portaria"]'); if (!a) return;
+  let ve = false; try { ve = !!(await q(sb.rpc('port_ve', { p_empresa: empresa }))); } catch {}
+  if (state.empresa?.id !== empresa) return;
+  if (ve && state.telas && !state.telas.has('portaria')) ve = false;   // perfil de acesso por tela sem a Portaria
+  if (ve && a.dataset.portOculto) { a.hidden = false; delete a.dataset.portOculto;
+    const ar = a.closest('.nav-area'); if (ar?.dataset.perfilOculto) { ar.hidden = false; delete ar.dataset.perfilOculto; } }
+  else if (!ve && !a.hidden) { a.hidden = true; a.dataset.portOculto = '1'; }
+}
 async function aplicarRma(empresa, papel) {
   const a = $('#nav a.nav-rma'); if (!a) return;
   let ativo = false; try { ativo = !!(await q(sb.from('rma_config').select('ativo').eq('empresa_id', empresa).maybeSingle()))?.ativo; } catch {}
@@ -418,17 +429,20 @@ async function entrarEmpresa(emp, papel, areas) {
   document.body.classList.toggle('so-producao', papel === 'producao');
   document.body.classList.toggle('so-motorista', papel === 'motorista');
   document.body.classList.toggle('so-colaborador', papel === 'colaborador');
+  document.body.classList.toggle('so-portaria', papel === 'portaria');
   $$('#nav .nav-audit').forEach(el => el.hidden = !['admin', 'diretor'].includes(papel));
   $$('#nav .nav-admin').forEach(el => el.hidden = papel !== 'admin');
   await aplicarPerfil(emp.id, papel);
   aplicarRecuperadora(emp.id, papel).catch(() => {});
   aplicarRma(emp.id, papel).catch(() => {});
+  aplicarPortaria(emp.id).catch(() => {});
   setTimeout(() => iniciarTour().catch(() => {}), 1500);   // tour de boas-vindas (melhoria 10.5): só na primeira vez
   if (papel === 'compras') { if (!rotaDeCompras(location.hash.replace(/^#\//, ''))) location.hash = '#/compras'; else render(); return; }
   if (papel === 'vendas') { if (!rotaDeVendas(location.hash.replace(/^#\//, ''))) location.hash = '#/comercial'; else render(); return; }
   if (papel === 'producao') { if (!rotaDeProducao(location.hash.replace(/^#\//, ''))) location.hash = '#/producao/terminal'; else render(); return; }
   if (papel === 'motorista') { if (!rotaDeMotorista(location.hash.replace(/^#\//, ''))) location.hash = '#/logistica/motorista'; else render(); return; }
   if (papel === 'colaborador') { if (!rotaDeColaborador(location.hash.replace(/^#\//, ''))) location.hash = '#/portal'; else render(); return; }
+  if (papel === 'portaria') { if (!rotaDePortaria(location.hash.replace(/^#\//, ''))) location.hash = '#/portaria'; else render(); return; }
   if (!location.hash || location.hash === '#/') location.hash = '#/' + (temArea('fin') ? 'hoje' : primeiraRota()); else render();
 }
 
@@ -458,9 +472,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#side
 // perfil producao (operador no terminal do setor)
 const rotaDeMotorista = (r) => ['logistica/motorista', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // motorista: só o app (melhoria 7.1)
 const rotaDeColaborador = (r) => ['portal', 'meus-avisos'].includes(r);   // colaborador: só o Meu Portal (melhoria 8.2)
-const rotaDeProducao = (r) => ['portal', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeVendas = (r) => r === 'comercial' || ['portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeCompras = (r) => ['portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
+const rotaDePortaria = (r) => ['portaria', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // porteiro: só a Portaria (SQL 210)
+const rotaDeProducao = (r) => ['portaria', 'portal', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeVendas = (r) => r === 'comercial' || ['portaria', 'portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeCompras = (r) => ['portaria', 'portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
 let renderSeq = 0;
 async function render() {
   if (!state.empresa) return;
@@ -481,6 +496,7 @@ async function render() {
   if (state.papel === 'producao' && !rotaDeProducao(route)) { location.hash = '#/producao/terminal'; return; }
   if (state.papel === 'motorista' && !rotaDeMotorista(route)) { location.hash = '#/logistica/motorista'; return; }
   if (state.papel === 'colaborador' && !rotaDeColaborador(route)) { location.hash = '#/portal'; return; }
+  if (state.papel === 'portaria' && !rotaDePortaria(route)) { location.hash = '#/portaria'; return; }
   if (state.telas && routes[route] && !state.telas.has(route)) { const p = primeiraRota(); if (p !== route && state.telas.has(p)) { location.hash = '#/' + p; return; } }
   { const ar = routes[route] ? areaDaRota(route) : 'fin'; if ((['fin', 'com', 'cmp', 'prd', 'log', 'cpd', 'cont'].includes(ar) && !temArea(ar)) || (ar === 'rh' && !temRH())) { location.hash = '#/' + primeiraRota(); return; } }
   const loader = routes[route] || routes.dashboard;

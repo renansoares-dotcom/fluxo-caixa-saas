@@ -114,7 +114,7 @@ export async function render(root) {
     await loadCadastros().catch(() => {});
     const [C, M] = await Promise.all([sb.from('agenda_config').select('*').eq('empresa_id', e), q(sb.from('membros').select('user_id,nome,papel').eq('empresa_id', e)).catch(() => [])]);
     if (C.error) semSQL = true; else if (C.data?.[0]) cfg = { ...CFG0, ...C.data[0] };
-    membros = M.filter(m => !['motorista', 'colaborador'].includes(m.papel)).map(m => ({ ...m, nome: (m.nome || '').trim() || 'Sem nome (' + m.papel + ')' })).sort((a, b) => a.nome.localeCompare(b.nome));
+    membros = M.filter(m => !['motorista', 'colaborador', 'portaria'].includes(m.papel)).map(m => ({ ...m, nome: (m.nome || '').trim() || 'Sem nome (' + m.papel + ')' })).sort((a, b) => a.nome.localeCompare(b.nome));
   } catch (err) { fail(err); }
   if (ui.visao == null) { ui.visao = ls('ag-visao', null) || cfg.visao_padrao; ui.ref = hoje; ui.dia = hoje; ui.ocultas = new Set(ls('ag-ocultas', [])); ui.meus = ls('ag-meus', false); }
   if (/^\d{4}-\d{2}-\d{2}$/.test(prm.get('dia') || '')) { ui.ref = ui.dia = prm.get('dia'); }
