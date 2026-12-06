@@ -4,6 +4,8 @@ import { FIGS } from './figuras.mjs';
 const OUT = new URL('../../tutoriais/img/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
 const so = process.argv[2]?.split(',');
 const b = await chromium.launch({ args: ['--lang=pt-BR'] }); const p = await b.newPage({ viewport: { width: 1366, height: 820 }, locale: 'pt-BR' });
+// relógio fixo: os dados de exemplo são de out–nov/2026 e várias telas filtram pelo mês corrente (DATA_FIXA=AAAA-MM-DD para trocar)
+await p.clock.setFixedTime(new Date((process.env.DATA_FIXA || '2026-11-10') + 'T12:00:00-03:00'));
 p.on('pageerror', e => console.log('ERR', e.message));
 await p.addInitScript(() => { try { localStorage.setItem('fc-empresa', 'emp1'); } catch {} });
 await p.goto('http://localhost:8840/index.html#/lancamentos'); await p.waitForTimeout(3500);

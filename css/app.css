@@ -1291,6 +1291,8 @@ div.cp-interno{background:var(--bg2,rgba(0,0,0,.02));padding:8px 10px;border-rad
 .entrada-card input{min-height:44px}
 .entrada-card .btn.primary{min-height:48px;font-weight:700;font-size:15px}
 .entrada-aviso{max-width:400px;width:100%;margin:0;background:var(--surface-2);border-radius:12px;padding:12px 16px}
+.entrada-suporte{max-width:400px;width:100%;margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.entrada-suporte a{color:var(--brand-blue);font-weight:600}
 @media (max-width:900px){
   .entrada{flex-direction:column}
   .entrada-marca{flex:none;padding:28px 24px;gap:18px}
@@ -1303,4 +1305,6 @@ div.cp-interno{background:var(--bg2,rgba(0,0,0,.02));padding:8px 10px;border-rad
 .sidebar-marca img{width:22px;height:22px;flex:none}
 .sidebar-marca span{display:flex;flex-direction:column}
 .sidebar-marca b{color:var(--text);font-size:12px}
+.sidebar-marca a{color:var(--brand-blue)}
+.sidebar-marca small{font-size:10px}
 .auth-card .brand-logo.big img{max-height:84px}

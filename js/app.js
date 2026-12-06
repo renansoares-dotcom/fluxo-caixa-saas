@@ -1,5 +1,7 @@
 import { sb, state, q, loadCadastros, anosSelect, temArea, temRH, limparCacheCadastros } from './lib/data.js';
 import { $, $$, esc, toast, fail, formData, loading, lerCores, modal } from './lib/ui.js';
+// versão: a publicação (pages.yml) troca __VERSAO__ pela data e o commit; na cópia local fica "em teste"
+for (const el of document.querySelectorAll('[data-versao]')) if (el.textContent.includes('__')) el.textContent = 'em teste';
 import { SUPABASE_URL } from './config.js';
 import { iniciarNotificacoes, pararNotificacoes } from './lib/notif.js';
 import { iniciarBusca } from './lib/busca.js';

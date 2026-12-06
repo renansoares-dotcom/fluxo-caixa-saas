@@ -1539,7 +1539,7 @@ window.RPC.pag_remessa_gravar = () => null;
   // OS aberta que parou a EXT-02 (o equipamento ligado à máquina vem junto, como no select com join)
   const eq = (DB.man_equipamentos || []).find(e => e.maquina_id === M('EXT-02').id) || { id: 'me-ext2' };
   DB.man_ordens = (DB.man_ordens || []).map(o => ({ ...o, man_equipamentos: { maquina_id: (DB.man_equipamentos || []).find(e => e.id === o.equipamento_id)?.maquina_id || null } }));
-  DB.man_ordens.push({ id: 'mo-vivo', empresa_id: E, numero: 131, equipamento_id: eq.id, tipo: 'corretiva', prioridade: 'alta', situacao: 'em_execucao', descricao: 'Resistência da zona 3 queimada', responsavel: 'Marcos Lima', maquina_parou: true, parada_inicio: agoraMenos(52), parada_id: 'pp-man', man_equipamentos: { maquina_id: M('EXT-02').id } });
+  DB.man_ordens.push({ id: 'mo-vivo', empresa_id: E, numero: 131, equipamento_id: eq.id, tipo: 'corretiva', prioridade: 'alta', situacao: 'em_execucao', descricao: 'Resistência da zona 3 queimada', responsavel: 'Marcos Lima', maquina_parou: true, solicitada_em: agoraMenos(55), parada_inicio: agoraMenos(52), parada_id: 'pp-man', man_equipamentos: { maquina_id: M('EXT-02').id } });
 }
 
 // Reposição de estoque (SQL 119) — cálculo FICTÍCIO com o estoque já implantado
