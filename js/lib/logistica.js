@@ -138,5 +138,5 @@ export function mapaSVG(origem, rotas) {
       ${r.stops.map((s, k) => s.coord ? `<g><circle cx="${X(s.coord).toFixed(1)}" cy="${Y(s.coord).toFixed(1)}" r="9" fill="${c}"/><text x="${X(s.coord).toFixed(1)}" y="${(Y(s.coord) + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${k + 1}</text></g>` : '').join('')}`; }).join('');
   const rot = [...nomes].map(([k, n]) => { const p = k.split(',').map(Number); return `<text x="${(X(p) + 12).toFixed(1)}" y="${(Y(p) - 8).toFixed(1)}" font-size="11" fill="#1b2350">${esc(n || '')}</text>`; }).join('');
   return `<svg viewBox="-20 -20 ${W + 40} ${H + 40}" style="width:100%;height:auto;background:#f4f7fe;border-radius:10px" font-family="Inter,system-ui,sans-serif">${corpo}${rot}
-    <g><rect x="${(X(origem) - 9).toFixed(1)}" y="${(Y(origem) - 9).toFixed(1)}" width="18" height="18" rx="4" fill="#2a1f6f"/><text x="${(X(origem) + 13).toFixed(1)}" y="${(Y(origem) + 4).toFixed(1)}" font-size="12" font-weight="800" fill="#2a1f6f">Fábrica</text></g></svg>`;
+    <g><rect x="${(X(origem) - 9).toFixed(1)}" y="${(Y(origem) - 9).toFixed(1)}" width="18" height="18" rx="4" fill="#0A1A33"/><text x="${(X(origem) + 13).toFixed(1)}" y="${(Y(origem) + 4).toFixed(1)}" font-size="12" font-weight="800" fill="#0A1A33">Fábrica</text></g></svg>`;
 }

@@ -1,8 +1,8 @@
 ---
 titulo: Empresa — identidade visual, regime tributário e crachás
 tela: Cadastros › Empresa: Identidade e Crachás (CAD005)
-versao: 1.4
-atualizado: 2026-10-29
+versao: 1.5
+atualizado: 2026-12-05
 ---
 ## 1. Para que serve
 
@@ -31,6 +31,8 @@ atualizado: 2026-10-29
 7. Clique em **Salvar identidade**. As cores e o logo passam a valer na plataforma e nos relatórios na mesma hora.
 
 As cores valem no tema claro. No tema escuro a plataforma mantém as cores próprias, para ter contraste.
+
+**Marca da plataforma e marca da empresa.** A plataforma se chama **Indúxis**: o nome aparece na tela de entrada, na aba do navegador, no ícone do aplicativo, no rodapé do menu (**Plataforma Indúxis**) e no rodapé de toda página impressa (**Gerado pela plataforma Indúxis**). O logo, o nome e as cores da **sua empresa** continuam no topo do menu, nos botões, no cabeçalho dos relatórios e na impressão das telas. Enquanto a empresa não enviar o logo, esses lugares mostram o logo da Indúxis; enquanto não escolher as cores, valem as da Indúxis (botão marinho e destaque ciano).
 
 ## 4. Regime tributário
 
@@ -143,3 +145,4 @@ Todos os crachás emitidos, com via, validade, situação e baixa. Use **Devolvi
 | 1.2 | 04/11/2026 | Nova aba **Regime tributário** (Simples Nacional, MEI, Lucro Presumido e Lucro Real, por vigência, com atividades e anexos do Simples, sublimite e opção do IBS/CBS pelo regime regular) e criação de empresa já com o regime. No Simples, o plano de contas vem com as contas do DAS. |
 | 1.3 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.4 | 29/10/2026 | Imagens das telas, com dados fictícios. |
+| 1.5 | 05/12/2026 | Marca da plataforma (Indúxis) e marca da empresa: o que cada uma mostra. |

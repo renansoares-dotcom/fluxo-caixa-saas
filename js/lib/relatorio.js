@@ -1,5 +1,5 @@
 // Padrão único dos relatórios para impressão (28/10/2026, Renan: "todos os relatórios no mesmo padrão de tipografia" do
-// relatório de Fretes e CIOT): Times, cabeçalho com logo + "IPLAMM – INDÚSTRIA DE PLÁSTICOS LTDA." + nome do relatório e emissão
+// relatório de Fretes e CIOT): Times, cabeçalho com logo + nome da empresa (identidade) + nome do relatório e emissão
 // à direita, título centralizado em maiúsculas, seções numeradas, tabelas com filete preto em cima e embaixo, rodapé com a base dos dados.
 //  - abrirRelatorio(): janela de impressão (HTML)
 //  - padronizarPDF(doc): PDFs gerados direto (jsPDF + autoTable) passam para Times e para as tabelas do padrão

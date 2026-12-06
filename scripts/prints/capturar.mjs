@@ -7,9 +7,10 @@ const b = await chromium.launch({ args: ['--lang=pt-BR'] }); const p = await b.n
 p.on('pageerror', e => console.log('ERR', e.message));
 await p.addInitScript(() => { try { localStorage.setItem('fc-empresa', 'emp1'); } catch {} });
 await p.goto('http://localhost:8840/index.html#/lancamentos'); await p.waitForTimeout(3500);
-const cont = {};
+const cont = {}, falhas = [];
 for (const [m, rota, , leg, aba] of FIGS) {
   const n = cont[m] = (cont[m] || 0) + 1; if (so && !so.includes(m)) continue;
+  try {   // uma figura que falha não para as outras: fica a imagem anterior e o aviso no fim
   await p.evaluate((r) => { document.querySelectorAll('.modal-back, .cp-drawer-back').forEach(m => m.remove()); location.hash = '#/x'; setTimeout(() => { location.hash = '#/' + r; }, 50); }, rota); await p.waitForTimeout(2000);
   // passos separados por "|": aba (data-a), click:<seletor>, scroll:<seletor>, fill:<seletor>=<valor>, select:<seletor>=<texto da opção>, selectFirst:<seletor>, offline ou online, na ordem
   if (aba) for (const passo of aba.split('|')) {
@@ -27,5 +28,7 @@ for (const [m, rota, , leg, aba] of FIGS) {
   if (aba?.includes('offline')) { await p.evaluate(() => new Promise(r => { const o = indexedDB.open('iplamm-offline'); o.onsuccess = () => { try { const t = o.result.transaction('fila', 'readwrite'); t.objectStore('fila').clear(); t.oncomplete = () => r(); } catch { r(); } }; o.onerror = () => r(); }));
     await p.context().setOffline(false); await p.waitForTimeout(300); }
   console.log(`${m}-${n}.jpg  ${leg}`);
+  } catch (e) { falhas.push(`${m}-${n}.jpg: ${String(e.message).split('\n')[0]}`); await p.goto('http://localhost:8840/index.html#/lancamentos'); await p.waitForTimeout(3000); }
 }
+if (falhas.length) console.log('FIGURAS QUE FICARAM COMO ESTAVAM:\n' + falhas.join('\n'));
 await b.close();

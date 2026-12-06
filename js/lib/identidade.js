@@ -47,6 +47,14 @@ export async function aplicarIdentidade(i = state.identidade) {
   definirEmpresaRel(i?.razao_documentos || (state.empresa?.nome ? String(state.empresa.nome).toUpperCase() : EMPRESA_PADRAO));
   const [claro, escuro] = await Promise.all([urlArquivo(i?.logo_path), urlArquivo(i?.logo_escuro_path)]);
   definirLogo(claro || null);
+  // impressão da tela (css/app.css › .page::before): nome e logo da empresa no cabeçalho
+  const raiz = document.documentElement.style, nomeRel = i?.razao_documentos || state.empresa?.nome;
+  if (nomeRel) raiz.setProperty('--rel-empresa', JSON.stringify(String(nomeRel).toUpperCase())); else raiz.removeProperty('--rel-empresa');
+  raiz.removeProperty('--rel-logo-pad');
+  if (claro) {
+    raiz.setProperty('--rel-logo', `url("${claro}")`);
+    const im = new Image(); im.onload = () => { if (im.naturalHeight) raiz.setProperty('--rel-logo-pad', Math.round(30 * im.naturalWidth / im.naturalHeight + 14) + 'px'); }; im.src = claro;
+  } else raiz.removeProperty('--rel-logo');
   document.querySelectorAll('.brand-logo img.logo-light').forEach(img => { img.dataset.padrao ||= img.getAttribute('src'); img.src = claro || img.dataset.padrao; });
   document.querySelectorAll('.brand-logo img.logo-dark').forEach(img => { img.dataset.padrao ||= img.getAttribute('src'); img.src = escuro || claro || img.dataset.padrao; });
 }

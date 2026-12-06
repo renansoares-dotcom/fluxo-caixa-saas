@@ -32,7 +32,7 @@ export async function qrSvg(texto) {
 }
 
 /** CSS do cartão (o mesmo na prévia da tela e na impressão) */
-export function cssCracha(cor = '#2b5598') {
+export function cssCracha(cor = '#0A1A33') {
   return `.crc{width:85.6mm;height:54mm;box-sizing:border-box;position:relative;overflow:hidden;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;border:.2mm solid #bbb;border-radius:3mm}
   .crc .faixa{position:absolute;left:0;right:0;top:0;height:11mm;background:var(--crc,${cor});display:flex;align-items:center;gap:2mm;padding:0 3mm}
   .crc .faixa .lg{height:7.5mm;max-width:30mm;background:#fff;border-radius:1.2mm;padding:.6mm 1.2mm;box-sizing:border-box;display:flex;align-items:center}
@@ -55,7 +55,7 @@ export function cssCracha(cor = '#2b5598') {
 
 /** frente e verso de um crachá. imgs: { logo, foto } já como data: URL; qr: SVG pronto */
 export function htmlCracha(c, id = {}, { logo = null, foto = null, qr = '' } = {}) {
-  const cor = id.cor_primaria || '#2b5598', corTipo = COR_TIPO[c.tipo] || cor;
+  const cor = id.cor_primaria || '#0A1A33', corTipo = COR_TIPO[c.tipo] || cor;
   const empresa = id.nome_exibicao || '';
   const frente = `<div class="crc fr" style="--crc:${esc(cor)};--crt:${esc(corTipo)}">
     <div class="faixa">${logo ? `<div class="lg"><img src="${logo}" alt=""></div>` : ''}<div class="nm">${esc(empresa)}</div></div>

@@ -20,7 +20,7 @@ export async function exigirCodigo(sair) {
   if (!f) return true;
   return new Promise((res) => {
     const m = modal({ title: 'Verificação em duas etapas', fixo: true, body: `<form id="mfa-f" class="form">
-        <p style="margin-top:0">Abra o aplicativo autenticador no celular e digite o código da <strong>IPLAMM · plataforma</strong>.</p>
+        <p style="margin-top:0">Abra o aplicativo autenticador no celular e digite o código da <strong>Indúxis · plataforma</strong>.</p>
         ${campoCodigo}<div id="mfa-msg" class="msg"></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" type="submit">Confirmar</button><button class="btn ghost" type="button" id="mfa-sair">Sair</button></div></form>` });
     setTimeout(() => $('#mfa-cod', m.el)?.focus(), 50);
@@ -43,7 +43,7 @@ export function ativar({ obrigatoria = false, sair } = {}) {
       // fator pendente de uma tentativa anterior: remove para gerar um QR novo
       const { data } = await sb.auth.mfa.listFactors();
       for (const x of (data?.all || []).filter(x => x.factor_type === 'totp' && x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
-      const r = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'IPLAMM · plataforma' });
+      const r = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Indúxis · plataforma' });
       if (r.error) throw r.error;
       fator = r.data;
     } catch (e) { fail(e); return res(false); }

@@ -104,7 +104,7 @@ export async function ativarPush(depois = pintar) {
     const j = sub.toJSON();
     await q(sb.rpc('registrar_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_aparelho: navigator.userAgent }));
     toast('Avisos ativados neste aparelho');
-    reg.showNotification('IPLAMM · Fluxo de Caixa', { body: 'Pronto! Os avisos vão aparecer assim.', icon: 'assets/icon-192.png', badge: 'assets/icon-192.png' });
+    reg.showNotification('Indúxis', { body: 'Pronto! Os avisos vão aparecer assim.', icon: 'assets/icon-192.png', badge: 'assets/icon-192.png' });
   } catch (e) { fail(e); }
   depois();
 }

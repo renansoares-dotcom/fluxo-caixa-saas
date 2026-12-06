@@ -12,7 +12,7 @@ const DIR = dirname(fileURLToPath(import.meta.url));
 const pw = process.env.PLAYWRIGHT ? await import(pathToFileURL(process.env.PLAYWRIGHT).href) : await import('playwright');
 const { chromium } = pw.default?.chromium ? pw.default : pw;
 
-const svg = readFileSync(join(DIR, '..', 'assets', 'iplamm-logo.svg'));
+const svg = readFileSync(join(DIR, '..', 'assets', 'induxis-logo.svg'));
 const logo = { data: 'data:image/svg+xml;base64,' + svg.toString('base64') };
 const pedidos = process.argv.slice(2);
 const lista = MANUAIS.filter(m => !pedidos.length || pedidos.includes(m.id));

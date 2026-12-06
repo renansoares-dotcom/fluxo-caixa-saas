@@ -1,6 +1,8 @@
 // Parte "pura" do padrão de relatórios (sem acesso ao banco nem à tela): usada pela plataforma (relatorio.js) e pelo
 // gerador dos manuais em PDF (tutoriais/gerar-pdf.mjs), para os dois saírem iguais.
-export const EMPRESA_PADRAO = 'IPLAMM – INDÚSTRIA DE PLÁSTICOS LTDA.';
+export const EMPRESA_PADRAO = 'INDÚXIS · PLATAFORMA DE GESTÃO';
+/** marca do produto no rodapé de toda página impressa (a empresa cliente fica no cabeçalho) */
+export const ASSINATURA = 'Gerado pela plataforma Indúxis';
 // nome no cabeçalho dos relatórios: vem da identidade da empresa (Cadastros › Empresa); sem ela, o padrão
 export let EMPRESA_REL = EMPRESA_PADRAO;
 export const definirEmpresaRel = (n) => { EMPRESA_REL = String(n || EMPRESA_PADRAO); };
@@ -10,7 +12,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 /** folha de estilo do padrão; `extra` = regras próprias do relatório */
 export function cssRelatorio({ paisagem = false, margem = '12mm', extra = '' } = {}) {
   return `<style>
-    @page{size:A4 ${paisagem ? 'landscape' : 'portrait'};margin:${margem};@bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:${FONTE};font-size:9px;color:#444}}
+    @page{size:A4 ${paisagem ? 'landscape' : 'portrait'};margin:${margem};@bottom-left{content:"${ASSINATURA}";font-family:${FONTE};font-size:8px;color:#777}@bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:${FONTE};font-size:9px;color:#444}}
     *{box-sizing:border-box} body{font-family:${FONTE};font-size:10.5px;line-height:1.35;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .rel-cab{display:flex;align-items:center;gap:14px;border-bottom:1px solid #111;padding-bottom:6px} .rel-cab img{height:34px}
     .rel-cab .t{font-weight:bold;font-size:11px} .rel-cab .d{margin-left:auto;text-align:right;font-size:10px;line-height:1.3}

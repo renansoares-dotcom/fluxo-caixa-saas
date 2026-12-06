@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ceyzvhcpgokysgmpdalt.supabase.co; media-src 'self' blob: https://ceyzvhcpgokysgmpdalt.supabase.co; connect-src 'self' https://brasilapi.com.br https://api.bcb.gov.br https://ceyzvhcpgokysgmpdalt.supabase.co wss://ceyzvhcpgokysgmpdalt.supabase.co; worker-src 'self' blob:; frame-src 'self' blob: https://ceyzvhcpgokysgmpdalt.supabase.co https://www.youtube-nocookie.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>IPLAMM · Fluxo de Caixa</title>
+  <title>Indúxis · Plataforma de Gestão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=20261106a">
-  <link rel="icon" type="image/svg+xml" href="assets/iplamm-icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css?v=20261205a">
+  <link rel="icon" type="image/svg+xml" href="assets/induxis-icon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <meta name="theme-color" content="#2a1f6f">
+  <meta name="theme-color" content="#0A1A33">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="IPLAMM">
+  <meta name="apple-mobile-web-app-title" content="Indúxis">
   <script src="vendor/chart-4.4.4.umd.js" defer></script>
   <script src="vendor/jspdf-4.2.1.umd.min.js" defer></script>
   <script src="vendor/jspdf-autotable-5.0.9.min.js" defer></script>
@@ -21,10 +21,27 @@
 </head>
 <body>
   <!-- Tela de login / cadastro -->
-  <section id="auth-view" class="auth hidden">
-    <div class="auth-card">
-      <div class="brand-logo big"><img class="logo-light" src="assets/iplamm-logo.svg" alt="IPLAMM"><img class="logo-dark" src="assets/iplamm-logo-dark.svg" alt="IPLAMM"></div>
-      <p class="muted">Gestão financeira: lançamentos, fluxo de caixa, DRE, orçamento e autorização de pagamentos.</p>
+  <section id="auth-view" class="auth entrada hidden">
+    <div class="entrada-marca">
+      <svg class="entrada-linhas" viewBox="0 0 760 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <polyline points="-60,180 150,450 -60,720"/><polyline class="f" points="-120,180 90,450 -120,720"/>
+        <polyline points="820,180 610,450 820,720"/><polyline class="f" points="880,180 670,450 880,720"/></svg>
+      <img class="entrada-logo" src="assets/induxis-logo-dark.svg" alt="Indúxis · Plataforma de Gestão">
+      <div class="entrada-texto">
+        <div class="entrada-kicker">Plataforma de gestão empresarial</div>
+        <h1>Do pedido à entrega, tudo sob controle.</h1>
+        <ul class="entrada-pontos">
+          <li>Compras, estoque, financeiro e fiscal no mesmo lugar</li>
+          <li>CBS e IBS calculados e conferidos nas notas</li>
+          <li>Várias empresas do grupo com um só acesso</li>
+        </ul>
+      </div>
+      <div class="entrada-rodape">Indúxis Desenvolvedora de Software</div>
+    </div>
+    <div class="entrada-form">
+    <div class="auth-card entrada-card">
+      <h2 class="entrada-tit">Acesse sua conta</h2>
+      <p class="muted">Use o e-mail cadastrado pela sua empresa.</p>
       <div id="auth-convite" class="msg convite-box hidden"></div>
       <div id="auth-sociais" class="auth-sociais hidden"></div>
       <form id="auth-form" class="form">
@@ -36,12 +53,14 @@
       </form>
       <div id="auth-msg" class="msg"></div>
     </div>
+    <p class="entrada-aviso small muted">Recebeu um convite? Abra o link do e-mail para criar a sua senha. Depois, ative a verificação em duas etapas.</p>
+    </div>
   </section>
 
   <!-- Onboarding: escolher / criar empresa -->
   <section id="empresa-view" class="auth hidden">
     <div class="auth-card wide">
-      <div class="brand-logo big"><img class="logo-light" src="assets/iplamm-logo.svg" alt="IPLAMM"><img class="logo-dark" src="assets/iplamm-logo-dark.svg" alt="IPLAMM"><span class="brand-sub">Suas empresas</span></div>
+      <div class="brand-logo big"><img class="logo-light" src="assets/induxis-logo.svg" alt="Indúxis"><img class="logo-dark" src="assets/induxis-logo-dark.svg" alt="Indúxis"><span class="brand-sub">Suas empresas</span></div>
       <div id="empresa-list" class="empresa-list"></div>
       <form id="empresa-form" class="form">
         <h3>Criar nova empresa</h3>
@@ -70,7 +89,7 @@
   <div id="app-view" class="layout hidden">
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
     <aside class="sidebar" id="sidebar">
-      <div class="brand-logo"><img class="logo-light" src="assets/iplamm-logo.svg" alt="IPLAMM"><img class="logo-dark" src="assets/iplamm-logo-dark.svg" alt="IPLAMM"></div>
+      <div class="brand-logo"><img class="logo-light" src="assets/induxis-logo.svg" alt="Logo da empresa"><img class="logo-dark" src="assets/induxis-logo-dark.svg" alt="Logo da empresa"></div>
       <button class="empresa-switch" id="empresa-switch" title="Trocar empresa"></button>
       <nav id="nav">
         <div class="nav-area" data-area="conv" hidden><div class="nav-area-tit">Comunicação <span class="chat-n" hidden></span></div><div class="nav-itens nav-solta">
@@ -319,6 +338,7 @@
         <button class="btn ghost small" id="mfa-btn" title="Código do aplicativo autenticador ao entrar">Verificação em duas etapas</button>
         <button class="btn ghost small" id="logout">Sair</button>
       </div>
+      <div class="sidebar-marca"><img class="logo-light" src="assets/induxis-simbolo.svg" alt=""><img class="logo-dark" src="assets/induxis-simbolo-dark.svg" alt=""><span><b>Plataforma Indúxis</b>gestão empresarial</span></div>
     </aside>
     <main class="main">
       <header class="topbar">

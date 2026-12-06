@@ -112,7 +112,7 @@ function tabelaParaLinhas(tb) {
 
 export function debounce(fn, ms = 300) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
-// Paleta dos gráficos (identidade IPLAMM). Os valores vêm das variáveis --c1..--c8 do CSS,
+// Paleta dos gráficos (padrão da plataforma). Os valores vêm das variáveis --c1..--c8 do CSS,
 // que mudam entre o tema claro e o escuro; a ordem é fixa (nunca reciclar cores).
 export const CORES = ['#0a8ed3', '#eb6834', '#4a3aa7', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#e34948'];
 // Papéis fixos: a mesma grandeza tem sempre a mesma cor em todos os gráficos.
@@ -157,6 +157,6 @@ export function logoPNG(alturaPx = 160) {
     };
     img.onerror = () => resolve(null);
     setTimeout(() => resolve(null), 4000);
-    img.src = _logoUrl || new URL('../../assets/iplamm-logo.svg', import.meta.url).href;
+    img.src = _logoUrl || new URL('../../assets/induxis-logo.svg', import.meta.url).href;
   });
 }

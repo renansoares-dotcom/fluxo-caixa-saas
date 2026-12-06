@@ -4,7 +4,7 @@
 // Scripts e estilos são sempre conferidos com o servidor (cache: 'no-cache'): sem isso, o cache do navegador (10 min no GitHub Pages)
 // misturava uma tela nova com um módulo antigo logo depois de cada publicação ("does not provide an export named...").
 // Os dados (Supabase) não passam por aqui: o js/lib/offline.js guarda as leituras das telas de chão de fábrica.
-const CACHE = 'iplamm-app-v2';
+const CACHE = 'iplamm-app-v3';   // v3: marca Indúxis (05/12/2026); o prefixo fica para limpar as cópias antigas
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -40,7 +40,7 @@ self.addEventListener('push', (e) => {
     }
     // mensagens da mesma conversa substituem o aviso anterior (como no WhatsApp)
     const tag = String(d.tag || '').startsWith('chat-') && d.link ? 'chat-' + d.link : d.tag;
-    return self.registration.showNotification(d.titulo || 'IPLAMM · Fluxo de Caixa', {
+    return self.registration.showNotification(d.titulo || 'Indúxis', {
       body: d.corpo || '', tag, renotify: !!tag && tag.startsWith('chat-'), icon: 'assets/icon-192.png', badge: 'assets/icon-192.png',
       data: { link: d.link || '' }, requireInteraction: !!d.urgente || /URGENTE/.test(d.titulo || ''), vibrate: d.urgente ? [300, 120, 300, 120, 300] : undefined,
     });
