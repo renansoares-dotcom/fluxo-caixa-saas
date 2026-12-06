@@ -1,8 +1,8 @@
 ---
 titulo: Conferência do dia e Fechamento do mês
 tela: Financeiro › Conferência do Dia (FIN009) e Fechamento do Mês (FIN010)
-versao: 1.4
-atualizado: 2026-11-09
+versao: 1.5
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -70,11 +70,11 @@ Os indicadores mostram quantos dias **divergem**, quantos têm **falta extrato**
 
 A aba **Saldos da conta** mostra uma linha por dia de uma conta: saldo inicial, entradas, saídas, saldo final da plataforma, saldo no banco, **diferença** (banco menos plataforma) e situação. Isso ajuda a achar em que dia uma diferença começou.
 
-**Imprimir / PDF** gera a tela no padrão IPLAMM.
+**Imprimir / PDF** gera a tela no padrão da plataforma.
 
 ### 3.4 Extrato da conta em PDF
 
-O botão **Extrato (PDF)**, no alto da tela, gera o movimento da conta no formato de um **extrato bancário**, no padrão dos relatórios IPLAMM.
+O botão **Extrato (PDF)**, no alto da tela, gera o movimento da conta no formato de um **extrato bancário**, no padrão dos relatórios da plataforma.
 
 ![Figura 2 — Extrato da conta, formato detalhado (dados fictícios)](img/conferencia-fechamento-extrato.jpg)
 
@@ -237,3 +237,4 @@ Na **Central de Decisões**, a regra 26 mostra as tarefas atrasadas do mês ante
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.3 | 08/11/2026 | Checklist da equipe com responsáveis e prazos em dia útil (modelo e modelo padrão), painel "quanto falta para fechar", conferência das contas travadas, fechar o mês com trava dos lançamentos pagos e reabertura com motivo, histórico, parâmetros, lembretes e cobrança, regra 26 da Central de Decisões. |
 | 1.4 | 09/11/2026 | Extrato da conta em PDF (item 3.4): formato de extrato bancário, detalhado ou resumido por dia, de uma conta ou de todas, com o período escolhido. |
+| 1.5 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

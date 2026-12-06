@@ -1,8 +1,8 @@
 ---
 titulo: Painéis — Minha Manhã, Central de Decisões, Dashboard Executivo e Meus Painéis
 tela: Painéis › Minha Manhã (PAI001), Central de Decisões (PAI003), Dashboard Executivo (PAI004) e Meus Painéis (PAI005)
-versao: 1.5
-atualizado: 2026-11-07
+versao: 1.6
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -201,7 +201,7 @@ A **Decisão sugerida** resume o que a plataforma propõe para o dia.
 2. O diretor abre a decisão e clica em **Aprovar** ou **Rejeitar**. Decisão aprovada pode ser **reaberta**: ela volta como rejeitada para ser refeita.
 3. Passado o dia, o quadro **Decidido × realizado** compara o que foi decidido com o que aconteceu: lançamentos pagos, pagamentos antecipados, borderôs e o saldo real dos bancos.
 
-**Imprimir** gera a decisão no padrão IPLAMM. **Copiar resumo (WhatsApp)** copia o texto pronto para colar na conversa.
+**Imprimir** gera a decisão no padrão da plataforma. **Copiar resumo (WhatsApp)** copia o texto pronto para colar na conversa.
 
 ### 4.4 Histórico
 
@@ -304,7 +304,7 @@ Os painéis ficam guardados por pessoa e por empresa e valem em todos os aparelh
 
 **O saldo de abertura dos Pagamentos do dia não bate com o banco.** Falta lançar ou conciliar algo do dia anterior. Veja a Conferência do dia.
 
-**Uma recomendação não faz sentido para nós.** Use **Adiar 7 dias**. Se a regra estiver errada para a IPLAMM, avise o administrador para ajustá-la.
+**Uma recomendação não faz sentido para nós.** Use **Adiar 7 dias**. Se a regra estiver errada para a empresa, avise o administrador para ajustá-la.
 
 ## 8. Histórico de alterações
 
@@ -316,3 +316,4 @@ Os painéis ficam guardados por pessoa e por empresa e valem em todos os aparelh
 | 1.3 | 07/11/2026 | Minha Manhã personalizada: blocos por perfil, o que mudou desde o último acesso, resumo do dia anterior, aprovações, indicadores da diretoria e atalhos. |
 | 1.4 | 07/11/2026 | Central de Decisões: Decisão do Dia e Decision Center numa tela só, com resolver, adiar e delegar cada alerta, histórico e saúde da empresa 0–100 por área. |
 | 1.5 | 07/11/2026 | O Dashboard virou Meus Painéis: painéis montados por cada pessoa com 16 cartões de várias áreas, tamanho e ordem, e modelos compartilhados com a empresa. |
+| 1.6 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

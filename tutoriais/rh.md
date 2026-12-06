@@ -1,14 +1,14 @@
 ---
 titulo: RH — colaboradores, folha do mês e 13º
 tela: RH / Trabalhista › Colaboradores (RHT001), Folha do Mês (RHT002) e 13º Salário (RHT003)
-versao: 1.2
-atualizado: 2026-11-05
+versao: 1.3
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
 O módulo **RH / Trabalhista** tem três telas:
 
-- **Colaboradores**: o cadastro de quem trabalha na IPLAMM (cargo, setor, vínculo, admissão e salário).
+- **Colaboradores**: o cadastro de quem trabalha na empresa (cargo, setor, vínculo, admissão e salário).
 - **Folha do Mês**: a **previsão de caixa** da folha (adiantamento, saldo e guias de INSS, FGTS e IRRF), lançada no fluxo de caixa.
 - **13º salário**: a provisão do 13º por pessoa e as datas de pagamento das duas parcelas e dos encargos.
 
@@ -59,7 +59,7 @@ Não exclua quem já entrou em alguma folha: o sistema não deixa, para não apa
 
 Os filtros ficam no topo da lista: busca, **Ativos / Desligados / Todos**, setor e vínculo.
 
-**Relatório (imprimir)** abre a relação no padrão IPLAMM, com os filtros aplicados. Antes de abrir, você escolhe:
+**Relatório (imprimir)** abre a relação no padrão da plataforma, com os filtros aplicados. Antes de abrir, você escolhe:
 
 - como **agrupar** (por setor, cargo ou vínculo, ou sem grupo);
 - quais colunas mostrar (salário, matrícula, CPF, admissão, vínculo);
@@ -167,3 +167,4 @@ Pessoa sem data de admissão entra com 12 avos. Preencha a admissão de quem ent
 | 1.0 | 28/10/2026 | Primeira versão do manual: cadastro e importação, setor por cargo, relatório, folha do mês com previsão no fluxo, parâmetros e 13º salário. |
 | 1.1 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
+| 1.3 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

@@ -32,7 +32,7 @@ export async function render(root) {
     ]);
   } catch (err) { fail(err); $('#ce-corpo', root).innerHTML = '<div class="card"><div class="empty">Não foi possível carregar. Confira se o SQL 092 (e-mail) já foi executado.</div></div>'; return; }
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-  const c = Cf[0] || { ativo: false, remetente_nome: state.empresa.nome || 'IPLAMM', remetente_email: 'avisos@iplamm.com.br', responder_para: '', url_base: base, rodape: 'Mensagem automática da plataforma.' };
+  const c = Cf[0] || { ativo: false, remetente_nome: state.empresa.nome || '', remetente_email: '', responder_para: '', url_base: base, rodape: 'Mensagem automática da plataforma.' };
   c.url_base ||= base;
   const ed = isAdmin(), modelo = (cod) => Mo.find(m => m.codigo === cod) || Pa.find(p => p.codigo === cod);
   const nomes = Object.fromEntries(Pa.map(p => [p.codigo, p.nome]));
@@ -48,7 +48,7 @@ export async function render(root) {
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="ce-on" ${c.ativo ? 'checked' : ''} ${ed ? '' : 'disabled'}> Ligar o envio (só depois de o domínio estar validado no provedor)</label>
       ${ed ? `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn" id="ce-teste">Mandar e-mail de teste para mim</button><button class="btn primary" id="ce-salvar">Salvar</button></div>` : ''}</div>
     <div class="card"><h2>Para ligar o envio</h2><ol class="ce-passos">
-        <li>Criar a conta no <b>Resend</b> (resend.com) e adicionar o domínio <b>${esc((c.remetente_email.split('@')[1]) || 'iplamm.com.br')}</b>.</li>
+        <li>Criar a conta no <b>Resend</b> (resend.com) e adicionar o domínio <b>${esc((c.remetente_email.split('@')[1]) || 'da sua empresa')}</b>.</li>
         <li>O TI cadastra no DNS do domínio os registros que o Resend mostrar (SPF, DKIM e o de retorno) e espera ficar <b>Verified</b>.</li>
         <li>Criar a chave de API (permissão de envio) e cadastrar no Supabase › Edge Functions › Secrets como <code>RESEND_API_KEY</code>.</li>
         <li>Aqui: marcar <b>Ligar o envio</b>, salvar e mandar o e-mail de teste.</li></ol>
@@ -67,7 +67,7 @@ export async function render(root) {
   const ler = () => ({ empresa_id: e, ...Object.fromEntries([...$('#ce-f', corpo).querySelectorAll('[name]')].map(i => [i.name, i.value.trim() || null])), ativo: $('#ce-on', corpo).checked, atualizado_em: new Date().toISOString() });
   $('#ce-salvar', corpo) && ($('#ce-salvar', corpo).onclick = async (ev) => {
     const d = ler(); if (!d.remetente_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.remetente_email)) return toast('Informe o e-mail do remetente', true);
-    d.remetente_nome ||= 'IPLAMM'; d.rodape ||= ''; ev.target.disabled = true;
+    d.remetente_nome ||= state.empresa.nome || ''; d.rodape ||= ''; ev.target.disabled = true;
     try { await q(sb.from('email_config').upsert(d)); toast(d.ativo ? 'Salvo. Envio ligado.' : 'Salvo. Envio desligado: os e-mails ficam na fila.'); re(); } catch (err) { fail(err); ev.target.disabled = false; }
   });
   $('#ce-teste', corpo) && ($('#ce-teste', corpo).onclick = async (ev) => {

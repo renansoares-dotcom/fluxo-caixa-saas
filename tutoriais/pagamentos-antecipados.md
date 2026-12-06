@@ -1,8 +1,8 @@
 ---
 titulo: Pagamentos Antecipados
 tela: Financeiro › Pagamentos Antecipados (FIN008)
-versao: 1.4
-atualizado: 2026-11-07
+versao: 1.5
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -118,7 +118,7 @@ Clique em **Cancelar** e escreva o motivo. Se houver lançamento em aberto no fl
 
 ### 4.10 Relatório e Excel
 
-**Relatório (PDF)** gera o relatório da aba aberta, com a busca aplicada, no padrão IPLAMM e com campos de assinatura. **Exportar Excel** baixa a lista da aba.
+**Relatório (PDF)** gera o relatório da aba aberta, com a busca aplicada, no padrão da plataforma e com campos de assinatura. **Exportar Excel** baixa a lista da aba.
 
 ## 5. Regras e travas
 
@@ -210,8 +210,9 @@ Veja o manual **Conversas** para os detalhes.
 
 | Versão | Data | O que mudou |
 |---|---|---|
-| 1.0 | 28/10/2026 | Primeira versão do manual: pedido, aprovação, programação, vários pagamentos e comprovantes, ligar a nota e relatório no padrão IPLAMM. |
+| 1.0 | 28/10/2026 | Primeira versão do manual: pedido, aprovação, programação, vários pagamentos e comprovantes, ligar a nota e relatório no padrão da plataforma. |
 | 1.1 | 29/10/2026 | Botões **💬 Conversa** e **↗ Enviar no chat** do pagamento antecipado (Conversas, etapa 2). |
 | 1.2 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.3 | 05/11/2026 | Nome da tela com o código. Formulário do novo pagamento em três seções (Quem recebe, O pagamento, Classificação). Figuras refeitas. |
 | 1.4 | 07/11/2026 | Prestação de contas: prazo da nota fiscal de cada PA pago (prorrogado, previsão ou padrão), cobrança automática (lembrete, cobrança e escalada), Cobrar agora, Prorrogar, histórico, saldo pendente por pessoa, aba Notas a enviar para Compras, Parâmetros e regra 23 da Central de Decisões. |
+| 1.5 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

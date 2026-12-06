@@ -1,12 +1,12 @@
 ---
 titulo: Logística — cargas, entregas e frota
 tela: Logística › Cargas e Entregas (LOG001) e Frota e Parâmetros (LOG005)
-versao: 1.4
-atualizado: 2026-11-08
+versao: 1.5
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
-- **Cargas e Entregas**: lista as **notas de venda que a frota da IPLAMM entrega**. Com elas, a tela:
+- **Cargas e Entregas**: lista as **notas de venda que a frota da empresa entrega**. Com elas, a tela:
   - **monta as cargas** sozinha, pelo peso, pelo volume, pela região e pela jornada do motorista;
   - deixa ajustar arrastando as entregas entre os caminhões;
   - gera o **romaneio** e mostra o **mapa**;
@@ -78,7 +78,7 @@ A aba **e-frete (CIOT)** guarda os parâmetros do CIOT e do pagamento do frete p
 
 ### 4.2 Romaneio
 
-Na carga, clique em **Romaneio**. Ele sai no padrão IPLAMM, com:
+Na carga, clique em **Romaneio**. Ele sai no padrão da plataforma, com:
 
 - os dados da carga;
 - a **ordem de carregamento**, em que a última entrega entra primeiro;
@@ -120,3 +120,4 @@ Com o motorista escolhido na carga, ele registra a entrega pelo celular (canhoto
 | 1.2 | 04/11/2026 | Aba **e-frete (CIOT)** em Frota e parâmetros. |
 | 1.3 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código. Filtros de Cargas e Entregas numa barra abaixo do título. Figuras refeitas. |
 | 1.4 | 08/11/2026 | Motorista escolhido na carga a partir da Gestão da Frota; entregas e ocorrências do App do Motorista na carga; botão de parâmetros do app. |
+| 1.5 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

@@ -1,8 +1,8 @@
 ---
 titulo: Créditos, adiantamentos e conta-corrente
 tela: Financeiro › Créditos e Adiantamentos (FIN004) e Conta-Corrente Fornecedor / Cliente (FIN005)
-versao: 1.2
-atualizado: 2026-11-05
+versao: 1.3
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -13,7 +13,7 @@ atualizado: 2026-11-05
 
   O saldo de cada um é usado depois nas parcelas das notas.
 - **Conta-Corrente Fornecedor / Cliente** cruza o **dinheiro** com as **notas fiscais** de um fornecedor ou cliente, com o extrato, o saldo, as notas em aberto e o relatório em PDF.
-  - **Fornecedor**: pagamentos contra as notas que ele emite. **Saldo positivo** = a IPLAMM pagou adiantado e tem produto ou serviço a receber.
+  - **Fornecedor**: pagamentos contra as notas que ele emite. **Saldo positivo** = a empresa pagou adiantado e tem produto ou serviço a receber.
   - **Cliente**: notas de venda contra os recebimentos, os créditos usados e o antecipado no FIDC. **Saldo positivo** = a receber do cliente.
 
 ## 2. Quem tem acesso
@@ -55,7 +55,7 @@ O saldo é usado nas parcelas das notas, em **CPD › Notas Fiscais**: abra a no
 Clique em **Devolver** no crédito que tem saldo:
 
 - **Fornecedor**: o fornecedor devolve o valor, e o dinheiro entra na conta.
-- **Cliente**: a IPLAMM devolve o valor ao cliente, e o dinheiro sai da conta.
+- **Cliente**: a empresa devolve o valor ao cliente, e o dinheiro sai da conta.
 
 Informe o valor devolvido e ligue o lançamento que já existe ou lance agora (data, conta, plano de contas e descrição). O crédito é baixado.
 
@@ -89,7 +89,7 @@ Nada muda no caixa: a nota passa a constar como paga pelo adiantamento. Cada aba
 
 ### 4.4 Relatório e Excel
 
-**Relatório (PDF)** gera a conta-corrente no padrão IPLAMM, com indicadores, pontos de atenção, extrato, notas e produtos. **Exportar Excel** baixa a tabela da aba aberta.
+**Relatório (PDF)** gera a conta-corrente no padrão da plataforma, com indicadores, pontos de atenção, extrato, notas e produtos. **Exportar Excel** baixa a tabela da aba aberta.
 
 ## 5. Regras e travas
 
@@ -113,3 +113,4 @@ Nada muda no caixa: a nota passa a constar como paga pelo adiantamento. Cada aba
 | 1.0 | 28/10/2026 | Primeira versão do manual: créditos e adiantamentos, devolução, conta-corrente de fornecedor e cliente, adiantamentos × notas e relatório. |
 | 1.1 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
+| 1.3 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

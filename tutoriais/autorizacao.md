@@ -1,8 +1,8 @@
 ---
 titulo: Autorização de pagamentos
 tela: Financeiro › Autorização de Pagamentos (FIN007)
-versao: 1.4
-atualizado: 2026-11-08
+versao: 1.5
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -53,7 +53,7 @@ A **prioridade** (Obrigatório ou Negociável) vem da classificação do plano d
 2. Clique em **Gerar autorização (PDF)**.
 3. Se algum título marcado estiver numa conta **acima do orçado**, a plataforma pede a **justificativa de cada conta**. O pagamento não é bloqueado; a justificativa fica registrada no controle orçamentário e no PDF. Clique em **Continuar e gerar**.
 
-O PDF sai no padrão IPLAMM, com:
+O PDF sai no padrão da plataforma, com:
 
 - o nº da autorização;
 - o total listado, o saldo em bancos, o total autorizado e o saldo após os pagamentos;
@@ -163,3 +163,4 @@ Em **Remessas** ficam os arquivos gerados, que podem ser **baixados de novo**. *
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.3 | 08/11/2026 | Alçadas de aprovação por valor e centro de custo, dupla aprovação, segregação de funções e aprovação em lote em Minhas aprovações. Remessa CNAB 240 (FEBRABAN) com crédito em conta, TED, Pix e boletos, dados da conta para a remessa e histórico de remessas. |
 | 1.4 | 08/11/2026 | Títulos com **🔒 bloqueado** (nota diverge do pedido de compra) não podem ser marcados; o selo leva ao Confronto pedido × nota. |
+| 1.5 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

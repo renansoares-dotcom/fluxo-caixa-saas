@@ -1,14 +1,14 @@
 ---
 titulo: FIDC — propostas de borderô e análise
 tela: Financeiro › Análise FIDC (FIN017) e Propostas de Borderô (FIN018)
-versao: 1.6
-atualizado: 2026-11-13
+versao: 1.7
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
 As duas telas cobrem a antecipação de recebíveis com os fundos (FIDC):
 
-- **Propostas de Borderô**: a IPLAMM monta e simula o borderô **na plataforma**. Ela escolhe os títulos a receber e o fundo, compara o custo entre os fundos, confere as verificações e envia ao **diretor**, que aprova ou rejeita. A proposta aprovada é o **registro oficial** da operação. O borderô enviado pelo fundo entra depois **só para comparação**.
+- **Propostas de Borderô**: a empresa monta e simula o borderô **na plataforma**. Ela escolhe os títulos a receber e o fundo, compara o custo entre os fundos, confere as verificações e envia ao **diretor**, que aprova ou rejeita. A proposta aprovada é o **registro oficial** da operação. O borderô enviado pelo fundo entra depois **só para comparação**.
 - **Análise FIDC**: o resumo das operações com os fundos. Mostra o custo, a taxa a.m. contra o CDI, a coobrigação a vencer, as recompras, a concentração de sacados e os alertas, com o PDF da análise.
 
 ## 2. Quem tem acesso
@@ -61,7 +61,7 @@ Na aba **Propostas**, filtre por status, fundo e mês. Ao abrir uma proposta:
 
 - **Rascunho**: **Editar**, **Excluir** e **Enviar para aprovação**.
 - **Pendente**: **Cancelar envio** (volta a rascunho). O diretor vê **Aprovar operação** e **Rejeitar** (com motivo).
-- **PDF para aprovação**: gera a proposta no padrão IPLAMM, com a comparação, as verificações, os títulos e os campos de assinatura.
+- **PDF para aprovação**: gera a proposta no padrão da plataforma, com a comparação, as verificações, os títulos e os campos de assinatura.
 - **Duplicatas para Endosso**: abre a tela de endosso com os títulos da proposta.
 
 ### 3.4 Aprovação
@@ -147,7 +147,7 @@ A aba **Comparador de fundos** mostra quanto cada fundo **realmente custou**, a 
    - taxa acima de CDI + 2 p.p.;
    - coobrigação vencendo em 7 dias.
 4. Os gráficos e tabelas detalham a taxa contra o CDI, a coobrigação por prazo e por semana, o cedido por mês, a participação dos sacados, a composição do custo e o custo de oportunidade (o que se economizaria no fundo mais barato). Mostram também a conciliação dos borderôs com o fluxo de caixa.
-5. **PDF da análise** gera o relatório no padrão IPLAMM. **Exportar operações** baixa a base em Excel.
+5. **PDF da análise** gera o relatório no padrão da plataforma. **Exportar operações** baixa a base em Excel.
 
 **+ Novo borderô** registra um borderô à mão: fundo, data, nº do borderô, conta de crédito, quantidade de títulos, prazos e valores.
 
@@ -191,3 +191,4 @@ Veja o manual **Conversas** para os detalhes.
 | 1.4 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código. Títulos disponíveis com a emissão e a NF / parcela na 2ª linha. Figuras refeitas. |
 | 1.5 | 08/11/2026 | Melhor divisão do lote entre os fundos com limite livre, prazo aceito e junção de borderôs (Montar). Aba Comparador de fundos: custo efetivo realizado, CET, × CDI, série mensal, curva por prazo, tabela de preço atual e parâmetros. |
 | 1.6 | 13/11/2026 | Número do borderô no padrão do fundo (FS: termo/contrato) na lista, na comparação e na operação aprovada; marcas base FIDC, conferido e ajustado. |
+| 1.7 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

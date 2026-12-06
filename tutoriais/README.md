@@ -3,7 +3,7 @@
 Um manual por funcionalidade, para quem usa a plataforma no dia a dia.
 
 - Texto: `tutoriais/<id>.md`. É ele que se edita.
-- PDF: `tutoriais/pdf/<id>.pdf`, gerado a partir do texto, no padrão dos relatórios IPLAMM.
+- PDF: `tutoriais/pdf/<id>.pdf`, gerado a partir do texto, no padrão dos relatórios da plataforma.
 - Catálogo: `js/lib/tutoriais.js`, com o título, a área e as telas (rotas) de cada manual. As rotas ligam o botão **?** do topo de cada tela ao manual dela.
 - Na plataforma: **Ajuda › Tutoriais** lista os manuais. Cada um pode ser lido na tela, impresso ou baixado em PDF.
 

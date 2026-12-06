@@ -1,8 +1,8 @@
 ---
 titulo: Modo sem internet (app instalável)
 tela: Produção › Terminal do Setor (PRD001), Manutenção no Celular (PRD011) e Casa de Tintas › Ordens de Preparação (PRD017)
-versao: 1.0
-atualizado: 2026-11-08
+versao: 1.1
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -31,7 +31,7 @@ A data e a hora gravadas são as do momento do registro no aparelho, não as do 
 
 ### 3.1 Instalar como app
 
-No celular ou no tablet, abra a plataforma no navegador e escolha **Adicionar à tela inicial** (Android: menu ⋮; iPhone: botão Compartilhar). O ícone da IPLAMM abre a plataforma em tela cheia, como um aplicativo, e abre mesmo sem sinal.
+No celular ou no tablet, abra a plataforma no navegador e escolha **Adicionar à tela inicial** (Android: menu ⋮; iPhone: botão Compartilhar). O ícone da Indúxis abre a plataforma em tela cheia, como um aplicativo, e abre mesmo sem sinal.
 
 Se o aparelho estiver sem internet ao abrir, a plataforma entra com a última empresa e o último perfil usados nele.
 
@@ -84,3 +84,4 @@ Um registro com erro não impede os outros de subir.
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 08/11/2026 | Primeira versão: app instalável que abre sem internet; Terminal do Setor, Manutenção no Celular e pesagem da Casa de Tintas sem sinal; fila no aparelho com envio automático, selo no topo, erros, tentar de novo e descartar; pesagem com chave única. |
+| 1.1 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

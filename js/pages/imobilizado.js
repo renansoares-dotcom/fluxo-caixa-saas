@@ -1,7 +1,7 @@
 // Contabilidade › Patrimônio › Ativo Imobilizado (SQL 084). Referência: ERP "Consultoria" (ativo-fixo.html), refeito com:
 // painel com projeção e grau de depreciação, bens com ficha (dados, depreciação, histórico, anexos), compras a imobilizar
 // (NF-e, lançamentos, máquinas e veículos), depreciação mensal com prévia, lançamento contábil e fechamento, inventário
-// físico pela plaqueta (QR), créditos fiscais (CIAP e PIS/COFINS) e relatórios no padrão IPLAMM.
+// físico pela plaqueta (QR), créditos fiscais (CIAP e PIS/COFINS) e relatórios no padrão da plataforma.
 import { sb, state, q, fetchAll, loadCadastros, podeEditar, isAdmin } from '../lib/data.js';
 import { $, $$, esc, toast, fail, modal, confirmDialog, today, dateBR, money, money0, pct, options, erroTela, exportXLSX, chart, moneyTick, parseNum, debounce } from '../lib/ui.js';
 import { abrirRelatorio } from '../lib/relatorio.js';

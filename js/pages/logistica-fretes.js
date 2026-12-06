@@ -481,7 +481,7 @@ async function relatorio(F, semFicha, caixa, pf, dispensados = []) {
     <table><thead><tr><th>Data</th><th>Favorecido / descrição</th><th>Conta</th><th class="n">Valor</th><th>Alerta</th></tr></thead><tbody>${sf || '<tr><td colspan="5">Nenhum.</td></tr>'}</tbody></table>
     <h2>3. Dispensados com justificativa (${dispensados.length} · ${tot(dispensados)})</h2>
     <table><thead><tr><th>Data</th><th>Favorecido / descrição</th><th class="n">Valor</th><th>Motivo</th><th>Justificativa</th><th>Por</th></tr></thead><tbody>${dispensados.map(l => `<tr><td>${dateBR(l.data)}</td><td>${esc(state.cad.favById[l.favorecido_id]?.nome || l.descricao || '')}</td><td class="n">${money(l.valor)}</td><td>${MOTIVOS[l.d.motivo]}</td><td>${esc(l.d.justificativa)}</td><td>${esc((l.d.criado_email || '').split('@')[0])} ${dateBR(l.d.criado_em)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhum.</td></tr>'}</tbody></table>`,
-    rodape: 'Base: Resolução ANTT nº 6.078/2026, MP nº 1.343/2026 e NT MDF-e 2026.001. Frete com autônomo deve ter CIOT gerado pela IPLAMM via IPEF, MDF-e com o CIOT, valor ≥ piso mínimo e pagamento pela IPEF na conta indicada pelo autônomo.' });
+    rodape: 'Base: Resolução ANTT nº 6.078/2026, MP nº 1.343/2026 e NT MDF-e 2026.001. Frete com autônomo deve ter CIOT gerado pela empresa via IPEF, MDF-e com o CIOT, valor ≥ piso mínimo e pagamento pela IPEF na conta indicada pelo autônomo.' });
 }
 
 // ---------------------------------------------------------------- NF-e do cliente (SQL 081)

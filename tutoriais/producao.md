@@ -1,12 +1,12 @@
 ---
 titulo: Produção — PCP, ordens, programação e planta
 tela: Produção › Painel de Produção (PRD002), Ordens de Produção (PRD004), Programação (PRD005), Cadastros de Produção (PRD006), Importar do Iniflex (PRD007) e Planta da Fábrica (PRD003)
-versao: 1.5
-atualizado: 2026-11-08
+versao: 1.6
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
-O módulo **Produção** faz o PCP (planejamento e controle da produção) da IPLAMM na plataforma, enquanto o trabalho oficial continua no **Iniflex**. Os dados do Iniflex entram por importação.
+O módulo **Produção** faz o PCP (planejamento e controle da produção) da empresa na plataforma, enquanto o trabalho oficial continua no **Iniflex**. Os dados do Iniflex entram por importação.
 
 - **Painel de Produção**: produção por dia, apara e refugo, OEE por máquina, paradas, OPs abertas e atrasadas.
 - **Planta da Fábrica**: a fábrica ao vivo, em 3D no computador e na TV e em planta baixa no celular, e o editor para montar a planta.
@@ -55,7 +55,7 @@ Clique na OP para ver:
 - as **Bobinas / volumes**: código, peso, metros, bobina mãe e lote da matéria-prima, para a rastreabilidade;
 - o **Consumo de matéria-prima**, real (apontado com **+ Consumo**) contra o teórico (pela estrutura), com o custo.
 
-Os botões são **Concluir**, **Reabrir**, **Cancelar** e **Imprimir OP**, que gera a OP no padrão IPLAMM, com as etapas e os materiais para preencher na produção.
+Os botões são **Concluir**, **Reabrir**, **Cancelar** e **Imprimir OP**, que gera a OP no padrão da plataforma, com as etapas e os materiais para preencher na produção.
 
 Os filtros da lista são **Em aberto**, **Atrasadas**, **Concluídas** e **Todas**. **Excel** baixa a lista.
 
@@ -161,3 +161,4 @@ Veja o manual **Conversas** para os detalhes.
 | 1.3 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.4 | 08/11/2026 | Planta da Fábrica ao vivo: atualização na hora pelo tempo real, situação "em manutenção" com a OS, parada longa com aviso, ritmo da produção em curso e parâmetros. |
 | 1.5 | 08/11/2026 | Botão **Programação inteligente** no quadro da Programação. |
+| 1.6 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

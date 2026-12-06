@@ -6,7 +6,7 @@ import { $, $$, esc, toast, fail, modal } from '../lib/ui.js';
 import { previa, SITUACAO } from '../lib/whatsapp.js';
 
 export const title = 'WhatsApp da Plataforma';
-const EXEMPLO = { empresa: 'IPLAMM', arte: 'Biscoito Crocantíssimo Maria 200 g', versao: 2, prazo: '10/11/2026', documento: 'NF 18.211', decisao: 'APROVADO', vencimento: '25/11/2026',
+const EXEMPLO = { empresa: 'Plásticos Exemplo', arte: 'Biscoito Crocantíssimo Maria 200 g', versao: 2, prazo: '10/11/2026', documento: 'NF 18.211', decisao: 'APROVADO', vencimento: '25/11/2026',
   notas: '6120, 6121', veiculo: 'ABC1D23', nota: '6120', quando: '08/11/2026 11:32', recebedor: 'JOÃO PEREIRA', titulo: 'PA nº 9 autorizado', texto: 'R$ 1.200,00 · Beatriz Rocha', nome: 'Renata' };
 const sel = (s) => `<span class="ce-sel ${SITUACAO[s]?.[1] || 'muted'}">${SITUACAO[s]?.[0] || s}</span>`;
 

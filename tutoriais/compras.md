@@ -1,8 +1,8 @@
 ---
 titulo: Compras — requisições, pedidos e recebimentos
 tela: Compras › Painel de Compras (CMP001), Requisições e Cotações (CMP002), Pedidos de Compra (CMP003) e Recebimentos (CMP004)
-versao: 2.0
-atualizado: 2026-11-26
+versao: 2.1
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -173,7 +173,7 @@ A lista mostra o **Nº** (com a data do pedido e o nº do Iniflex na 2ª linha),
 3. Salve e clique em:
    - **Aprovar**, se o valor estiver dentro da sua alçada (ou se você for diretor ou administrador);
    - **Enviar para aprovação**, se estiver acima. A direção aprova.
-4. Depois de aprovado, clique em **Imprimir** para gerar o pedido no padrão IPLAMM, com campos de assinatura, e mande ao fornecedor. Clique em **Marcar como enviado**. Quando o pedido tem impostos, o impresso traz o ICMS, o IPI e o ICMS-ST de cada item e avisa que a nota deve vir com os mesmos valores.
+4. Depois de aprovado, clique em **Imprimir** para gerar o pedido no padrão da plataforma, com campos de assinatura, e mande ao fornecedor. Clique em **Marcar como enviado**. Quando o pedido tem impostos, o impresso traz o ICMS, o IPI e o ICMS-ST de cada item e avisa que a nota deve vir com os mesmos valores.
 
 ![Figura 11 — Pedido com os impostos da cotação: ICMS, IPI e ICMS-ST por item e o total a pagar (dados fictícios)](img/compras-15.jpg)
 
@@ -312,3 +312,4 @@ Veja o manual **Conversas** para os detalhes.
 | 1.8 | 26/11/2026 | Destinação de cada item (insumo, revenda, uso e consumo, ativo), dados fiscais na cotação e mapa pelo custo líquido: detalhes no manual Compra inteligente (SQL 199). |
 | 1.9 | 26/11/2026 | Botão **Relatório da requisição** no detalhe: PDF completo da requisição (ver Compra inteligente, seção 10). |
 | 2.0 | 26/11/2026 | **Impostos no pedido e no recebimento (SQL 200):** o pedido leva da cotação a UF, o regime e, por item, a destinação, o ICMS, o IPI e o ICMS-ST; o total soma IPI e ICMS-ST; o confronto do recebimento confere ICMS, regime, IPI e ICMS-ST da nota com tolerância em reais (parâmetro); quadro **Custo líquido: cotado × realizado** no pedido. |
+| 2.1 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

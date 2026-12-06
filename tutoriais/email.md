@@ -1,12 +1,12 @@
 ---
 titulo: E-mails da Plataforma — remetente, modelos e fila
 tela: Cadastros › E-mails da Plataforma (CAD009)
-versao: 1.0
-atualizado: 2026-11-07
+versao: 1.1
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
-A plataforma manda e-mails sozinha, do endereço **avisos@iplamm.com.br**:
+A plataforma manda e-mails sozinha, do endereço **avisos@suaempresa.com.br**:
 
 | E-mail | Para quem | Quando |
 |---|---|---|
@@ -31,7 +31,7 @@ Cada e-mail traz o botão que abre o ponto certo: o convite, a arte ou o Portal.
 
 O domínio precisa ser validado no provedor de envio (**Resend**). Sem essa validação, os e-mails cairiam no spam ou seriam recusados.
 
-1. Crie a conta em resend.com e adicione o domínio **iplamm.com.br**.
+1. Crie a conta em resend.com e adicione o domínio da empresa (por exemplo, **suaempresa.com.br**).
 2. O TI cadastra no DNS do domínio os registros que o Resend mostrar: SPF, DKIM e o de retorno. Depois, é só esperar o domínio ficar **Verified**.
 3. No Resend, crie uma chave de API com permissão de envio. Cadastre a chave no Supabase, em Edge Functions › Secrets, com o nome `RESEND_API_KEY`.
 4. Nesta tela, marque **Ligar o envio**, clique em **Salvar** e depois em **Mandar e-mail de teste para mim**.
@@ -45,8 +45,8 @@ Enquanto o envio estiver desligado:
 
 | Campo | O que é |
 |---|---|
-| **Nome do remetente** | Aparece na caixa de entrada (ex.: IPLAMM). |
-| **E-mail do remetente** | avisos@iplamm.com.br. Precisa ser do domínio validado. |
+| **Nome do remetente** | Aparece na caixa de entrada (ex.: o nome da empresa). |
+| **E-mail do remetente** | avisos@suaempresa.com.br. Precisa ser do domínio validado. |
 | **Responder para** | Para onde vai a resposta do cliente (ex.: financeiro@…). Em branco, a resposta volta para o remetente. |
 | **Endereço da plataforma** | Usado nos links. É preenchido sozinho com o endereço em que a tela está aberta. |
 | **Rodapé** | Texto no fim de cada e-mail. |
@@ -96,4 +96,5 @@ Para cada e-mail, a lista mostra quando foi gerado, para quem, o assunto e a sit
 
 | Versão | Data | O que mudou |
 |---|---|---|
-| 1.0 | 07/11/2026 | Primeira versão: remetente avisos@iplamm.com.br, envio desligado até a validação do domínio, convite do Portal, arte para aprovar, resposta da prorrogação e avisos por e-mail, modelos com prévia, fila com a situação de cada e-mail e e-mail de teste. |
+| 1.0 | 07/11/2026 | Primeira versão: remetente avisos@suaempresa.com.br, envio desligado até a validação do domínio, convite do Portal, arte para aprovar, resposta da prorrogação e avisos por e-mail, modelos com prévia, fila com a situação de cada e-mail e e-mail de teste. |
+| 1.1 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

@@ -311,7 +311,7 @@ function painelDecisao(R) {
       <div class="grow"><h2 style="margin:0 0 4px">Registro da decisão</h2><div class="small">${info}</div></div>
       <button class="btn small" id="dd-copiar">Copiar resumo (WhatsApp)</button>
     </div>
-    <label class="grow" style="display:block;margin-top:8px">Observação<textarea id="dd-obs" rows="2" ${podeMexer ? '' : 'disabled'} placeholder="ex.: adiar Kratos para sexta; borderô Negocial aprovado por telefone">${esc(dec?.observacao || '')}</textarea></label>
+    <label class="grow" style="display:block;margin-top:8px">Observação<textarea id="dd-obs" rows="2" ${podeMexer ? '' : 'disabled'} placeholder="ex.: adiar a transportadora para sexta; borderô Negocial aprovado por telefone">${esc(dec?.observacao || '')}</textarea></label>
     <div class="toolbar" style="margin-top:8px">
       ${podeMexer ? `<button class="btn" id="dd-salvar">Salvar rascunho</button><button class="btn primary" id="dd-enviar">${dec?.status === 'Pendente' ? 'Atualizar e reenviar' : 'Enviar para aprovação'}</button>` : ''}
       ${ed && dec && ['Rascunho', 'Rejeitada'].includes(dec.status) ? '<button class="btn ghost" id="dd-excluir">Excluir</button>' : ''}

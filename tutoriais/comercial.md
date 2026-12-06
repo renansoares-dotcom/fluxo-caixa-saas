@@ -1,12 +1,12 @@
 ---
 titulo: Comercial — painel, carteira, funil e metas
 tela: Comercial › Painel Comercial (COM001), Carteira e Agenda (COM002), Funil e Propostas (COM003) e Representantes e Metas (COM004)
-versao: 1.4
-atualizado: 2026-11-05
+versao: 1.5
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
-O módulo **Comercial** é o CRM de vendas da IPLAMM. Ele vai **até a proposta**; o pedido de venda continua no **Iniflex**.
+O módulo **Comercial** é o CRM de vendas da empresa. Ele vai **até a proposta**; o pedido de venda continua no **Iniflex**.
 
 - **Painel Comercial**: o faturamento pelas notas de venda, comparado com a meta. Mostra também a carteira, os representantes, os estados, os produtos com preço médio e o funil.
 - **Carteira e Agenda**: os clientes com a situação de cada um, a ficha do cliente e a agenda de próximos contatos.
@@ -102,7 +102,7 @@ As etapas são: **Contato → Qualificado → Proposta enviada → Ganha ou Perd
 
 Depois:
 
-- **PDF** gera a proposta no padrão IPLAMM, para mandar ao cliente.
+- **PDF** gera a proposta no padrão da plataforma, para mandar ao cliente.
 - **Marcar enviada**, **Recusada** ou **Aceita** registra a resposta. A proposta aceita pergunta se a oportunidade vira ganha.
 
 ## 6. Representantes e Metas
@@ -292,3 +292,4 @@ O botão **Minha carteira** abre a Carteira e Agenda, com os clientes dele.
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código. Nova oportunidade em seções (Cliente e Oportunidade); metas um semestre por vez, com o seletor **Meses**. Figuras refeitas. |
 | 1.3 | 08/11/2026 | Curva ABC, Mapa e Rotas (COM007): classes ABC, mapa por estado e cidade, visitas por rota com limite de visitas, km e raio, e parâmetros comerciais. Carteira com a classe e a ação sugerida (Agendar). |
 | 1.4 | 08/11/2026 | Comissões (COM008): pelo recebido, base sem impostos, exceção por cliente, redução por atraso, regra do FIDC, estorno da recompra, fechamento com título a pagar, extrato e a visão do representante. |
+| 1.5 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

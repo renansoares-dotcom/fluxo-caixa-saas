@@ -1,8 +1,8 @@
 ---
 titulo: Contratos
 tela: Cadastros › Contratos (CAD006)
-versao: 1.6
-atualizado: 2026-11-08
+versao: 1.7
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -65,8 +65,8 @@ Os mesmos alertas aparecem na **Central de Decisões** para os administradores.
 | Acordo de confidencialidade | Troca de informações sigilosas, com prazo de sigilo. |
 | Termo de responsabilidade pelo uso de veículo | Motorista colaborador: CNH, multas e desconto de danos (art. 462, § 1º, da CLT). |
 | Termo de autorização de uso de imagem | Foto do crachá e dos sistemas internos (LGPD). |
-| Locação de veículos para transporte de cargas | Frota cedida a uma transportadora (ex.: IPLAMM → Kratos), consolidado com o jurídico em 06/11/2026: vários veículos no Anexo I, categoria “aluguel” e cadastro no RNTRC, manutenção por item, seguros com a locadora beneficiária, tributos e cláusula de recuperação judicial. |
-| Prestação de serviços de transporte rodoviário de cargas | Transportadora (ETC) prestando frete (ex.: Kratos → IPLAMM), consolidado com o jurídico em 06/11/2026: CIOT e MDF-e, CT-e, piso mínimo, retorno vazio, vale-pedágio, estadia, seguros RCTR-C/RC-DC/RC-V, subcontratação de autônomo, regime de IBS/CBS e Tabela de Fretes no Anexo I. |
+| Locação de veículos para transporte de cargas | Frota cedida a uma transportadora (ex.: indústria → transportadora do grupo), consolidado com o jurídico em 06/11/2026: vários veículos no Anexo I, categoria “aluguel” e cadastro no RNTRC, manutenção por item, seguros com a locadora beneficiária, tributos e cláusula de recuperação judicial. |
+| Prestação de serviços de transporte rodoviário de cargas | Transportadora (ETC) prestando frete (ex.: transportadora do grupo → indústria), consolidado com o jurídico em 06/11/2026: CIOT e MDF-e, CT-e, piso mínimo, retorno vazio, vale-pedágio, estadia, seguros RCTR-C/RC-DC/RC-V, subcontratação de autônomo, regime de IBS/CBS e Tabela de Fretes no Anexo I. |
 | Termo de vistoria de veículo | Lista de conferência na entrega e na devolução. |
 
 2. Preencha os **campos do modelo** (veículo, RNTRC, rota, foro, testemunhas etc.). Nos dois modelos de transporte de cargas, os veículos e a tabela de fretes vão uma linha por item, com os dados separados por ponto e vírgula, e saem nos anexos. O RNTRC e a placa vêm do cadastro do transportador, quando houver.
@@ -143,3 +143,4 @@ Os índices (IPCA, IGP-M e INPC) são baixados todo dia do Banco Central pelo pr
 | 1.4 | 06/11/2026 | Dois modelos novos, consolidados com as minutas do jurídico: locação de veículos para transporte de cargas e prestação de serviços de transporte rodoviário de cargas (com anexos de veículos e de fretes). |
 | 1.5 | 07/11/2026 | O Decision Center e a Decisão do Dia passaram a ser a Central de Decisões. |
 | 1.6 | 08/11/2026 | Rotina automática: índices do Banco Central baixados pelo servidor, reajuste proposto sozinho perto da data-base, parcelas geradas até N meses e avisos de reajuste, aviso prévio e fim de vigência (SQL 149, melhoria 10.4). |
+| 1.7 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

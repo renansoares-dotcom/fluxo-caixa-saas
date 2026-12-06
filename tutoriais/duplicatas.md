@@ -1,8 +1,8 @@
 ---
 titulo: Duplicatas para endosso
 tela: Financeiro › Duplicatas para Endosso (FIN020)
-versao: 1.2
-atualizado: 2026-11-05
+versao: 1.3
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -56,7 +56,7 @@ Clique em **Gerar PDF**. A plataforma registra o lote e baixa o arquivo para ass
 **Endossos emitidos** lista os lotes: a data, o beneficiário, a modalidade, a quantidade de duplicatas e o total. Em cada lote:
 
 - **Duplicatas**: gera de novo o PDF.
-- **Cancelar lote**: libera os títulos para um novo endosso. O motivo é obrigatório (por exemplo, recusado pelo beneficiário ou desistência da IPLAMM), e o registro continua no histórico.
+- **Cancelar lote**: libera os títulos para um novo endosso. O motivo é obrigatório (por exemplo, recusado pelo beneficiário ou desistência da empresa), e o registro continua no histórico.
 - **Termo de cancelamento**: se o PDF já foi assinado e entregue, gere o termo para o beneficiário assinar e devolver as duplicatas.
 
 ## 4. Regras e travas
@@ -80,3 +80,4 @@ Clique em **Gerar PDF**. A plataforma registra o lote e baixa o arquivo para ass
 | 1.0 | 28/10/2026 | Primeira versão do manual: escolha dos títulos, beneficiário, dados do endosso, PDF para assinatura digital, lotes emitidos, cancelamento e termo. |
 | 1.1 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.2 | 05/11/2026 | Nome da tela igual ao do menu, com o código. Títulos com a NF / parcela e a situação na 2ª linha. Figuras refeitas. |
+| 1.3 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

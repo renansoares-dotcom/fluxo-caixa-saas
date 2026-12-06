@@ -1,12 +1,12 @@
 ---
 titulo: Fretes e CIOT
 tela: Logística › Fretes e CIOT (LOG002)
-versao: 1.9
-atualizado: 2026-11-16
+versao: 1.10
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
-A tela **Fretes e CIOT** registra cada frete contratado pela IPLAMM e confere se ele segue as regras da ANTT:
+A tela **Fretes e CIOT** registra cada frete contratado pela empresa e confere se ele segue as regras da ANTT:
 
 - **CIOT**: código da operação de transporte.
 - **MDF-e**: manifesto da carga.
@@ -30,7 +30,7 @@ O registro de cada frete é a **ficha do frete**. A tela também guarda o cadast
 ![Figura 1 — Fretes do mês com a situação de cada um (dados fictícios)](img/fretes-ciot-1.jpg)
 
 - **Fretes**: os fretes do mês, com os indicadores (fretes no mês, com autônomo, autônomo com pendência, abaixo do piso).
-- **MDF-e · 23/11**: o painel de prontidão para a regra do CIOT no MDF-e. Mostra quantos dias faltam, as viagens com MDF-e da IPLAMM, quantas estão prontas para emitir e quantas estão sem CIOT. Também mostra o que a empresa ainda precisa configurar.
+- **MDF-e · 23/11**: o painel de prontidão para a regra do CIOT no MDF-e. Mostra quantos dias faltam, as viagens com MDF-e da empresa, quantas estão prontas para emitir e quantas estão sem CIOT. Também mostra o que a empresa ainda precisa configurar.
 - **Transportadores**: o cadastro de autônomos, transportadoras e cooperativas.
 - **Conformidade do mês**: o resumo do mês, os fretes pagos sem ficha e o relatório para imprimir.
 - **Piso mínimo**: os coeficientes da tabela da ANTT usados no cálculo.
@@ -65,7 +65,7 @@ A ficha é dividida em seções: **Viagem e piso mínimo**, **Veículo, CIOT e M
 3. Informe a **data da viagem**, a **carga da logística** (se houver), as **NF-e transportadas**, a origem e o destino.
 4. Informe a **distância (km, ida)** e os **eixos carregados**, e marque se é **carga lotação** e se há **retorno vazio obrigatório** (com os km de retorno).
 5. Informe o **valor do frete**. Logo abaixo, a ficha mostra o **piso mínimo** e se o frete está acima ou abaixo dele.
-6. Preencha a placa, o motorista, o **CIOT** (e quem o gerou: a IPLAMM pela IPEF ou a transportadora), a **chave do MDF-e** (44 dígitos), a **chave do CT-e** e o **vale-pedágio**, ou marque **Rota sem pedágio**.
+6. Preencha a placa, o motorista, o **CIOT** (e quem o gerou: a própria empresa pela IPEF ou a transportadora), a **chave do MDF-e** (44 dígitos), a **chave do CT-e** e o **vale-pedágio**, ou marque **Rota sem pedágio**.
 7. Clique em **Salvar**.
 8. Abra a ficha de novo e, na seção **Anexos**, escolha os arquivos e o tipo e clique em **Anexar**: CIOT, MDF-e, CT-e, vale-pedágio, contrato e comprovantes.
 
@@ -73,9 +73,9 @@ A ficha mostra na hora o que falta. Para autônomo aparece **Pagamento travado (
 
 #### NF-e do cliente (transportadora do grupo)
 
-Quando a empresa é a **transportadora** e o cliente também usa a plataforma (por exemplo, a KRATOS levando as cargas da IPLAMM), não é preciso importar de novo as notas do cliente. Elas já estão na empresa do cliente.
+Quando a empresa é a **transportadora** e o cliente também usa a plataforma (por exemplo, a transportadora do grupo levando as cargas da indústria), não é preciso importar de novo as notas do cliente. Elas já estão na empresa do cliente.
 
-1. O **administrador do cliente** autoriza a transportadora a usar as NF-e de saída no transporte. A autorização da IPLAMM para a KRATOS já está feita.
+1. O **administrador do cliente** autoriza a transportadora a usar as NF-e de saída no transporte.
 2. Na ficha do frete da transportadora, clique em **+ escolher NF-e do cliente**, logo abaixo de **NF-e transportadas**.
 3. Escolha o período (a plataforma sugere 7 dias antes da viagem até o dia seguinte) e, se quiser, o número ou o nome do destinatário. Clique em **Buscar**.
 4. As notas que já trazem a transportadora no campo **Transportadora** da NF-e vêm primeiro e já marcadas. As outras mostram "não informada" ou "sem frete": confira pelo destino e pela data.
@@ -102,8 +102,8 @@ Na ficha salva há dois botões:
 2. A primeira tabela resume os fretes com ficha, por tipo de transportador: sem CIOT, sem MDF-e, abaixo do piso e com pendência.
 3. A lista **Fretes pagos sem ficha** mostra os lançamentos do plano de fretes sem ficha, com alertas como "pago pelo caixa", "pessoa física / autônomo?" e "sem favorecido". Para cada um:
    - **Criar ficha**: abre a ficha já com a data, o valor e o lançamento ligado.
-   - **Dispensar**: para o que não precisa de ficha. Escolha o **motivo** (relação encerrada, contratado por terceiro com CT-e em nome da IPLAMM, não é frete rodoviário, ou outro) e escreva a **justificativa**. O lançamento não muda; só sai dos alertas, com registro de quem dispensou e quando. Os dispensados ficam em **Dispensados com justificativa** e podem ser desfeitos.
-4. Clique em **Relatório (imprimir)** para gerar o relatório de conformidade do mês no padrão IPLAMM.
+   - **Dispensar**: para o que não precisa de ficha. Escolha o **motivo** (relação encerrada, contratado por terceiro com CT-e em nome da empresa, não é frete rodoviário, ou outro) e escreva a **justificativa**. O lançamento não muda; só sai dos alertas, com registro de quem dispensou e quando. Os dispensados ficam em **Dispensados com justificativa** e podem ser desfeitos.
+4. Clique em **Relatório (imprimir)** para gerar o relatório de conformidade do mês no padrão da plataforma.
 
 ### 4.5 Atualizar o piso mínimo
 
@@ -133,11 +133,11 @@ Inclua sempre uma linha nova com a nova vigência, sem apagar a antiga. Cada fre
 O MDF-e (manifesto da carga) é emitido por quem faz o transporte:
 
 - **Transportadora com CT-e**: ela emite o MDF-e e gera o CIOT. Na ficha do frete, escolha **Quem emite o MDF-e = Transportadora** e anote a chave do MDF-e quando ela mandar.
-- **IPLAMM (carga própria)**: a IPLAMM emite o MDF-e. Se o veículo for de terceiro (autônomo ou transportadora contratada sem CT-e), o **CIOT é obrigatório no MDF-e**. A partir de **23/11/2026** a SEFAZ recusa o MDF-e sem CIOT (rejeição 684).
+- **Empresa (carga própria)**: a própria empresa emite o MDF-e. Se o veículo for de terceiro (autônomo ou transportadora contratada sem CT-e), o **CIOT é obrigatório no MDF-e**. A partir de **23/11/2026** a SEFAZ recusa o MDF-e sem CIOT (rejeição 684).
 
-Para deixar o MDF-e da IPLAMM pronto:
+Para deixar o MDF-e da empresa pronto:
 
-1. Na ficha do frete, escolha **Quem emite o MDF-e = IPLAMM**, informe os números das NF-e e clique em **Salvar**.
+1. Na ficha do frete, escolha **Quem emite o MDF-e = a própria empresa**, informe os números das NF-e e clique em **Salvar**.
 2. Clique em **Dados do MDF-e**. A janela tem uma lista no topo: em vermelho, o que falta para emitir; em amarelo, o que é recomendado.
 3. Clique em **Buscar NF-e**. A plataforma lê o XML das notas importadas e preenche:
    - as chaves de acesso;
@@ -147,14 +147,14 @@ Para deixar o MDF-e da IPLAMM pronto:
    Para incluir uma nota que não foi importada, cole a chave de 44 dígitos no município de descarga.
 4. Confira o **veículo**: placa, tara, UF, tipo de rodado e carroceria. Inclua as carretas em **+ Reboque**. Os dados ficam guardados no transportador e voltam no próximo frete com a mesma placa.
 5. Informe o **motorista** e o **CPF dele**.
-6. Informe o **CIOT** (12 dígitos, gerado pela IPEF) e o CPF/CNPJ de quem gerou. Quando a IPLAMM gera, vem o CNPJ da IPLAMM.
+6. Informe o **CIOT** (12 dígitos, gerado pela IPEF) e o CPF/CNPJ de quem gerou. Quando a própria empresa gera, vem o CNPJ dela.
 7. Para autônomo, informe o **pagamento do frete**: pela IPEF (CNPJ da IPEF), por Pix ou por conta bancária do autônomo; à vista ou a prazo, com as parcelas.
 8. Informe o **seguro da carga** e, se houver pedágio, o CNPJ do fornecedor do vale-pedágio.
 9. Clique em **Salvar**. Com tudo completo, o frete aparece como **Pronto para emitir** no painel MDF-e · 23/11.
 
 **Resumo para impressão**: gera uma folha com todos os dados no formato do MDF-e. Use enquanto a emissão pela plataforma não estiver ligada: emita no sistema emissor atual a partir dela.
 
-**Pedido do CIOT**: quando a IPLAMM contrata um autônomo, a lista do topo também mostra o que falta para pedir o CIOT à IPEF: RNTRC, motorista com CPF, origem e destino com código IBGE, peso, natureza da carga, km, valor acima do piso e de quem é a conta indicada. Quando a IPEF for ligada à plataforma, o pedido sai daqui.
+**Pedido do CIOT**: quando a empresa contrata um autônomo, a lista do topo também mostra o que falta para pedir o CIOT à IPEF: RNTRC, motorista com CPF, origem e destino com código IBGE, peso, natureza da carga, km, valor acima do piso e de quem é a conta indicada. Quando a IPEF for ligada à plataforma, o pedido sai daqui.
 
 **XML (teste)**: baixa o XML do MDF-e no leiaute oficial 3.00, em homologação (série 999) e sem assinatura. Serve para conferir os dados com o emissor que for contratado; não vale como documento. O endereço do emitente vem da NF-e própria mais recente.
 
@@ -231,7 +231,7 @@ No **cadastro do transportador** com CPF, informe os **dependentes para o IRRF**
 - **Transportadora**: as mesmas faltas aparecem como **aviso**, sem travar o pagamento. O CIOT e o MDF-e são gerados por ela; peça os números e anexe.
 - **Retenções** (INSS, SEST/SENAT e IRRF): só para contratado com **CPF**. O piso mínimo é comparado com o frete **bruto**, antes das retenções. Com o CIOT emitido, as retenções do frete não mudam mais; para corrigir, cancele o CIOT e emita de novo.
 - A chave do MDF-e tem **44 dígitos**.
-- **CIOT no MDF-e**: obrigatório quando a IPLAMM emite o MDF-e com veículo de terceiro. O CIOT tem 12 dígitos e o RNTRC tem 8.
+- **CIOT no MDF-e**: obrigatório quando a empresa emite o MDF-e com veículo de terceiro. O CIOT tem 12 dígitos e o RNTRC tem 8.
 - As chaves de NF-e são conferidas pelo dígito verificador. Uma chave não entra duas vezes no mesmo manifesto.
 - Frete já pago não pode ser cancelado pela ficha.
 
@@ -241,7 +241,7 @@ No **cadastro do transportador** com CPF, informe os **dependentes para o IRRF**
 
 **Não consigo baixar o pagamento do autônomo.** Abra a ficha do frete e veja a linha **Pagamento travado**: ela diz o que falta.
 
-**O frete foi contratado pelo fornecedor e o CT-e veio em nome da IPLAMM.** Na Conformidade do mês, use **Dispensar** com o motivo "Contratado por terceiro" e escreva a justificativa.
+**O frete foi contratado pelo fornecedor e o CT-e veio em nome da empresa.** Na Conformidade do mês, use **Dispensar** com o motivo "Contratado por terceiro" e escreva a justificativa.
 
 **Lancei uma despesa que não é frete no plano de fretes.** Dispense com o motivo "Não é frete rodoviário" e peça ao financeiro para reclassificar o lançamento.
 
@@ -270,7 +270,8 @@ Veja o manual **Conversas** para os detalhes.
 | 1.3 | 29/10/2026 | Conferência do pedido de CIOT à IPEF na janela do MDF-e e botão **XML (teste)** com o XML do MDF-e no leiaute 3.00, conferido contra os esquemas oficiais. |
 | 1.4 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.5 | 04/11/2026 | Tabela completa da ANTT (Portaria SUROC nº 22/2026: Tabelas A a D, 12 tipos de carga) carregada no piso mínimo, com filtros por tabela, tipo de carga e só vigentes. |
-| 1.6 | 04/11/2026 | **NF-e do cliente**: a transportadora do grupo escolhe as NF-e do cliente na ficha do frete e no MDF-e, sem importar de novo (autorização IPLAMM → KRATOS). |
+| 1.6 | 04/11/2026 | **NF-e do cliente**: a transportadora do grupo escolhe as NF-e do cliente na ficha do frete e no MDF-e, sem importar de novo (autorização da indústria para a transportadora). |
 | 1.7 | 04/11/2026 | **CIOT pelo e-frete** na ficha do frete (conferência, emissão, PDF e cancelamento) e **parâmetros do e-frete** em Frota e parâmetros; motoristas, endereço, RENAVAM e chassi no cadastro do transportador. |
 | 1.8 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código. Ficha do frete em seções, com Pagamento e Anexos. Figuras refeitas. |
 | 1.9 | 16/11/2026 | **Retenções do autônomo pessoa física** (INSS, SEST/SENAT e IRRF): cálculo na ficha do frete, envio no CIOT, pagamento pelo líquido, contas a pagar das retenções e parâmetros por vigência. |
+| 1.10 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

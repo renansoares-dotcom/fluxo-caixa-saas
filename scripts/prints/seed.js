@@ -854,7 +854,7 @@ window.FN = {
     pre_arte_produto: (a) => { const p = DB.pre_projetos.filter(x => x.produto_id === a.p_produto).at(-1); return p ? [{ projeto_id: p.id, numero: p.numero, situacao: p.situacao, versao: DB.pre_versoes.find(v => v.id === p.versao_aprovada_id)?.numero, ok: ['aprovada', 'na_clicheria', 'liberada'].includes(p.situacao) }] : []; },
     // Portal do Cliente (a figura do portal entra como o comprador da VILA DOCE)
     portal_aceitar_convites: () => null,
-    portal_meus_clientes: () => [{ empresa_id: E, empresa: 'IPLAMM (exemplo)', favorecido_id: 'fv-vd', cliente: 'VILA DOCE ALIMENTOS LTDA', documento: '12.345.678/0001-95' }],
+    portal_meus_clientes: () => [{ empresa_id: E, empresa: 'PLÁSTICOS EXEMPLO', favorecido_id: 'fv-vd', cliente: 'VILA DOCE ALIMENTOS LTDA', documento: '12.345.678/0001-95' }],
     portal_artes: (a) => DB.pre_projetos.filter(p => p.favorecido_id === a.p_fav && p.situacao !== 'cancelada').map(p => { const v = DB.pre_versoes.filter(x => x.projeto_id === p.id && (x.enviada_em || x.origem === 'cliente')).at(-1);
       return v && { id: p.id, numero: p.numero, nome: p.nome, codigo_cliente: p.codigo_cliente, situacao: p.situacao, versao: v.numero, versao_id: v.id, enviada_em: v.enviada_em, prazo: p.prazo, pendente: p.situacao === 'aguardando_cliente', atualizado_em: p.atualizado_em }; }).filter(Boolean)
       .concat(a.p_fav === 'fv-vd' ? [{ id: 'pa-x1', numero: 33, nome: 'Biscoito Crocantíssimo Leite 200 g', codigo_cliente: 'VD-LEI-200', situacao: 'liberada', versao: 2, versao_id: 'pv-x1', prazo: null, pendente: false }] : []),
@@ -903,7 +903,7 @@ window.FN = {
 // E-mail da plataforma (SQL 092) — configuração e fila FICTÍCIAS (envio ainda desligado, aguardando o domínio)
 {
   const agora = Date.now(), H = (h) => new Date(agora - h * 3600000).toISOString();
-  DB.email_config = [{ empresa_id: E, ativo: false, remetente_nome: 'IPLAMM', remetente_email: 'avisos@iplamm.com.br', responder_para: 'financeiro@iplamm.com.br', url_base: 'https://exemplo.github.io/fluxo-caixa-saas/', rodape: 'Mensagem automática da plataforma IPLAMM. Dúvidas: responda a este e-mail.' }];
+  DB.email_config = [{ empresa_id: E, ativo: false, remetente_nome: 'PLÁSTICOS EXEMPLO', remetente_email: 'avisos@exemplo.com.br', responder_para: 'financeiro@exemplo.com.br', url_base: 'https://exemplo.github.io/fluxo-caixa-saas/', rodape: 'Mensagem automática da plataforma Indúxis. Dúvidas: responda a este e-mail.' }];
   DB.email_modelos = [];
   window.RPC.email_padrao = () => [
     ['portal_convite', 'Convite para o Portal do Cliente', 'Convite para o Portal do Cliente — {{empresa}}', 'Olá,\n\n{{empresa}} liberou para {{cliente}} o acesso ao Portal do Cliente. Nele você vê os títulos e as notas fiscais, pede prorrogação de vencimento e aprova as artes das embalagens.\n\nClique no botão para criar a sua senha. O convite vale até {{validade}}.', 'Criar meu acesso', 'empresa, cliente, validade'],

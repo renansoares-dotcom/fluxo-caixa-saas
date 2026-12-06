@@ -1,8 +1,8 @@
 ---
 titulo: Contabilidade — DRE, balancete, balanço e DFC
 tela: Contabilidade › DRE Gerencial (CTB001), Balancete (CTB002), Balanço Patrimonial (CTB003), DRE Contábil (CTB004), DFC (Método Direto) (CTB005) e De-para Contábil (CTB006)
-versao: 1.3
-atualizado: 2026-11-07
+versao: 1.4
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -14,7 +14,7 @@ A área **Contabilidade** junta os demonstrativos:
 - **DFC — Fluxo de caixa pelo método direto**, a partir dos lançamentos contábeis da plataforma.
 - **De-para Contábil**: liga a plataforma ao plano de contas da contabilidade.
 
-> A contabilidade da IPLAMM usa o sistema **Domínio**. Os arquivos gerados aqui são, por enquanto, para **conferência**, não para importação.
+> Para a contabilidade que usa o sistema **Domínio**: os arquivos gerados aqui são, por enquanto, para **conferência**, não para importação.
 
 ## 2. Quem tem acesso
 
@@ -102,3 +102,4 @@ Use o filtro **Sem conta contábil** para ver o que falta.
 | 1.1 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.3 | 07/11/2026 | DRE Gerencial: recompras de títulos FIDC na linha do motivo (deduções da receita ou fora da DRE). |
+| 1.4 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |

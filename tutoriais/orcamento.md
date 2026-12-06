@@ -1,8 +1,8 @@
 ---
 titulo: Orçamento — budget, forecast e controle orçamentário
 tela: Financeiro › Budget / Forecast (FIN014), Orçado x Realizado (FIN015), Controle Orçamentário (FIN016) e Painéis › Orçamento do meu centro (PAI008)
-versao: 1.3
-atualizado: 2026-11-08
+versao: 1.4
+atualizado: 2026-12-06
 ---
 ## 1. Para que serve
 
@@ -170,7 +170,7 @@ O rateio não muda o budget nem o forecast: só distribui o valor na visão por 
 
 ### 5.5 Relatórios
 
-**Relatório de desvios (PDF)** gera o resumo, as contas com desvio, as justificativas e as ações, no padrão IPLAMM. **Exportar Excel** baixa a tabela.
+**Relatório de desvios (PDF)** gera o resumo, as contas com desvio, as justificativas e as ações, no padrão da plataforma. **Exportar Excel** baixa a tabela.
 
 ## 6. Regras e travas
 
@@ -201,3 +201,4 @@ O rateio não muda o budget nem o forecast: só distribui o valor na visão por 
 | 1.1 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.2 | 05/11/2026 | Nomes das telas iguais aos do menu, com o código da tela no cabeçalho. |
 | 1.3 | 08/11/2026 | Forecast contínuo: atualizar pelo realizado com 4 métodos, automático ao fechar o mês e versões para comparar. Orçamento por centro de custo com responsável e aprovação (Orçamento do meu centro e Minhas aprovações). Parâmetros do orçamento: tolerância, base, prazo e cobrança das justificativas. |
+| 1.4 | 06/12/2026 | Texto sem nome de empresa cliente: relatórios no padrão da plataforma e exemplos genéricos. |
