@@ -32,7 +32,9 @@ Deno.serve(async (req) => {
       const texto = await req.text();
       if (texto.length > LIMITE) return json({ erro: 'tamanho', mensagem: 'Envie no máximo 1 MB por chamada.' }, 413);
       const tipo = (req.headers.get('content-type') || '').toLowerCase();
-      if (tipo.includes('application/x-www-form-urlencoded')) corpo = Object.fromEntries(new URLSearchParams(texto));
+      // JSON é reconhecido pelo conteúdo: há rastreador que envia JSON com o tipo de formulário
+      const pareceJson = /^\s*[\[{]/.test(texto);
+      if (!pareceJson && tipo.includes('application/x-www-form-urlencoded')) corpo = Object.fromEntries(new URLSearchParams(texto));
       else if (texto.trim()) { try { corpo = JSON.parse(texto); } catch { return json({ erro: 'formato', mensagem: 'O corpo não é um JSON válido.' }, 400); } }
     }
     if (corpo === null) {   // dados no endereço (rastreadores que só fazem GET ou POST sem corpo)
