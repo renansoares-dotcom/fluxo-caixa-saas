@@ -51,7 +51,9 @@ export function lerRelatorioERP(buf, nome = '', { detalhe = false } = {}) {
   const depois = (re) => { for (const r of linhas) for (let j = 0; j < r.length; j++) if (re.test(norm(r[j]))) { for (let k = j + 1; k < r.length; k++) if (r[k] != null && String(r[k]).trim() !== '') return r[k]; } return null; };
   const rot = norm(linhas.slice(0, 30).flat().filter(Boolean).join(' '));
   if (!/extrato de contas/.test(rot) && !/rflx036/.test(rot)) throw new Error('O arquivo não parece ser o relatório RFLX036 (Extrato de Contas) do ERP.');
-  const banco = String(depois(/^banco:?$/) || '').trim() || null;
+  // o banco pode vir na célula ao lado do rótulo ("Banco:" | "BRADESCO") ou na mesma célula ("Banco: BRADESCO")
+  const bancoJunto = () => { for (const r of linhas.slice(0, 30)) for (const c of r) { const m = c == null ? null : String(c).match(/^\s*banco:\s*(\S.*)$/i); if (m) return m[1]; } return null; };
+  const banco = String(depois(/^banco:?$/) || bancoJunto() || '').trim() || null;
   const per = String(depois(/^periodo:?$/) || '').match(/(\d{2}\/\d{2}\/\d{4})\s*-\s*(\d{2}\/\d{2}\/\d{4})/);
   const saldoAnterior = num(depois(/^saldo anterior:?$/)); const sa = isFinite(saldoAnterior) ? r2(saldoAnterior) : 0;
 

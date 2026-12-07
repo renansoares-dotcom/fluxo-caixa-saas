@@ -128,6 +128,7 @@ const lerLS = () => { try { return JSON.parse(localStorage.getItem(LS()) || '{}'
 const gravarLS = (o) => { try { localStorage.setItem(LS(), JSON.stringify(o)); } catch { /* sem storage: só nesta sessão */ } };
 
 function contaDoRelatorio(banco, contas, lembradas) {
+  if (!banco) return '';   // relatório sem banco: nada a deduzir nem a lembrar
   if (lembradas[banco]) return lembradas[banco];
   const rot = norm(semCodigo(banco)); if (!rot) return '';
   const exato = contas.filter(c => norm(c.nome) === rot); if (exato.length === 1) return exato[0].id;
@@ -154,7 +155,12 @@ export function importarLancamentosERP(onDone = () => {}) {
   const planoSel = (p) => `<select data-plano style="max-width:230px">${options([{ id: '', label: 'Selecione…' }, ...planos.filter(x => x.tipo === (p.cred ? 'E' : 'S') || x.id === p.plano?.id)], { label: 'label', selected: p.plano?.id || '' })}</select>`;
   const contaSel = (attr, sel) => `<select ${attr} style="max-width:200px">${options(contas, { empty: 'Selecione…', selected: sel || '' })}</select>`;
 
+  // a conta do sistema é obrigatória: sem ela não há lista nem gravação (antes o banco recusava com "invalid input syntax for type uuid")
+  const contaOk = () => !!contaId && contas.some(c => c.id === contaId);
   function desenhar() {
+    if (!contaOk()) { props = [];
+      $('#res', m.el).innerHTML = rel ? '<div class="cf-msg neg small" style="margin-top:10px">Escolha a <strong>Conta no sistema</strong> em que este extrato será lançado. A plataforma só monta os lançamentos depois disso.</div>' : '';
+      $('#rod', m.el).textContent = ''; $('#ok', m.el).disabled = true; return; }
     const cont = (a) => props.filter(p => p.acao === a).length;
     const vis = props.map((p, k) => ({ p, k })).filter(({ p }) => filtro === 'todos' || p.acao === filtro);
     $('#res', m.el).innerHTML = `<div class="chips" id="flt" style="margin:10px 0">${[['todos', `Todas (${props.length})`], ...Object.keys(ACOES).map(a => [a, `${ACOES[a][0]} (${cont(a)})`])].map(([a, t]) => `<span class="chip ${filtro === a ? 'on' : ''}" data-f="${a}">${t}</span>`).join('')}</div>
@@ -214,14 +220,17 @@ export function importarLancamentosERP(onDone = () => {}) {
     try { rel = lerRelatorioERP(await f.arrayBuffer(), f.name, { detalhe: true }); } catch (err) { $('#cab', m.el).innerHTML = `<div class="cf-msg neg small">${esc(err.message || err)}</div>`; return; }
     if (!rel.itens.some(i => i.contaErp)) { $('#cab', m.el).innerHTML = '<div class="cf-msg neg small">O relatório não tem a quebra por <strong>Conta Pagamento</strong>: no ERP, escolha "Primeira Quebra: Conta Pagamento" para trazer o plano de contas de cada linha.</div>'; return; }
     contaId = contaDoRelatorio(rel.banco, contas, lerLS().contas || {});
+    if (!contaOk()) contaId = '';   // conta lembrada que não existe mais nesta empresa
     const cab = () => { $('#cab', m.el).innerHTML = `<div class="toolbar" style="padding:0">
       <span class="small">${esc(rel.banco || '')} · ${dateBR(rel.inicio)} a ${dateBR(rel.fim)} · ${rel.itens.length} linhas · créditos ${money(rel.totalCred)} · débitos ${money(-rel.totalDeb)}
       ${rel.confere ? '<span class="badge pago">total confere</span>' : '<span class="badge vencido">total não confere</span>'}</span>
-      <label>Conta no sistema${contaSel('id="conta"', contaId)}</label></div>`;
-      $('#conta', m.el).onchange = async (x) => { contaId = x.target.value; const o = lerLS(); o.contas = { ...(o.contas || {}), [rel.banco]: contaId }; gravarLS(o); if (contaId) { try { await preparar(); } catch (er) { fail(er); } } };
+      <label>Conta no sistema${contaSel('id="conta"', contaId)}</label></div>
+      ${rel.banco ? '' : '<div class="cf-msg neg small" style="margin-top:8px">O relatório não informa o <strong>banco</strong>. Se ele foi gerado sem escolher o banco no ERP, traz o movimento de <strong>todas as contas juntas</strong>, e tudo seria lançado em uma conta só. Gere um relatório por banco. Se este arquivo é mesmo de uma única conta, escolha-a ao lado.</div>'}`;
+      $('#conta', m.el).onchange = async (x) => { contaId = x.target.value; if (rel.banco) { const o = lerLS(); o.contas = { ...(o.contas || {}), [rel.banco]: contaId }; gravarLS(o); }   // sem banco no relatório não há o que lembrar
+        if (contaOk()) { try { await preparar(); } catch (er) { fail(er); } } else desenhar(); };
     };
     cab();
-    if (contaId) { try { await preparar(); } catch (er) { fail(er); } }
+    if (contaOk()) { try { await preparar(); } catch (er) { fail(er); } } else desenhar();
   };
 
   m.el.addEventListener('click', (ev) => { const ch = ev.target.closest('[data-f]'); if (ch) { filtro = ch.dataset.f; desenhar(); } });
@@ -239,6 +248,7 @@ export function importarLancamentosERP(onDone = () => {}) {
   });
 
   $('#ok', m.el).onclick = async () => {
+    if (!contaOk()) { desenhar(); return; }
     const btn = $('#ok', m.el); btn.disabled = true;
     const sel = props.filter(p => p.marcado && valido(p));
     const novos = sel.filter(p => !['baixar', 'parcial', 'juros'].includes(p.acao)).map(p => ({
