@@ -87,6 +87,7 @@ const routes = {
   'logistica': () => import(`./pages/logistica.js?v=${V}`),
   'logistica/motorista': () => import(`./pages/logistica-motorista.js?v=${V}`),
   'portaria': () => import(`./pages/portaria.js?v=${V}`),
+  'logistica/rastreamento': () => import(`./pages/logistica-rastreamento.js?v=${V}`),
   'logistica/frota': () => import(`./pages/logistica-frota.js?v=${V}`),
   'logistica/fretes': () => import(`./pages/logistica-fretes.js?v=${V}`),
   'logistica/gestao-frota': () => import(`./pages/frota.js?v=${V}`),
@@ -381,6 +382,17 @@ async function aplicarPortaria(empresa) {
     const ar = a.closest('.nav-area'); if (ar?.dataset.perfilOculto) { ar.hidden = false; delete ar.dataset.perfilOculto; } }
   else if (!ve && !a.hidden) { a.hidden = true; a.dataset.portOculto = '1'; }
 }
+// Rastreamento da frota (SQL 211): o item só aparece para quem consulta (parâmetros do rastreamento)
+async function aplicarRastreamento(empresa) {
+  const a = $('#nav a[data-route="logistica/rastreamento"]'); if (!a) return;
+  let ve = false; try { ve = !!(await q(sb.rpc('rast_ve', { p_empresa: empresa }))); } catch {}
+  if (state.empresa?.id !== empresa) return;
+  if (ve && state.telas && !state.telas.has('logistica/rastreamento')) ve = false;   // perfil de acesso por tela sem o Rastreamento
+  if (ve && a.dataset.rastOculto) { a.hidden = false; delete a.dataset.rastOculto;
+    const ar = a.closest('.nav-area'); if (ar?.dataset.perfilOculto) { ar.hidden = false; delete ar.dataset.perfilOculto; } }
+  else if (!ve && !a.hidden) { a.hidden = true; a.dataset.rastOculto = '1'; }
+}
+document.addEventListener('rast-config', () => { if (state.empresa) aplicarRastreamento(state.empresa.id).catch(() => {}); });
 async function aplicarRma(empresa, papel) {
   const a = $('#nav a.nav-rma'); if (!a) return;
   let ativo = false; try { ativo = !!(await q(sb.from('rma_config').select('ativo').eq('empresa_id', empresa).maybeSingle()))?.ativo; } catch {}
@@ -438,6 +450,7 @@ async function entrarEmpresa(emp, papel, areas) {
   aplicarRecuperadora(emp.id, papel).catch(() => {});
   aplicarRma(emp.id, papel).catch(() => {});
   aplicarPortaria(emp.id).catch(() => {});
+  aplicarRastreamento(emp.id).catch(() => {});
   setTimeout(() => iniciarTour().catch(() => {}), 1500);   // tour de boas-vindas (melhoria 10.5): só na primeira vez
   if (papel === 'compras') { if (!rotaDeCompras(location.hash.replace(/^#\//, ''))) location.hash = '#/compras'; else render(); return; }
   if (papel === 'vendas') { if (!rotaDeVendas(location.hash.replace(/^#\//, ''))) location.hash = '#/comercial'; else render(); return; }
@@ -474,10 +487,10 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#side
 // perfil producao (operador no terminal do setor)
 const rotaDeMotorista = (r) => ['logistica/motorista', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // motorista: só o app (melhoria 7.1)
 const rotaDeColaborador = (r) => ['portal', 'meus-avisos'].includes(r);   // colaborador: só o Meu Portal (melhoria 8.2)
-const rotaDePortaria = (r) => ['portaria', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // porteiro: só a Portaria (SQL 210)
-const rotaDeProducao = (r) => ['portaria', 'portal', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeVendas = (r) => r === 'comercial' || ['portaria', 'portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeCompras = (r) => ['portaria', 'portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
+const rotaDePortaria = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // porteiro: só a Portaria (SQL 210)
+const rotaDeProducao = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeVendas = (r) => r === 'comercial' || ['portaria', 'logistica/rastreamento', 'portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeCompras = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
 let renderSeq = 0;
 async function render() {
   if (!state.empresa) return;

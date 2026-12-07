@@ -2848,6 +2848,31 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
       port_destinatarios: () => DB.membros.map(m => ({ user_id: m.user_id, nome: m.nome })),
       port_sugerir: (a) => (a.p_placa === 'OKL9D33' ? { placa: 'OKL9D33', veiculo: 'VUC branco', pessoa_nome: 'Cícero Melo', pessoa_documento: 'CNH 5567', empresa_origem: 'Resinas Brasil', categoria: 'descarga', destino_setor: 'Almoxarifado', situacao: 'encerrado', numero: 26, quando: h(6.5), vezes: 7 } : null) });
     for (const f of ['port_acesso_abrir', 'port_acesso_fechar', 'port_protocolo_receber', 'port_protocolo_baixar', 'port_saida_autorizar', 'port_saida_liberar', 'port_saida_retorno', 'port_cancelar', 'port_config_salvar']) window.RPC[f] = () => null; }
+  // Rastreamento da frota (SQL 211): posições fictícias em torno de uma base fictícia
+  { const m = (n) => new Date(Date.now() - n * 60000).toISOString(), B = [-8.283, -35.976];
+    const v = (i, codigo, placa, tipo, motorista, estado, x = {}) => ({ veiculo_id: 'rv' + i, codigo, placa, tipo, motorista, situacao_veiculo: 'ativo', dispositivo_id: estado === 'sem_rastreador' ? null : 'rd' + i,
+      identificador: estado === 'sem_rastreador' ? null : '86000000000000' + i, apelido: null, lat: null, lng: null, velocidade: null, direcao: null, ignicao: null, odometro_km: null, posicao_em: null, movendo_desde: null, parado_desde: null, na_base: null, excesso: false, estado, ...x });
+    const FR = [
+      v(1, 'TRK-01', 'ABC1D23', 'truck', 'Paulo Santos', 'movendo', { lat: -8.2412, lng: -35.8921, velocidade: 72, direcao: 80, ignicao: true, odometro_km: 118962.4, posicao_em: m(0.4), movendo_desde: m(48), na_base: false }),
+      v(2, 'CAR-01', 'XYZ9A87', 'carreta', 'Cícero Melo', 'movendo', { lat: -8.3391, lng: -36.0718, velocidade: 96, direcao: 250, ignicao: true, odometro_km: 402377.9, posicao_em: m(0.7), movendo_desde: m(112), na_base: false, excesso: true }),
+      v(3, 'VUC-01', 'QWE4R56', 'vuc', 'José Almeida', 'parado', { lat: -8.2671, lng: -35.9342, velocidade: 0, ignicao: true, odometro_km: 46128.3, posicao_em: m(1), parado_desde: m(27), na_base: false }),
+      v(4, 'VUC-02', 'RTY7U89', 'vuc', 'Marcos Lima', 'desligado', { lat: -8.2832, lng: -35.9763, velocidade: 0, ignicao: false, odometro_km: 31540.0, posicao_em: m(3), parado_desde: m(190), na_base: true }),
+      v(5, 'TRK-02', 'FGH2J45', 'truck', 'Antônio Reis', 'sem_sinal', { lat: -8.3105, lng: -35.8404, velocidade: 0, ignicao: false, odometro_km: 87410.6, posicao_em: m(260), parado_desde: m(260), na_base: false }),
+      v(6, 'UTL-01', 'KLM3N67', 'utilitário', null, 'sem_posicao'), v(7, 'UTL-02', 'PQR5S01', 'utilitário', null, 'sem_rastreador')];
+    const CFG = { empresa_id: E, ativo: true, fornecedor: 'Rastreador Exemplo', consulta_papeis: ['admin', 'diretor', 'financeiro', 'portaria'], parado_min: 5, sem_sinal_min: 30, velocidade_max: 90, atualizar_seg: 30, guardar_dias: 90,
+      base_lat: B[0], base_lng: B[1], base_raio_m: 300, chave_final: '7c3e', chave_gerada_em: m(60 * 26), chave_gerada_por: 'Ana Souza', ultima_recepcao: m(0.4), recebidas: 18452, recusadas: 37, tem_chave: true, admin: true };
+    // caminho do dia do TRK-01: sai da base, para duas vezes e segue
+    const t0 = Math.floor(new Date(new Date().toISOString().slice(0, 10) + 'T10:00:00Z').getTime() / 1000), TR = []; let t = t0;
+    const anda = (de, ate, n, vel) => { for (let i = 1; i <= n; i++) { t += 60; TR.push([+(de[0] + (ate[0] - de[0]) * i / n).toFixed(6), +(de[1] + (ate[1] - de[1]) * i / n).toFixed(6), t, vel, true]); } };
+    const para = (p, min) => { for (let i = 0; i < min; i += 2) { t += 120; TR.push([p[0], p[1], t, 0, true]); } };
+    const P1 = [-8.2702, -35.9521], P2 = [-8.2548, -35.9204], P3 = [-8.2412, -35.8921];
+    TR.push([B[0], B[1], t, 0, true]); anda(B, P1, 9, 38); para(P1, 22); anda(P1, P2, 8, 52); para(P2, 14); anda(P2, P3, 7, 72);
+    Object.assign(window.RPC, { rast_ve: () => true, rast_configurar: () => ({ ...CFG }), rast_frota: () => ({ agora: new Date().toISOString(), veiculos: FR }),
+      rast_dispositivos_lista: () => ({ dispositivos: FR.filter(x => x.dispositivo_id).map((x, i) => ({ id: x.dispositivo_id, veiculo_id: x.veiculo_id, codigo: x.codigo, placa: x.placa, identificador: x.identificador, apelido: i < 2 ? 'Cabine' : null, ativo: true,
+          instalado_em: new Date(Date.now() - (40 + i * 3) * 864e5).toISOString().slice(0, 10), observacao: null, posicao_em: x.posicao_em, posicoes: [4120, 5230, 3980, 2710, 2412, 0][i] })),
+        veiculos: FR.map(x => ({ id: x.veiculo_id, codigo: x.codigo, placa: x.placa, tipo: x.tipo })) }),
+      rast_trajeto: (a) => (a.p_veiculo === 'rv1' ? TR : []), rast_chave_gerar: () => 'chave-de-exemplo-nao-e-uma-chave-real-0000000000000000000000000', rast_simular: () => ({ gravadas: 1, repetidas: 0, invalidas: 0, desconhecidos: [] }), rast_limpar_testes: () => 0 });
+    for (const f of ['rast_config_salvar', 'rast_dispositivo_salvar', 'rast_dispositivo_excluir']) window.RPC[f] = () => null; }
   // Patrimônio físico e descarte (SQL 205): bens fictícios, sem valor
   { const dd = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
     const bem = (n, descricao, x = {}) => ({ id: 'pf' + n, numero: n, plaqueta: 'PAT-' + String(n).padStart(6, '0'), descricao, classe: 'Controle físico (sem valor contábil)', marca: null, modelo: null, serie: null, local: 'Almoxarifado', responsavel: null,

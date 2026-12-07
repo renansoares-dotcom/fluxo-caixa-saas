@@ -62,6 +62,8 @@ export const MANUAIS = [
     resumo: 'Pedido de devolução ligado à nota de venda, com análise e alçada, recebimento da mercadoria e a solução dada ao cliente; tudo o que aconteceu com cada cliente depois da venda em uma tela; indicadores de devolução.' },
   { id: 'portaria', titulo: 'Portaria — veículos, visitantes, documentos e saída de material', area: 'Logística', rotas: ['portaria'],
     resumo: 'Entrada e saída de veículos e pessoas, veículo da empresa com quilometragem, protocolo de documentos e encomendas com a baixa na retirada, saída de material por nota ou por autorização, alertas e o livro da portaria.' },
+  { id: 'rastreamento', titulo: 'Rastreamento da frota — mapa, caminho do dia e integração com o rastreador', area: 'Logística', rotas: ['logistica/rastreamento'],
+    resumo: 'Onde está cada veículo agora, a situação (em movimento, parado, desligado, sem sinal), o caminho do dia com as paradas, o cadastro do rastreador de cada veículo e o endereço e a chave que o fornecedor usa para enviar as posições.' },
   { id: 'atendimento', titulo: 'Atendimento — WhatsApp com atendente automático (IA)', area: 'Comercial', rotas: ['comercial/atendimento'],
     resumo: 'O atendente automático responde como gente, informa só os dados do próprio contato e passa para a equipe com o resumo; a equipe assume, responde e encerra na mesma tela.' },
   { id: 'competitividade', titulo: 'Análise de Competitividade de Preço — custo líquido para o cliente', area: 'Comercial', rotas: ['comercial/competitividade'],
