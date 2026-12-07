@@ -1,8 +1,8 @@
 ---
 titulo: Empresa — identidade visual, regime tributário e crachás
 tela: Cadastros › Empresa: Identidade e Crachás (CAD005)
-versao: 1.6
-atualizado: 2026-12-06
+versao: 1.7
+atualizado: 2026-12-07
 ---
 ## 1. Para que serve
 
@@ -33,6 +33,8 @@ atualizado: 2026-12-06
 As cores valem no tema claro. No tema escuro a plataforma mantém as cores próprias, para ter contraste.
 
 **Marca da plataforma e marca da empresa.** A plataforma se chama **Indúxis**: o nome aparece na tela de entrada, na aba do navegador, no ícone do aplicativo, no rodapé do menu (**Plataforma Indúxis**) e no rodapé de toda página impressa (**Gerado pela plataforma Indúxis**). O logo, o nome e as cores da **sua empresa** continuam no topo do menu, nos botões, no cabeçalho dos relatórios e na impressão das telas. Enquanto a empresa não enviar o logo, esses lugares mostram o logo da Indúxis; enquanto não escolher as cores, valem as da Indúxis (botão marinho e destaque ciano).
+
+Os **manuais de uso** são da plataforma: tanto o **Imprimir** da tela de tutoriais quanto o **Baixar PDF** saem sempre com o logo e o nome da Indúxis, qualquer que seja a empresa aberta.
 
 O suporte da plataforma atende em **suporte@induxis.com.br**. O endereço e a **versão** em uso (data da publicação e código) aparecem na tela de entrada e no rodapé do menu; informe a versão ao pedir ajuda.
 
@@ -149,3 +151,4 @@ Todos os crachás emitidos, com via, validade, situação e baixa. Use **Devolvi
 | 1.4 | 29/10/2026 | Imagens das telas, com dados fictícios. |
 | 1.5 | 05/12/2026 | Marca da plataforma (Indúxis) e marca da empresa: o que cada uma mostra. |
 | 1.6 | 06/12/2026 | E-mail de suporte e versão da plataforma na entrada e no menu. |
+| 1.7 | 07/12/2026 | Manuais impressos pela tela de tutoriais com a marca da Indúxis, como os PDFs. |

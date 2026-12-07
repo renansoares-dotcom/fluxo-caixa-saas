@@ -41,3 +41,13 @@ test('as figuras dos manuais existem na pasta tutoriais/img', () => {
     for (const r of refs) assert.ok(existsSync(new URL(`tutoriais/${r}`, raiz)), `${m.id}: falta tutoriais/${r}`);
   }
 });
+
+test('manual impresso leva a marca da plataforma, e não a da empresa cliente', async () => {
+  const { definirEmpresaRel, documentoRelatorio } = await import('../js/lib/relatorio-base.js');
+  const { htmlManual } = await import('../js/lib/manual-html.js');
+  definirEmpresaRel('EMPRESA CLIENTE LTDA');
+  const cab = (h) => h.match(/<div class="t">([^<]*)/)[1];
+  assert.equal(cab(htmlManual({ id: 'x', titulo: 'T', area: 'A' }, '---\ntitulo: T\n---\ntexto', null)), 'INDÚXIS · PLATAFORMA DE GESTÃO');
+  assert.equal(cab(documentoRelatorio({ nome: 'R' })), 'EMPRESA CLIENTE LTDA');
+  definirEmpresaRel(null);
+});

@@ -34,17 +34,18 @@ export function cssRelatorio({ paisagem = false, margem = '12mm', extra = '' } =
 }
 
 /** cabeçalho do padrão (logo · empresa · nome do relatório e emissão) */
-export function cabecalhoRelatorio(nome, logo, sub = '') {
+/** `empresa`: nome no cabeçalho; sem ele, o da identidade da empresa (EMPRESA_REL). Os manuais passam a marca da plataforma. */
+export function cabecalhoRelatorio(nome, logo, sub = '', empresa = EMPRESA_REL) {
   const agora = new Date();
-  return `<div class="rel-cab">${logo ? `<img src="${logo.data}" alt="">` : ''}<div class="t">${EMPRESA_REL}</div>
+  return `<div class="rel-cab">${logo ? `<img src="${logo.data}" alt="">` : ''}<div class="t">${esc(empresa)}</div>
     <div class="d">${esc(nome)}<br>emitido em ${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${sub ? `<br>${esc(sub)}` : ''}</div></div>`;
 }
 
 /** documento HTML completo no padrão (janela de impressão da plataforma e PDF dos manuais) */
-export function documentoRelatorio({ nome, titulo, subtitulo = '', corpo = '', rodape = '', paisagem = false, extraCss = '', margem, auto = false, logo = null, tituloPagina = '', barra = true }) {
+export function documentoRelatorio({ nome, titulo, subtitulo = '', corpo = '', rodape = '', paisagem = false, extraCss = '', margem, auto = false, logo = null, tituloPagina = '', barra = true, empresa = EMPRESA_REL }) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(tituloPagina || nome || titulo)}</title>${cssRelatorio({ paisagem, margem, extra: extraCss })}</head><body>
     ${barra ? '<div class="rel-bar"><button onclick="print()">Imprimir / salvar PDF</button></div>' : ''}
-    ${cabecalhoRelatorio(nome || titulo, logo)}
+    ${cabecalhoRelatorio(nome || titulo, logo, '', empresa)}
     ${titulo ? `<h1>${esc(titulo)}</h1>` : ''}${subtitulo ? `<div class="sub">${subtitulo}</div>` : ''}
     ${corpo}
     ${rodape ? `<div class="rel-rod">${rodape}</div>` : ''}

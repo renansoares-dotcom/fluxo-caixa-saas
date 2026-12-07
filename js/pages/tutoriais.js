@@ -1,7 +1,7 @@
 // Ajuda › Tutoriais: manuais de uso de cada funcionalidade (texto em tutoriais/<id>.md, PDF em tutoriais/pdf/<id>.pdf).
 // #/tutoriais lista os manuais; #/tutoriais?m=<id> abre um. O botão "?" do topo de cada tela abre o manual dela.
 import { state, temRH } from '../lib/data.js';
-import { $, esc, toast, logoPNG } from '../lib/ui.js';
+import { $, esc, toast } from '../lib/ui.js';
 import { MANUAIS, manualPorId } from '../lib/tutoriais.js';
 import { lerManual, mdParaHtml } from '../lib/markdown.js';
 import { htmlManual, dataBR } from '../lib/manual-html.js';
@@ -49,7 +49,9 @@ async function abrir(root, m) {
     <div class="card manual-tela"><div class="manual-corpo">${mdParaHtml(corpo, { img: (c) => base + c + '?v=' + V })}</div></div>`;
   $('#tut-imp', root).onclick = async () => {
     const w = window.open('', '_blank'); if (!w) return toast('Libere as janelas pop-up para imprimir', true);
-    const logo = await logoPNG().catch(() => null);
+    // logo da Indúxis (o manual é da plataforma), e não o da identidade da empresa
+    const logo = await fetch(new URL('../../assets/induxis-logo.svg', import.meta.url)).then(r => r.text())
+      .then(t => ({ data: 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(t))) })).catch(() => null);
     w.document.write(htmlManual(m, md, logo, { auto: true, barra: true, img: (c) => base + c + '?v=' + V })); w.document.close();
   };
 }
