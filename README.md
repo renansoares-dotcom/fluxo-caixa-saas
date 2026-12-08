@@ -3,6 +3,8 @@
 Sistema web de gestão financeira multiempresa, construído a partir da planilha **Fluxo de Caixa.xlsm**.
 Front-end em HTML + JavaScript puro (sem build) e back-end no **Supabase** (Postgres + Auth + RLS).
 
+**Endereço de produção:** <https://sistema.induxis.com.br/> (GitHub Pages com domínio próprio; o endereço antigo `renansoares-dotcom.github.io/fluxo-caixa-saas/` redireciona para ele). Suporte: suporte@induxis.com.br.
+
 ## Módulos
 
 | Tela | Equivale na planilha |
@@ -33,7 +35,14 @@ e visão **Realizado** (pago) ou **Projetado** (pago + em aberto), com exportaç
 ### 1. Supabase
 1. Crie um projeto em <https://supabase.com>.
 2. Abra **SQL Editor → New query**, cole o conteúdo de [`supabase/setup.sql`](supabase/setup.sql) e clique em **Run**.
-3. Em **Authentication → URL Configuration**, coloque a URL do site (ex.: `https://SEU-USUARIO.github.io/fluxo-caixa-saas/`) em *Site URL* e *Redirect URLs*.
+3. Em **Authentication → URL Configuration**, coloque a URL do site em *Site URL* e em *Redirect URLs* (com e sem `/**` no fim). Em produção: `https://sistema.induxis.com.br/`. Sem domínio próprio, use `https://SEU-USUARIO.github.io/fluxo-caixa-saas/`.
+
+#### Domínio próprio
+1. No DNS do domínio, crie um **CNAME** do subdomínio (ex.: `sistema`) para `SEU-USUARIO.github.io`.
+2. Em **Settings → Pages** do repositório, informe o domínio em *Custom domain* (o GitHub grava o arquivo `CNAME`), espere *DNS check successful* e marque **Enforce HTTPS** quando o certificado sair.
+3. Inclua o novo endereço nas *Redirect URLs* do Supabase antes da troca e, depois, troque a *Site URL*.
+4. Na plataforma, troque o **Endereço da plataforma** nas telas de e-mail e de WhatsApp (links enviados aos clientes).
+5. Antes da troca, envie os lançamentos pendentes do modo sem internet: eles ficam guardados no aparelho, presos ao endereço antigo.
 4. Em **Project Settings → API**, copie a *Project URL* e a chave *anon public*.
 
 ### 2. Configurar o front-end
