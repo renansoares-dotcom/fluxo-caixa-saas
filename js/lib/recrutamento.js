@@ -19,8 +19,8 @@ export const ARQUIVO_TIPOS = ['application/pdf', 'image/png', 'image/jpeg'];
 export const ARQUIVO_MAX = 5 * 1024 * 1024;
 
 /** endereço público: a página de vagas, uma vaga e o canal de origem */
-export function enderecoVagas(base, link, { vaga = null, origem = '' } = {}) {
-  const p = new URLSearchParams({ l: link }); if (vaga) p.set('v', vaga); if (origem) p.set('o', origem);
+export function enderecoVagas(base, link, { vaga = null, origem = '', indicacao = '' } = {}) {
+  const p = new URLSearchParams({ l: link }); if (vaga) p.set('v', vaga); if (origem) p.set('o', origem); if (indicacao) p.set('i', indicacao);
   return `${String(base || '').replace(/[^/]*$/, '')}vagas.html?${p}`;
 }
 /** só os dígitos do telefone; '' quando não parece telefone com DDD */
@@ -127,3 +127,61 @@ export function validarVaga(v) {
 }
 /** arquivo → base64 (sem o prefixo), para enviar o currículo pela página pública */
 export const emBase64 = (arquivo) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => erro(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(arquivo); });
+
+// ------------------------------------------------------------ etapa 2 (SQL 215): gestor, entrevistas e indicação
+export const RECOMENDACOES = { avancar: ['Avançar', 'pago'], duvida: ['Em dúvida', 'negoc'], nao_avancar: ['Não avançar', 'vencido'] };
+export const MODOS = [['presencial', 'Presencial'], ['video', 'Por vídeo'], ['telefone', 'Por telefone']];
+export const SITUACOES_ENTREVISTA = { agendada: ['Agendada', 'negoc'], realizada: ['Realizada', 'pago'], faltou: ['Não compareceu', 'vencido'], cancelada: ['Cancelada', ''] };
+export const ROTEIRO_PADRAO = ['Conhecimento técnico para a função', 'Experiência prática', 'Comunicação', 'Postura de segurança e organização', 'Disponibilidade e interesse'];
+export const CODIGO_OK = (c) => /^[0-9a-f]{10}$/.test(String(c || ''));
+/** o que a tela confere antes de mandar a avaliação (o banco confere de novo) */
+export function validarAvaliacao(a, roteiro = []) {
+  for (const r of roteiro) { const n = +a.notas?.[r.id]; if (!(n >= 1 && n <= 5)) return `Dê a nota de 1 a 5 em: ${r.texto}`; }
+  if (!roteiro.length && !(+a.nota_geral >= 1 && +a.nota_geral <= 5)) return 'Dê a nota geral de 1 a 5.';
+  if (!RECOMENDACOES[a.recomendacao]) return 'Escolha a recomendação.';
+  if (String(a.parecer || '').trim().length < 5) return 'Escreva o parecer: o que pesou a favor e contra.';
+  return '';
+}
+export const mediaNotas = (notas = []) => (notas.length ? Math.round(notas.reduce((s, n) => s + (+n.nota || 0), 0) / notas.length * 10) / 10 : null);
+export const notaBR = (n) => (n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+/** selo da avaliação do gestor na lista do RH */
+export const seloGestor = (g) => (g ? [`Gestor: ${RECOMENDACOES[g.recomendacao]?.[0] || '—'} · ${notaBR(g.media)}`, RECOMENDACOES[g.recomendacao]?.[1] || ''] : null);
+/** data e hora da entrevista por extenso curto: "qui, 12/12 às 14:30" */
+export function quandoBR(iso, { ano = false } = {}) {
+  if (!iso) return '—'; const d = new Date(iso); if (isNaN(d)) return '—';
+  const dia = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', ...(ano ? { year: 'numeric' } : {}) }).replace('.', '');
+  return `${dia} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+/** valor para o campo datetime-local a partir do que o banco guarda, e o caminho de volta */
+export const paraCampoData = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+export const doCampoData = (v) => { const d = new Date(v); return v && !isNaN(d) ? d.toISOString() : ''; };
+export function validarEntrevista(e, agora = new Date()) {
+  if (!e.quando) return 'Informe a data e a hora da entrevista.';
+  if (new Date(e.quando) < agora) return 'A entrevista precisa ser marcada para uma data futura.';
+  if (!MODOS.some(m => m[0] === e.modo)) return 'Escolha como será a entrevista.';
+  if (!(+e.duracao >= 15 && +e.duracao <= 480)) return 'A duração vai de 15 minutos a 8 horas.';
+  if (e.modo === 'video' && e.local && !/^https:\/\//i.test(e.local)) return 'O endereço da chamada de vídeo deve começar com https://';
+  return '';
+}
+const PALAVRAS_SOLTAS = new Set(['para', 'com', 'sem', 'por', 'uma', 'dos', 'das', 'que', 'nos', 'nas', 'aos', 'curso', 'experiencia', 'completo', 'completa', 'disponibilidade', 'conhecimento', 'ensino', 'vaga', 'area', 'setor', 'trabalho', 'trabalhar']);
+const palavras = (t) => [...new Set(String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PALAVRAS_SOLTAS.has(w)))];
+const raiz = (w) => w.slice(0, 6);   // "operador" e "operadora", "extrusora" e "extrusão" contam como a mesma palavra
+/**
+ * Quem do banco de talentos tem a ver com a vaga: compara as palavras do título e dos requisitos com a ficha (cargos, atividades, cursos, resumo).
+ * É uma busca por palavras, sem IA: serve para o RH lembrar de quem já se inscreveu antes. Quem já está na vaga fica de fora.
+ */
+export function sugerirDoBanco(vaga, banco = [], jaNaVaga = []) {
+  const fora = new Set(jaNaVaga), alvo = new Map(palavras([vaga?.titulo, vaga?.setor, ...(vaga?.requisitos || []).map(r => r.texto)].join(' ')).map(w => [raiz(w), w]).reverse());
+  if (!alvo.size) return [];
+  return banco.filter(p => !fora.has(p.id)).map(p => {
+    const texto = new Set(palavras([p.curso, p.cursos, p.resumo, ...(p.experiencias || []).flatMap(e => [e.cargo, e.atividades])].join(' ')).map(raiz));
+    const achou = [...alvo].filter(([r]) => texto.has(r)).map(([, w]) => w).reverse();
+    return { ...p, pontos: achou.length, achou };
+  }).filter(p => p.pontos > 0).sort((a, b) => b.pontos - a.pontos || String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || ''))).slice(0, 20);
+}
+/** agenda: separa as entrevistas por dia, na ordem */
+export function porDia(entrevistas = []) {
+  const m = new Map();
+  for (const e of [...entrevistas].sort((a, b) => String(a.quando).localeCompare(String(b.quando)))) { const d = new Date(e.quando), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!m.has(k)) m.set(k, []); m.get(k).push(e); }
+  return [...m].map(([dia, itens]) => ({ dia, itens }));
+}

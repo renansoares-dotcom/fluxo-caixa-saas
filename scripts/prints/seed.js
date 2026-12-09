@@ -2901,6 +2901,38 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
       recr_pub_vaga: (a) => { const v = VG.find(x => x.numero === a.p_numero && x.situacao === 'aberta'); return v ? { ...pubVaga(v), descricao: v.descricao, atividades: v.atividades, beneficios: v.beneficios, salario: v.salario,
         requisitos: v.requisitos.map(r => ({ texto: r.texto, tipo: r.tipo })), perguntas: v.perguntas.map(x => ({ id: x.id, texto: x.texto, tipo: x.tipo, opcoes: x.opcoes })) } : { erro: 'vaga' }; },
       recr_pub_inscrever: () => ({ numero: 48, envio: 'e'.repeat(64), vaga: 'Operador de extrusora' }) });
+    // etapa 2 (SQL 215): roteiro, avaliação do gestor, entrevistas e indicações
+    const fut = (n, h, mi = 0) => { const x = new Date(Date.now() + n * 864e5); x.setHours(h, mi, 0, 0); return x.toISOString(); };
+    ET.find(e => e.id === 're4').gestor = true; for (const e of ET) e.gestor = !!e.gestor;
+    const ROT = [{ id: 'tec', texto: 'Conhecimento técnico para a função' }, { id: 'exp', texto: 'Experiência prática' }, { id: 'com', texto: 'Comunicação' }, { id: 'seg', texto: 'Postura de segurança e organização' }];
+    for (const v of VG) v.roteiro = v.id === 'rv1' ? ROT : [];
+    const ENT = [{ id: 'en1', candidatura_id: 'rc1', quando: fut(2, 14, 30), duracao: 60, modo: 'presencial', local: 'Portaria da fábrica, procurar o RH', entrevistador: 'u5', entrevistador_nome: 'Diego Lima', situacao: 'agendada', obs: null, avisado: true },
+      { id: 'en2', candidatura_id: 'rc2', quando: fut(3, 9, 0), duracao: 45, modo: 'video', local: 'https://meet.exemplo.com/sala-rh', entrevistador: 'u2', entrevistador_nome: 'Ana Souza', situacao: 'agendada', obs: null, avisado: true },
+      { id: 'en3', candidatura_id: 'rc3', quando: fut(-2, 10, 0), duracao: 60, modo: 'presencial', local: 'Sala de reunião', entrevistador: 'u2', entrevistador_nome: 'Ana Souza', situacao: 'realizada', obs: 'Compareceu no horário.', avisado: true }];
+    const AVG = { id: 'av1', por: 'Diego Lima', papel: 'gestor', media: 4.3, recomendacao: 'avancar', em: d(1), minha: false, parecer: 'Domina a operação e o setup da extrusora. Respondeu bem sobre parada de máquina. Precisa reciclar a NR-12.',
+      notas: [{ id: 'tec', texto: ROT[0].texto, nota: 5 }, { id: 'exp', texto: ROT[1].texto, nota: 5 }, { id: 'com', texto: ROT[2].texto, nota: 4 }, { id: 'seg', texto: ROT[3].texto, nota: 3 }] };
+    const INDS = [{ id: 'in1', nome: 'Carlos Menezes', codigo: '4f2a9c1b7e', ativo: true, colaborador_id: 'k1', setor: 'Produção', candidatos: 3, em_andamento: 2, contratados: 1 },
+      { id: 'in2', nome: 'Fernanda Rocha', codigo: '9b3d5e7a2c', ativo: true, colaborador_id: 'k2', setor: 'Almoxarifado', candidatos: 1, em_andamento: 1, contratados: 0 },
+      { id: 'in3', nome: 'Jorge Batista', codigo: '1c8e4a6f0d', ativo: true, colaborador_id: 'k3', setor: 'Manutenção', candidatos: 0, em_andamento: 0, contratados: 0 },
+      { id: 'in4', nome: 'Agência Parceira Exemplo', codigo: '7a0b2c4d6e', ativo: false, colaborador_id: null, setor: null, candidatos: 2, em_andamento: 0, contratados: 0 }];
+    const nomeCd = (id) => CD.find(c => c.id === id)?.nome;
+    const FILA = { candidatos: [{ id: 'rc2', numero: 44, vaga_id: 'rv1', vaga: 'Operador de extrusora', vaga_numero: 7, nome: 'Tiago Nunes Barbosa', escolaridade: 'tecnico', nota_ia: 79, obrigatorios_faltando: 0, eliminatorias: 0, nota_rh: 4, etapa: 'Avaliação do gestor', desde: d(1), avaliada: false, media: null, recomendacao: null },
+        { id: 'rc3', numero: 39, vaga_id: 'rv1', vaga: 'Operador de extrusora', vaga_numero: 7, nome: 'Sandro Melo Pires', escolaridade: 'medio', nota_ia: 64, obrigatorios_faltando: 0, eliminatorias: 0, nota_rh: 3, etapa: 'Avaliação do gestor', desde: d(1), avaliada: false, media: null, recomendacao: null },
+        { id: 'rc1', numero: 41, vaga_id: 'rv1', vaga: 'Operador de extrusora', vaga_numero: 7, nome: 'Marina Lopes Ferreira', escolaridade: 'medio', nota_ia: 93, obrigatorios_faltando: 0, eliminatorias: 0, nota_rh: 4, etapa: 'Avaliação do gestor', desde: d(2), avaliada: true, media: 4.3, recomendacao: 'avancar' }],
+      entrevistas: [{ ...ENT[0], entrevistador: (window.USER_ID || 'u1'), candidato: 'Marina Lopes Ferreira', vaga: 'Operador de extrusora', numero: 41 }] };
+    const { email, telefone, whatsapp_ok, pretensao, origem, banco_talentos, ...FICHA_G } = FICHA;
+    Object.assign(window.RPC, { recr_vaga_extras: (a) => (a.p_vaga === 'rv1' ? { rc1: { gestor: { media: 4.3, recomendacao: 'avancar', por: 'Diego Lima' }, entrevista: ENT[0].quando }, rc2: { entrevista: ENT[1].quando }, rc6: { indicador: 'Carlos Menezes' }, rc3: { indicador: 'Fernanda Rocha' } } : {}),
+      recr_extras: () => ({ avaliacoes: [AVG], entrevistas: [ENT[0]], indicador: null }),
+      recr_agenda: () => ENT.map(n => ({ ...n, candidato: nomeCd(n.candidatura_id), telefone: '8199999012' + n.id.slice(-1), vaga: 'Operador de extrusora', vaga_id: 'rv1', vaga_numero: 7, numero: CD.find(c => c.id === n.candidatura_id).numero })),
+      recr_indicadores_lista: () => INDS, recr_indicadores_gerar: () => 0, recr_indicador_salvar: () => 'in9', recr_gestor_tem: () => true, recr_gestor_fila: () => FILA,
+      recr_gestor_candidatura: () => ({ id: 'rc2', numero: 44, respostas: DET.respostas, eliminatorias: 0, ia: { ...DET.ia, resumo: 'Técnico em plásticos com três anos como operador de extrusora de perfis. Disponível para revezamento. Não informa curso de NR-12.',
+          aderencia: ad('sim', 'Operador de extrusora de perfis na Polímeros Sigma de 03/2023 a 10/2026', 'sim', 'Curso técnico em plásticos concluído', 'sim', 'Respondeu "sim" à pergunta sobre revezamento', 'sem_informacao', 'A ficha não cita NR-12'),
+          pontos_atencao: ['Experiência é com perfis, não com filme', 'Confirmar se tem NR-12'] }, nota_ia: 79, obrigatorios_faltando: 0, ia_em: d(2), nota_rh: 4, parecer: 'Boa postura na entrevista. Experiência em linha parecida, vale a avaliação técnica do gestor.', criado_em: d(5),
+        candidato: { ...FICHA_G, id: 'prc2', nome: 'Tiago Nunes Barbosa', escolaridade: 'tecnico', curso: 'Técnico em plásticos', cursos: 'Operador de ponte rolante', resumo: 'Três anos em extrusão de perfis, com rotina de setup e controle dimensional.', curriculo_nome: 'curriculo-tiago.pdf',
+          experiencias: [{ empresa: 'Polímeros Sigma', cargo: 'Operador de extrusora', inicio: '2023-03', fim: '2026-10', atividades: 'Operação de extrusora de perfis, setup e controle dimensional.' }] },
+        vaga: { id: 'rv1', numero: 7, titulo: 'Operador de extrusora', setor: 'Produção', requisitos: REQ, perguntas: PER, roteiro: ROT }, minha: null, entrevistas: [ENT[1]] }) });
+    for (const f of ['recr_vaga_roteiro', 'recr_etapa_gestor', 'recr_avaliar', 'recr_entrevista_salvar', 'recr_entrevista_situacao']) window.RPC[f] = () => null;
+    window.RPC.recr_pub_inscrever_ind = window.RPC.recr_pub_inscrever;
     for (const f of ['recr_config_salvar', 'recr_etapa_salvar', 'recr_vaga_salvar', 'recr_vaga_situacao', 'recr_mover', 'recr_parecer', 'recr_candidato_excluir', 'recr_curriculo_registrar']) window.RPC[f] = () => null;
     window.FN = Object.assign(window.FN || {}, { triagem: () => ({ ok: true }), curriculo: () => ({ ok: true }), triar: () => ({ ok: true }) }); }
   // Rastreamento da frota (SQL 211): posições fictícias em torno de uma base fictícia

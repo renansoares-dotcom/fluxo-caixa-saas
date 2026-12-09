@@ -99,16 +99,66 @@ test('função de borda: cada entrada conferida', () => {
   assert.ok(fonte.indexOf("corpo.acao === 'curriculo' || corpo.acao === 'triar'") < fonte.indexOf('adm.auth.getUser'), 'a página pública é atendida pela chave de envio, antes da exigência de login');
   assert.doesNotMatch(fonte, /console\.log/); assert.doesNotMatch(fonte, /Deno\.env\.get\('(?!SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ANON_KEY|ANTHROPIC_API_KEY|CRON_CHAVE)/);
 });
-test('a tela está cadastrada e a página pública só usa as três funções do link', () => {
+test('a tela está cadastrada e a página pública só usa as funções do link', () => {
   const app = ler('js/app.js'), index = ler('index.html'), telas = ler('js/lib/telas.js'), tut = ler('js/lib/tutoriais.js'), pub = ler('js/vagas-publico.js'), html = ler('vagas.html'), pg = ler('js/pages/rh-recrutamento.js'), sql = ler('supabase/migrations/20261209000214_recrutamento.sql');
   assert.match(app, /'rh\/recrutamento': \(\) => import\(`\.\/pages\/rh-recrutamento\.js/); assert.match(telas, /'rh\/recrutamento': 'RHT009'/); assert.match(index, /data-route="rh\/recrutamento">Recrutamento</);
   assert.match(tut, /id: 'recrutamento'[^}]*rotas: \['rh\/recrutamento'\], rh: true/); assert.ok(ler('tutoriais/recrutamento.md').includes('RHT009'));
   assert.match(html, /script-src 'self';/); assert.match(html, /frame-ancestors 'none'/);
-  assert.doesNotMatch(pub, /sb\.from\(/); assert.doesNotMatch(pub, /localStorage/); assert.deepEqual([...new Set(pub.match(/rpc\('([a-z_]+)'/g))].sort(), ["rpc('recr_pub_abrir'", "rpc('recr_pub_inscrever'", "rpc('recr_pub_vaga'"]);
+  assert.doesNotMatch(pub, /sb\.from\(/); assert.doesNotMatch(pub, /localStorage/); assert.deepEqual([...new Set(pub.match(/rpc\('([a-z_]+)'/g))].sort(), ["rpc('recr_pub_abrir'", "rpc('recr_pub_inscrever'", "rpc('recr_pub_inscrever_ind'", "rpc('recr_pub_vaga'"]);
   for (const t of ['esc(C.apresentacao)', "esc(C.privacidade || '')", 'esc(V.titulo)', 'esc(p.texto)', 'esc(r.texto)', 'esc(V.descricao)'.replace('V.descricao', 'x')]) assert.ok(pub.includes(t), 'texto de fora sempre escapado: ' + t);
   assert.doesNotMatch(pg, /sb\.from\('recr_/, 'a tela da equipe não lê as tabelas direto');
   // banco: sem login só as três funções da página; o resto fechado; nenhuma comparação crua de papel
   assert.match(sql, /array\['recr_pub_abrir\(text\)', 'recr_pub_vaga\(text,int\)', 'recr_pub_inscrever\(text,int,jsonb,jsonb,boolean,boolean,text\)'\] loop/);
   assert.match(sql, /'recr_limpeza_apagar\(uuid\[\]\)'\] loop\s+execute format\('revoke all on function public\.%s from public, anon, authenticated'/); assert.doesNotMatch(sql, /papel_em\([^)]*\)\s*(in|not in|<>|=\s*any)/i);
   assert.match(sql, /nota_ia = case when total > 0 then round\(soma \* 100 \/ total, 1\) end/, 'a nota é calculada no banco');
+});
+
+// ------------------------------------------------------------ etapa 2 (SQL 215): gestor, entrevistas e indicação
+test('avaliação do gestor: o que a tela exige antes de enviar', () => {
+  const ROT = [{ id: 'tec', texto: 'Técnica' }, { id: 'seg', texto: 'Segurança' }], ok = { notas: { tec: '4', seg: '5' }, recomendacao: 'avancar', parecer: 'Domina a máquina.' };
+  assert.equal(R.validarAvaliacao(ok, ROT), ''); assert.match(R.validarAvaliacao({ ...ok, notas: { tec: '4' } }, ROT), /nota de 1 a 5 em: Segurança/); assert.match(R.validarAvaliacao({ ...ok, notas: { tec: '4', seg: '6' } }, ROT), /Segurança/);
+  assert.match(R.validarAvaliacao({ ...ok, recomendacao: 'contratar' }, ROT), /recomendação/); assert.match(R.validarAvaliacao({ ...ok, parecer: 'ok' }, ROT), /parecer/);
+  assert.match(R.validarAvaliacao({ recomendacao: 'duvida', parecer: 'Precisa confirmar.' }, []), /nota geral/); assert.equal(R.validarAvaliacao({ nota_geral: '3', recomendacao: 'duvida', parecer: 'Precisa confirmar.' }, []), '');
+  assert.equal(R.mediaNotas([{ nota: 5 }, { nota: 4 }, { nota: 4 }]), 4.3); assert.equal(R.mediaNotas([]), null); assert.equal(R.notaBR(4.3), '4,3'); assert.equal(R.notaBR(4), '4,0'); assert.equal(R.notaBR(null), '—');
+  assert.deepEqual(R.seloGestor({ media: 4.3, recomendacao: 'avancar' }), ['Gestor: Avançar · 4,3', 'pago']); assert.deepEqual(R.seloGestor({ media: 2, recomendacao: 'nao_avancar' }), ['Gestor: Não avançar · 2,0', 'vencido']); assert.equal(R.seloGestor(null), null);
+  assert.ok(R.ROTEIRO_PADRAO.length >= 3 && R.ROTEIRO_PADRAO.length <= 10); for (const c of R.ROTEIRO_PADRAO) assert.ok(!/\bidade\b|sexo|civil|filhos|religi|aparência|moradia/i.test(c), 'critério padrão não discrimina: ' + c);
+});
+test('entrevista: validação, campo de data e agenda por dia', () => {
+  const agora = new Date('2026-12-09T12:00:00-03:00'), ok = { quando: '2026-12-11T17:30:00.000Z', modo: 'presencial', duracao: 60, local: 'Portaria' };
+  assert.equal(R.validarEntrevista(ok, agora), ''); assert.match(R.validarEntrevista({ ...ok, quando: '' }, agora), /data e a hora/); assert.match(R.validarEntrevista({ ...ok, quando: '2026-12-01T10:00:00Z' }, agora), /futura/);
+  assert.match(R.validarEntrevista({ ...ok, modo: 'carta' }, agora), /como será/); assert.match(R.validarEntrevista({ ...ok, duracao: 5 }, agora), /15 minutos/); assert.match(R.validarEntrevista({ ...ok, modo: 'video', local: 'meet.exemplo.com/x' }, agora), /https/);
+  assert.equal(R.validarEntrevista({ ...ok, modo: 'video', local: 'https://meet.exemplo.com/x' }, agora), ''); assert.equal(R.validarEntrevista({ ...ok, modo: 'video', local: '' }, agora), '');
+  const local = new Date(2026, 11, 11, 14, 30), campo = R.paraCampoData(local.toISOString());
+  assert.equal(campo, '2026-12-11T14:30'); assert.equal(R.doCampoData(campo), local.toISOString(), 'ida e volta sem perder o horário'); assert.equal(R.paraCampoData(''), ''); assert.equal(R.doCampoData('x'), '');
+  assert.match(R.quandoBR(local.toISOString()), /^sex, 11\/12 às 14:30$/); assert.match(R.quandoBR(local.toISOString(), { ano: true }), /11\/12\/2026 às 14:30$/); assert.equal(R.quandoBR(null), '—');
+  const dias = R.porDia([{ id: 'b', quando: new Date(2026, 11, 12, 9).toISOString() }, { id: 'a', quando: new Date(2026, 11, 11, 16).toISOString() }, { id: 'c', quando: new Date(2026, 11, 11, 8).toISOString() }]);
+  assert.deepEqual(dias.map(d => [d.dia, d.itens.map(i => i.id)]), [['2026-12-11', ['c', 'a']], ['2026-12-12', ['b']]]);
+});
+test('indicação: o endereço leva o código e as sugestões do banco usam as palavras da vaga', () => {
+  assert.equal(R.enderecoVagas('https://x.com/', 'abc', { indicacao: '4f2a9c1b7e' }), 'https://x.com/vagas.html?l=abc&i=4f2a9c1b7e'); assert.ok(R.CODIGO_OK('4f2a9c1b7e') && !R.CODIGO_OK('4F2A') && !R.CODIGO_OK(''));
+  const vaga = { titulo: 'Operador de extrusora', setor: 'Produção', requisitos: [{ texto: 'Experiência com extrusão de plásticos' }, { texto: 'Curso de NR-12' }] };
+  const banco = [{ id: 'a', nome: 'Ana', experiencias: [{ cargo: 'Operadora de extrusora', atividades: 'Extrusão de filme plástico' }], atualizado_em: '2026-11-01' }, { id: 'b', nome: 'Bia', experiencias: [{ cargo: 'Assistente fiscal', atividades: 'Apuração' }] },
+    { id: 'c', nome: 'Caio', cursos: 'Plásticos e extrusão', experiencias: [], atualizado_em: '2026-12-01' }, { id: 'd', nome: 'Davi', experiencias: [{ cargo: 'Operador de extrusora' }] }];
+  const S = R.sugerirDoBanco(vaga, banco, ['d']);
+  assert.deepEqual(S.map(p => p.id), ['a', 'c'], 'quem combina, do mais para o menos; quem já está na vaga e quem não combina ficam de fora');
+  assert.deepEqual(S[0].achou, ['operador', 'extrusora', 'plasticos'], 'mostra as palavras da vaga que bateram, sem repetir a mesma raiz'); assert.ok(!S[0].achou.includes('curso') && !S[0].achou.includes('experiencia'), 'palavras genéricas não contam');
+  assert.deepEqual(R.sugerirDoBanco({ titulo: '', requisitos: [] }, banco), []);
+});
+test('etapa 2: telas cadastradas, o gestor sem contato do candidato e o banco fechado', () => {
+  const app = ler('js/app.js'), index = ler('index.html'), telas = ler('js/lib/telas.js'), tut = ler('js/lib/tutoriais.js'), g = ler('js/pages/recrutamento-gestor.js'), pg = ler('js/pages/rh-recrutamento.js'), pub = ler('js/vagas-publico.js');
+  const sql = ler('supabase/migrations/20261209000215_recrutamento_gestor_entrevistas_indicacao.sql');
+  assert.match(app, /'avaliar-candidatos': \(\) => import\(`\.\/pages\/recrutamento-gestor\.js/); assert.match(telas, /'avaliar-candidatos': 'RHT010'/); assert.match(app, /TELAS_LIVRES = \[[^\]]*'avaliar-candidatos'/);
+  assert.match(index, /data-route="avaliar-candidatos"[^>]* hidden>Avaliar candidatos</, 'o menu nasce escondido'); assert.match(app, /recr_gestor_tem/); assert.match(tut, /id: 'avaliar-candidatos'[^}]*rotas: \['avaliar-candidatos'\]/);
+  assert.ok(ler('tutoriais/avaliar-candidatos.md').includes('RHT010')); assert.match(ler('tutoriais/recrutamento.md'), /^versao: 1\.1$/m);
+  // o gestor: só as funções dele; nada de telefone, e-mail ou pretensão na tela
+  assert.deepEqual([...new Set(g.match(/rpc\('([a-z_]+)'/g))].sort(), ["rpc('recr_avaliar'", "rpc('recr_entrevista_situacao'", "rpc('recr_gestor_candidatura'", "rpc('recr_gestor_fila'"]);
+  assert.doesNotMatch(g, /p\.telefone|p\.email|pretensao|sb\.from\(/); assert.match(sql, /_recr_ficha\(p\) - 'email' - 'telefone' - 'whatsapp_ok' - 'pretensao'/);
+  assert.match(sql, /if not public\.recr_gestor_de\(p_id\) then raise exception/); assert.match(sql, /v\.gestor = auth\.uid\(\) and e\.gestor and public\._mfa_ok/);
+  // página pública: o código de indicação é conferido antes de ir ao banco, e o banco ignora o inválido
+  assert.match(pub, /\/\^\[0-9a-f\]\{10\}\$\/\.test\(par\.get\('i'\)/); assert.match(sql, /coalesce\(p_indicacao, ''\) ~ '\^\[0-9a-f\]\{10\}\$'/);
+  assert.match(sql, /grant execute on function public\.recr_pub_inscrever_ind\(text,int,jsonb,jsonb,boolean,boolean,text,text\) to anon, authenticated/);
+  assert.equal((sql.match(/to anon/g) || []).length, 1, 'só a inscrição com indicação é aberta sem login'); assert.doesNotMatch(sql, /papel_em\([^)]*\)\s*(in|not in|<>|=\s*any)/i);
+  for (const t of ['recr_indicadores', 'recr_avaliacoes', 'recr_entrevistas']) assert.ok(sql.includes(`'${t}'`), 'RLS e revogação: ' + t);
+  assert.doesNotMatch(sql, /drop (table|column|function)/i, 'migração aditiva');
+  assert.doesNotMatch(pg, /sb\.from\('recr_/); for (const f of ['recr_vaga_roteiro', 'recr_etapa_gestor', 'recr_entrevista_salvar', 'recr_agenda', 'recr_indicadores_lista', 'recr_vaga_extras', 'recr_extras']) assert.ok(pg.includes(`'${f}'`), 'a tela do RH usa ' + f);
 });

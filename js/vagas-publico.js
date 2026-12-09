@@ -1,5 +1,5 @@
 // Página pública de vagas (Recrutamento, SQL 214): o candidato abre vagas.html?l=<link da empresa>, sem login, vê as vagas abertas,
-// preenche a ficha pelo celular e, se quiser, anexa o currículo. Parâmetros do endereço: v = número da vaga, o = canal de origem.
+// preenche a ficha pelo celular e, se quiser, anexa o currículo. Parâmetros do endereço: v = número da vaga, o = canal de origem, i = código de quem indicou.
 // Tudo passa por funções do banco que só aceitam o link da empresa (recr_pub_abrir / recr_pub_vaga / recr_pub_inscrever); o currículo vai
 // para a função de borda "recrutamento" com a chave de envio devolvida na inscrição. A ficha não pede data de nascimento, sexo,
 // estado civil, foto nem endereço completo.
@@ -10,7 +10,7 @@ import { LINK_OK, ESCOLARIDADES, TURNOS, INICIOS, CNHS, CONTRATOS, rotulo, valid
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const q = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
-const par = new URLSearchParams(location.search), link = par.get('l') || '', origem = (par.get('o') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+const par = new URLSearchParams(location.search), link = par.get('l') || '', origem = (par.get('o') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30), indicacao = /^[0-9a-f]{10}$/.test(par.get('i') || '') ? par.get('i') : '';
 const main = $('#vg-main');
 let C = null;
 const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
@@ -111,7 +111,8 @@ async function enviar(V) {
   if (erro) return toast(erro, true);
   const b = $('#f-ok'); b.disabled = true; b.textContent = 'Enviando…';
   try {
-    const r = await q(sb.rpc('recr_pub_inscrever', { p_link: link, p_numero: V ? V.numero : null, p: { ...f, telefone: soTelefone(f.telefone) }, p_respostas: respostas, p_aceite: aceite, p_banco: banco, p_origem: origem || null }));
+    const dados = { p_link: link, p_numero: V ? V.numero : null, p: { ...f, telefone: soTelefone(f.telefone) }, p_respostas: respostas, p_aceite: aceite, p_banco: banco, p_origem: origem || null };
+    const r = await q(indicacao ? sb.rpc('recr_pub_inscrever_ind', { ...dados, p_indicacao: indicacao }) : sb.rpc('recr_pub_inscrever', dados));   // i = código de quem indicou (SQL 215)
     let semArquivo = '';
     try {   // o currículo e a triagem seguem depois da inscrição: se falharem, a ficha já está gravada
       const corpo = arq ? { acao: 'curriculo', envio: r.envio, nome: arq.name, tipo: arq.type, dados: await emBase64(arq) } : { acao: 'triar', envio: r.envio };

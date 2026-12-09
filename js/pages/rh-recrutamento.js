@@ -17,7 +17,7 @@ const rpc = (f, a) => q(sb.rpc(f, a));
 const selo = (par) => `<span class="badge ${par[1] || ''}">${esc(par[0])}</span>`;
 const hora = (s) => (s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const base = () => location.origin + location.pathname;
-const ABAS = [['vagas', 'Vagas'], ['candidatos', 'Candidatos'], ['banco', 'Banco de talentos'], ['parametros', 'Parâmetros']];
+const ABAS = [['vagas', 'Vagas'], ['candidatos', 'Candidatos'], ['entrevistas', 'Entrevistas'], ['banco', 'Banco de talentos'], ['indicacoes', 'Indicações'], ['parametros', 'Parâmetros']];
 
 export async function render(root) {
   const p = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -52,7 +52,7 @@ function pintar(root) {
   <div class="card toolbar" style="margin-top:12px"><div class="chips" id="rc-abas">${abas.map(([a, t]) => `<span class="chip ${ui.aba === a ? 'on' : ''}" data-a="${a}">${t}</span>`).join('')}</div></div>
   <div id="rc-corpo" style="margin-top:12px"></div>`;
   $('#rc-abas', root).onclick = (ev) => { const a = ev.target.closest('[data-a]')?.dataset.a; if (a && a !== ui.aba) { ui.aba = a; pintar(root); } };
-  ({ vagas: tabVagas, candidatos: tabCandidatos, banco: tabBanco, parametros: tabParametros })[ui.aba]($('#rc-corpo', root), root);
+  ({ vagas: tabVagas, candidatos: tabCandidatos, entrevistas: tabEntrevistas, banco: tabBanco, indicacoes: tabIndicacoes, parametros: tabParametros })[ui.aba]($('#rc-corpo', root), root);
 }
 const recarregar = (root) => render(root);
 
@@ -80,6 +80,7 @@ async function editarVaga(root, v) {
       <select data-k="tipo"><option value="sim_nao" ${p.tipo === 'sim_nao' ? 'selected' : ''}>Sim ou não</option><option value="opcao" ${p.tipo === 'opcao' ? 'selected' : ''}>Opções</option><option value="texto" ${!p.tipo || p.tipo === 'texto' ? 'selected' : ''}>Texto livre</option></select>
       <input data-k="opcoes" maxlength="400" placeholder="Opções, separadas por ponto e vírgula" value="${esc((p.opcoes || []).join('; '))}">
       <input data-k="esperada" maxlength="80" placeholder="Resposta esperada" title="Preenchida, a pergunta vira eliminatória: quem responder diferente aparece sinalizado para a equipe. O candidato não vê." value="${esc(p.eliminatoria ? p.esperada || '' : '')}"><button class="btn ghost" data-x type="button" title="Remover">×</button></div>`;
+  const rotLin = (r = {}) => `<div class="rc-lin" style="grid-template-columns:1fr 34px" data-rot="${esc(r.id || '')}"><input data-k="texto" maxlength="120" placeholder="Ex.: conhecimento técnico para a função" value="${esc(r.texto || '')}"><button class="btn ghost" data-x type="button" title="Remover">×</button></div>`;
   modal({ title: v ? `Vaga nº ${v.numero}` : 'Nova vaga', wide: true,
     body: `<div class="rc-g"><label class="c4">Título da vaga *<input id="v-titulo" maxlength="100" value="${esc(v?.titulo || '')}" placeholder="Ex.: Operador de extrusora"></label>
         <label class="c2">Quantidade<input id="v-quantidade" type="number" min="1" max="500" value="${v?.quantidade || 1}"></label>
@@ -95,12 +96,15 @@ async function editarVaga(root, v) {
       <h3 class="rc-sec">Requisitos</h3><p class="small muted" style="margin:0">É por eles que os candidatos são comparados. Escreva um por linha, de forma que dê para conferir na ficha. Não use idade, sexo, estado civil, aparência ou local de moradia como requisito.</p>
       <div id="v-reqs">${(v?.requisitos?.length ? v.requisitos : [{}, {}]).map(reqLin).join('')}</div><div style="margin-top:6px"><button class="btn ghost" id="v-mreq" type="button">+ Requisito</button></div>
       <h3 class="rc-sec">Perguntas ao candidato</h3><p class="small muted" style="margin:0">Aparecem na ficha desta vaga. Com a resposta esperada preenchida, quem responder diferente fica sinalizado para a equipe (não é reprovado sozinho).</p>
-      <div id="v-pers">${(v?.perguntas || []).map(perLin).join('')}</div><div style="margin-top:6px"><button class="btn ghost" id="v-mper" type="button">+ Pergunta</button></div>`,
+      <div id="v-pers">${(v?.perguntas || []).map(perLin).join('')}</div><div style="margin-top:6px"><button class="btn ghost" id="v-mper" type="button">+ Pergunta</button></div>
+      <h3 class="rc-sec">Roteiro de avaliação do gestor</h3><p class="small muted" style="margin:0">Os critérios que o gestor do setor pontua de 1 a 5 ao avaliar os finalistas. Sem critérios, ele dá uma nota geral.</p>
+      <div id="v-rots">${(v ? v.roteiro || [] : R.ROTEIRO_PADRAO.map(texto => ({ texto }))).map(rotLin).join('')}</div><div style="margin-top:6px"><button class="btn ghost" id="v-mrot" type="button">+ Critério</button></div>`,
     foot: '<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="v-ok">Salvar</button>',
     onMount: (m, fechar) => {
       m.addEventListener('click', (ev) => { if (ev.target.closest('[data-x]')) ev.target.closest('.rc-lin').remove(); });
       $('#v-mreq', m).onclick = () => { if ($$('[data-req]', m).length >= 20) return toast('Até 20 requisitos.', true); $('#v-reqs', m).insertAdjacentHTML('beforeend', reqLin()); };
       $('#v-mper', m).onclick = () => { if ($$('[data-per]', m).length >= 15) return toast('Até 15 perguntas.', true); $('#v-pers', m).insertAdjacentHTML('beforeend', perLin()); };
+      $('#v-mrot', m).onclick = () => { if ($$('[data-rot]', m).length >= 10) return toast('Até 10 critérios.', true); $('#v-rots', m).insertAdjacentHTML('beforeend', rotLin()); };
       $('#v-ok', m).onclick = async () => {
         const g = (id) => $('#v-' + id, m).value.trim(), lin = (el) => Object.fromEntries($$('[data-k]', el).map(i => [i.dataset.k, i.value.trim()]));
         const p = { titulo: g('titulo'), quantidade: +g('quantidade'), setor: g('setor'), local: g('local'), contrato: g('contrato'), turno: g('turno'), salario: g('salario'), prazo: g('prazo'), descricao: g('descricao'),
@@ -109,7 +113,8 @@ async function editarVaga(root, v) {
           perguntas: $$('[data-per]', m).map((el, i) => { const l = lin(el); return { id: el.dataset.per || 'p' + Date.now().toString(36) + i, texto: l.texto, tipo: l.tipo, opcoes: l.tipo === 'opcao' ? l.opcoes.split(';').map(o => o.trim()).filter(Boolean) : [],
             eliminatoria: !!l.esperada && l.tipo !== 'texto', esperada: l.tipo === 'sim_nao' ? (/^s/i.test(l.esperada) ? 'sim' : /^n/i.test(l.esperada) ? 'nao' : '') : l.esperada }; }).filter(x => x.texto) };
         const erro = R.validarVaga(p); if (erro) return toast(erro, true);
-        try { await rpc('recr_vaga_salvar', { p_empresa: state.empresa.id, p_id: v?.id || null, p }); fechar(); toast('Vaga salva.'); await recarregar(root); } catch (e) { fail(e); }
+        const roteiro = $$('[data-rot]', m).map((el, i) => ({ id: el.dataset.rot || 'c' + Date.now().toString(36) + i, texto: $('[data-k]', el).value.trim() })).filter(r => r.texto);
+        try { const id = await rpc('recr_vaga_salvar', { p_empresa: state.empresa.id, p_id: v?.id || null, p }); await rpc('recr_vaga_roteiro', { p_vaga: id || v.id, p_roteiro: roteiro }); fechar(); toast('Vaga salva.'); await recarregar(root); } catch (e) { fail(e); }
       };
     } });
 }
@@ -151,27 +156,31 @@ async function tabCandidatos(c, root) {
   if (!VAGAS.length) { c.innerHTML = '<div class="card"><div class="empty">Cadastre uma vaga para receber candidatos.</div></div>'; return; }
   const v = VAGAS.find(x => x.id === ui.vaga);
   c.innerHTML = `<div class="card toolbar"><label class="small">Vaga <select id="rc-vaga">${VAGAS.map(x => `<option value="${x.id}" ${x.id === ui.vaga ? 'selected' : ''}>nº ${x.numero} · ${esc(x.titulo)} (${R.SITUACOES_VAGA[x.situacao][0].toLowerCase()})</option>`).join('')}</select></label>
-      <span class="spacer"></span>${CFG.edita ? '<button class="btn" id="rc-manual">+ Candidato</button>' : ''}</div><div id="rc-fun" style="margin-top:12px"><div class="loading">Carregando…</div></div>`;
+      <span class="spacer"></span>${CFG.edita ? '<button class="btn ghost" id="rc-sug" title="Quem já se inscreveu antes e tem a ver com esta vaga">Sugestões do banco</button> <button class="btn" id="rc-manual">+ Candidato</button>' : ''}</div><div id="rc-fun" style="margin-top:12px"><div class="loading">Carregando…</div></div>`;
   $('#rc-vaga', c).onchange = (ev) => { ui.vaga = ev.target.value; tabCandidatos(c, root); };
   $('#rc-manual', c) && ($('#rc-manual', c).onclick = () => candidatoManual(root, v));
-  let L; try { L = await rpc('recr_candidaturas_lista', { p_vaga: v.id }); } catch (e) { return fail(e); }
+  let L, X = {}; try { [L, X] = await Promise.all([rpc('recr_candidaturas_lista', { p_vaga: v.id }), rpc('recr_vaga_extras', { p_vaga: v.id }).catch(() => ({}))]); } catch (e) { return fail(e); }
+  X = X || {};
   const F = R.funil(CFG.etapas, L), og = R.porOrigem(L, CFG.etapas), f = $('#rc-fun', c); if (!f) return;
   f.innerHTML = `${L.length ? `<div class="card"><div class="rc-fx">${og.map(o => `<div><span class="muted small">${esc(o.rotulo)}</span><b>${o.candidatos}${o.contratados ? ` <span class="pos small">· ${o.contratados} contratado${o.contratados > 1 ? 's' : ''}</span>` : ''}</b></div>`).join('')}</div>
       <p class="small muted" style="margin:8px 0 0">De onde vieram os ${L.length} candidato(s) desta vaga.${CFG.triagem_cega ? ' Triagem às cegas ligada: o nome aparece ao abrir a ficha.' : ''}</p></div>` : ''}
     ${F.filter(e => e.itens.length || e.tipo === 'inicio').map(e => `<div class="card rc-et" style="padding:12px 0 0"><h3 style="padding:0 12px">${esc(e.nome)} <span class="muted small">${e.itens.length}</span></h3>
-      ${e.itens.map(x => { const al = R.alertas(x); return `<div class="rc-c" data-c="${x.id}"><div><b>${esc(R.nomeNaLista(x, CFG.triagem_cega))}</b> <span class="muted small">nº ${x.numero} · ${esc(R.rotulo(R.ESCOLARIDADES, x.escolaridade))}${x.cidade && !CFG.triagem_cega ? ' · ' + esc(x.cidade) : ''} · ${esc(R.ORIGENS[x.origem] || x.origem)}${x.tem_curriculo ? ' · com currículo' : ''}</span>
-          ${al.length ? `<div class="small neg">${esc(al.join(' · '))}</div>` : ''}</div><div>${selo(R.seloNota(x))}${x.nota_rh ? ` <span class="badge">RH: ${x.nota_rh}/5</span>` : ''}</div></div>`; }).join('') || '<div class="empty" style="padding:14px">Ninguém nesta etapa.</div>'}</div>`).join('')}`;
+      ${e.itens.map(x => { const al = R.alertas(x), ex = X[x.id] || {}; return `<div class="rc-c" data-c="${x.id}"><div><b>${esc(R.nomeNaLista(x, CFG.triagem_cega))}</b> <span class="muted small">nº ${x.numero} · ${esc(R.rotulo(R.ESCOLARIDADES, x.escolaridade))}${x.cidade && !CFG.triagem_cega ? ' · ' + esc(x.cidade) : ''} · ${esc(R.ORIGENS[x.origem] || x.origem)}${x.tem_curriculo ? ' · com currículo' : ''}${ex.indicador ? ' · indicado por ' + esc(ex.indicador) : ''}</span>
+          ${al.length ? `<div class="small neg">${esc(al.join(' · '))}</div>` : ''}${ex.entrevista ? `<div class="small">Entrevista: ${esc(R.quandoBR(ex.entrevista))}</div>` : ''}</div>
+          <div>${selo(R.seloNota(x))}${x.nota_rh ? ` <span class="badge">RH: ${x.nota_rh}/5</span>` : ''}${ex.gestor ? ' ' + selo(R.seloGestor(ex.gestor)) : ''}</div></div>`; }).join('') || '<div class="empty" style="padding:14px">Ninguém nesta etapa.</div>'}</div>`).join('')}`;
   $$('[data-c]', f).forEach(el => { el.onclick = () => abrirCandidatura(root, el.dataset.c); });
+  $('#rc-sug', c) && ($('#rc-sug', c).onclick = () => sugestoes(root, v, L.map(x => x.candidato_id)));
 }
 
 async function abrirCandidatura(root, id) {
-  let D; try { D = await rpc('recr_candidatura', { p_id: id }); } catch (e) { return fail(e); }
+  let D, EX; try { [D, EX] = await Promise.all([rpc('recr_candidatura', { p_id: id }), rpc('recr_extras', { p_candidatura: id }).catch(() => null)]); } catch (e) { return fail(e); }
+  EX = EX || { avaliacoes: [], entrevistas: [], indicador: null };
   const p = D.candidato, ia = D.ia, meses = R.mesesExperiencia(p.experiencias), et = CFG.etapas.find(e => e.id === D.etapa_id);
   const campo = (r, x) => `<div><span class="muted small">${r}</span><b>${x || '—'}</b></div>`;
   const resp = (D.vaga.perguntas || []).map(qq => { const r = D.respostas[qq.id]; const fora = qq.eliminatoria && r !== undefined && r !== qq.esperada;
     return `<tr><td class="wrap">${esc(qq.texto)}</td><td class="wrap">${esc(r === 'sim' ? 'Sim' : r === 'nao' ? 'Não' : r ?? '—')}${fora ? ' <span class="badge vencido">fora do esperado</span>' : ''}</td></tr>`; }).join('');
   const m = modal({ title: `${p.nome} · candidatura nº ${D.numero}`, wide: true,
-    body: `<div class="small muted">Vaga nº ${D.vaga.numero} · ${esc(D.vaga.titulo)} · etapa: <b>${esc(et?.nome || '—')}</b> · inscrito em ${hora(D.criado_em)} · origem: ${esc(R.ORIGENS[D.origem] || D.origem)}</div>
+    body: `<div class="small muted">Vaga nº ${D.vaga.numero} · ${esc(D.vaga.titulo)} · etapa: <b>${esc(et?.nome || '—')}</b> · inscrito em ${hora(D.criado_em)} · origem: ${esc(R.ORIGENS[D.origem] || D.origem)}${EX.indicador ? ' · indicado por <b>' + esc(EX.indicador) + '</b>' : ''}</div>
       <h3 class="rc-sec">Aderência aos requisitos ${selo(R.seloNota(D))}</h3>
       ${ia ? `<p style="margin:0 0 8px">${esc(ia.resumo || '')}</p>
         <div class="table-wrap"><table><thead><tr><th>Requisito</th><th>Tipo</th><th class="num">Peso</th><th>Avaliação</th><th>Em que se baseia</th></tr></thead><tbody>${(ia.aderencia || []).map(a => `<tr><td class="wrap">${esc(a.texto)}</td><td>${a.tipo === 'desejavel' ? 'Desejável' : 'Obrigatório'}</td><td class="num">${a.peso}</td><td>${selo(R.ATENDE[a.atende] || R.ATENDE.sem_informacao)}</td><td class="wrap small">${esc(a.evidencia || '')}</td></tr>`).join('')}</tbody></table></div>
@@ -195,6 +204,12 @@ async function abrirCandidatura(root, id) {
           <label class="c4">Observação interna <span class="muted small" id="c-obs-r">(opcional)</span><input id="c-obs" maxlength="600"></label>
           <label class="c6" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="c-av" checked> <span id="c-av-t">Avisar o candidato</span></label></div>
           <div style="margin-top:6px"><button class="btn" id="c-mover">Mover</button></div>` : (D.parecer ? `<h3 class="rc-sec">Parecer da equipe</h3><p style="margin:0">${D.nota_rh ? `<b>${D.nota_rh} de 5.</b> ` : ''}${esc(D.parecer)}</p>` : '')}
+      <h3 class="rc-sec">Entrevistas</h3>${EX.entrevistas.length ? `<div class="table-wrap"><table><tbody>${EX.entrevistas.map(n => `<tr><td style="white-space:nowrap">${esc(R.quandoBR(n.quando, { ano: true }))}</td><td>${esc(R.rotulo(R.MODOS, n.modo))}${n.local ? `<div class="small muted wrap">${esc(n.local)}</div>` : ''}</td>
+          <td>${esc(n.entrevistador_nome || '—')}</td><td>${selo(R.SITUACOES_ENTREVISTA[n.situacao])}${n.avisado ? ' <span class="small muted">avisado</span>' : ''}${n.obs ? `<div class="small muted wrap">${esc(n.obs)}</div>` : ''}</td>
+          <td style="white-space:nowrap">${CFG.edita && n.situacao === 'agendada' ? `<button class="btn ghost" data-en="${n.id}">Alterar</button> <button class="btn ghost" data-er="${n.id}">Resultado</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted" style="margin:0">Nenhuma entrevista marcada.</p>'}
+      ${CFG.edita ? '<div style="margin-top:6px"><button class="btn ghost" id="c-ent">Marcar entrevista</button></div>' : ''}
+      ${EX.avaliacoes.length ? `<h3 class="rc-sec">Avaliações</h3>${EX.avaliacoes.map(a => `<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:6px"><div><b>${esc(a.por || '—')}</b> <span class="muted small">${a.papel === 'gestor' ? 'gestor do setor' : 'RH'} · ${hora(a.em)}</span> ${selo(R.RECOMENDACOES[a.recomendacao])} <span class="badge">Média ${R.notaBR(a.media)}</span></div>
+          <div class="small" style="margin-top:4px">${(a.notas || []).map(n => `${esc(n.texto)}: <b>${n.nota}</b>`).join(' · ')}</div><p style="margin:4px 0 0">${esc(a.parecer)}</p></div>`).join('')}` : ''}
       <h3 class="rc-sec">Histórico</h3><div class="table-wrap"><table><tbody>${D.historico.map(h => `<tr><td style="white-space:nowrap">${hora(h.em)}</td><td>${h.de ? esc(h.de) + ' → ' : ''}<b>${esc(h.para)}</b></td><td>${esc(h.por || '')}</td><td class="wrap small">${esc(h.obs || '')}${h.avisado ? ' <span class="muted">(candidato avisado)</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
       ${D.outras.length ? `<p class="small muted" style="margin:8px 0 0">Outras candidaturas desta pessoa: ${D.outras.map(o => `nº ${o.numero} ${esc(o.vaga)} (${esc(o.etapa)})`).join(' · ')}</p>` : ''}`,
     foot: `${CFG.edita ? '<button class="btn ghost" id="c-exc" style="margin-right:auto" title="Exclusão a pedido do candidato (LGPD)">Excluir a ficha</button>' : ''}<button class="btn" data-close>Fechar</button>` });
@@ -214,6 +229,10 @@ async function abrirCandidatura(root, id) {
       try { await rpc('recr_mover', { p_candidatura: D.id, p_etapa: o.value, p_obs: de('#c-obs').value, p_avisar: de('#c-av').checked }); m.close(); toast('Etapa atualizada.'); await recarregar(root); } catch (e) { fail(e); } };
   }
   de('#c-exc') && (de('#c-exc').onclick = () => excluirFicha(root, p, m));
+  const reabrir = async () => { m.close(); await recarregar(root); abrirCandidatura(root, D.id); };
+  de('#c-ent') && (de('#c-ent').onclick = () => entrevista(D, null, reabrir));
+  $$('[data-en]', el).forEach(b => { b.onclick = () => entrevista(D, EX.entrevistas.find(n => n.id === b.dataset.en), reabrir); });
+  $$('[data-er]', el).forEach(b => { b.onclick = () => resultadoEntrevista(EX.entrevistas.find(n => n.id === b.dataset.er), reabrir); });
 }
 
 async function excluirFicha(root, p, m) {
@@ -255,6 +274,97 @@ function candidatoManual(root, v) {
         fechar(); toast('Candidato cadastrado.'); await recarregar(root);
       } catch (e) { fail(e); $('#m-ok', m).disabled = false; }
     }; } });
+}
+
+// ------------------------------------------------------------ entrevistas (SQL 215)
+function entrevista(D, n, depois) {
+  const carregar = MEMB.length ? Promise.resolve() : rpc('listar_membros', { p_empresa: state.empresa.id }).then(x => { MEMB = x || []; }).catch(() => {});
+  carregar.then(() => modal({ title: n ? 'Alterar a entrevista' : 'Marcar entrevista', narrow: true,
+    body: `<p class="small muted" style="margin-top:0">${esc(D.candidato?.nome || D.candidato_nome || '')} · ${esc(D.vaga?.titulo || D.vaga || '')}</p>
+      <div class="rc-g"><label class="c4">Data e hora *<input type="datetime-local" id="n-quando" value="${R.paraCampoData(n?.quando)}"></label><label class="c2">Duração (min)<input type="number" id="n-dur" min="15" max="480" step="15" value="${n?.duracao || 60}"></label>
+        <label class="c3">Como<select id="n-modo">${R.MODOS.map(([k, t]) => `<option value="${k}" ${(n?.modo || 'presencial') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="c3">Entrevistador<select id="n-ent"><option value="">—</option>${MEMB.map(u => `<option value="${u.user_id}" ${(n ? n.entrevistador : VAGAS.find(x => x.id === D.vaga?.id)?.gestor) === u.user_id ? 'selected' : ''}>${esc(u.nome || String(u.email || '').split('@')[0])}</option>`).join('')}</select></label>
+        <label class="c6"><span id="n-local-r">Local</span><input id="n-local" maxlength="300" value="${esc(n?.local || '')}"></label>
+        <label class="c6">Observação interna<input id="n-obs" maxlength="600" value="${esc(n?.obs || '')}"></label>
+        <label class="c6" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="n-av" checked> Avisar o candidato com a data, a hora e o local</label></div>
+      <p class="small muted" style="margin:6px 0 0">O entrevistador recebe um aviso na plataforma. Alterar só a observação não avisa o candidato de novo.</p>`,
+    foot: '<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="n-ok">Salvar</button>',
+    onMount: (m, fechar) => {
+      const rot = () => { $('#n-local-r', m).textContent = { presencial: 'Local', video: 'Endereço da chamada (https://)', telefone: 'Quem liga e para qual número' }[$('#n-modo', m).value]; };
+      $('#n-modo', m).onchange = rot; rot();
+      $('#n-ok', m).onclick = async () => {
+        const e = { quando: R.doCampoData($('#n-quando', m).value), duracao: +$('#n-dur', m).value, modo: $('#n-modo', m).value, local: $('#n-local', m).value.trim(), entrevistador: $('#n-ent', m).value, obs: $('#n-obs', m).value.trim() };
+        const mudouData = !n || new Date(n.quando).getTime() !== new Date(e.quando).getTime(), erro = R.validarEntrevista(e, mudouData ? new Date() : new Date(0)); if (erro) return toast(erro, true);
+        try { await rpc('recr_entrevista_salvar', { p_candidatura: D.id, p_id: n?.id || null, p: e, p_avisar: $('#n-av', m).checked }); fechar(); toast(n ? 'Entrevista alterada.' : 'Entrevista marcada.'); depois && depois(); } catch (er) { fail(er); }
+      };
+    } }));
+}
+function resultadoEntrevista(n, depois) {
+  modal({ title: 'Resultado da entrevista', narrow: true,
+    body: `<p class="small muted" style="margin-top:0">${esc(R.quandoBR(n.quando, { ano: true }))}</p>
+      <div class="rc-g"><label class="c6">O que aconteceu<select id="r-sit"><option value="realizada">Realizada</option><option value="faltou">O candidato não compareceu</option>${CFG.edita ? '<option value="cancelada">Cancelada pela empresa</option>' : ''}</select></label>
+        <label class="c6">Observação<input id="r-obs" maxlength="600" value="${esc(n.obs || '')}"></label>
+        <label class="c6" id="r-av-l" style="flex-direction:row;align-items:center;gap:8px" hidden><input type="checkbox" id="r-av" checked> Avisar o candidato do cancelamento</label></div>`,
+    foot: '<button class="btn ghost" data-close>Voltar</button><button class="btn" id="r-ok">Registrar</button>',
+    onMount: (m, fechar) => { $('#r-sit', m).onchange = () => { $('#r-av-l', m).hidden = $('#r-sit', m).value !== 'cancelada'; };
+      $('#r-ok', m).onclick = async () => { const s = $('#r-sit', m).value;
+        try { await rpc('recr_entrevista_situacao', { p_id: n.id, p_situacao: s, p_obs: $('#r-obs', m).value, p_avisar: s === 'cancelada' && $('#r-av', m).checked }); fechar(); toast('Registrado.'); depois && depois(); } catch (er) { fail(er); } }; } });
+}
+async function tabEntrevistas(c, root) {
+  c.innerHTML = '<div class="card"><div class="loading">Carregando…</div></div>';
+  let L; try { L = await rpc('recr_agenda', { p_empresa: state.empresa.id, p_de: null, p_ate: null }); } catch (e) { return fail(e); }
+  const dias = R.porDia(L), ag = L.filter(n => n.situacao === 'agendada').length;
+  const diaBR = (k) => new Date(k + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  c.innerHTML = `<div class="card"><div class="toolbar"><h3 style="margin:0">Agenda de entrevistas</h3><span class="spacer"></span><span class="small muted">${ag} agendada(s) · dos últimos 7 dias aos próximos 60</span></div>
+    <p class="small muted" style="margin:6px 0 0">Para marcar, abra a ficha do candidato na aba Candidatos.</p>
+    ${dias.map(d => `<h3 class="rc-sec" style="text-transform:capitalize">${esc(diaBR(d.dia))}</h3><div class="table-wrap"><table><tbody>${d.itens.map(n => `<tr><td style="white-space:nowrap"><b>${new Date(n.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b> <span class="muted small">${n.duracao} min</span></td>
+        <td><b>${esc(n.candidato)}</b><div class="small muted">nº ${n.numero} · ${esc(n.vaga)}${n.telefone ? ' · ' + esc(R.foneBR(n.telefone)) : ''}</div></td><td>${esc(R.rotulo(R.MODOS, n.modo))}${n.local ? `<div class="small muted wrap">${esc(n.local)}</div>` : ''}</td>
+        <td>${esc(n.entrevistador_nome || '—')}</td><td>${selo(R.SITUACOES_ENTREVISTA[n.situacao])}</td>
+        <td style="white-space:nowrap"><button class="btn ghost" data-ab="${n.candidatura_id}" data-vg="${n.vaga_id}">Ficha</button>${CFG.edita && n.situacao === 'agendada' ? ` <button class="btn ghost" data-er="${n.id}">Resultado</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('')
+      || '<div class="empty">Nenhuma entrevista no período.</div>'}</div>`;
+  $$('[data-ab]', c).forEach(b => { b.onclick = () => { ui.vaga = b.dataset.vg; abrirCandidatura(root, b.dataset.ab); }; });
+  $$('[data-er]', c).forEach(b => { b.onclick = () => resultadoEntrevista(L.find(n => n.id === b.dataset.er), () => tabEntrevistas(c, root)); });
+}
+
+// ------------------------------------------------------------ sugestões do banco para a vaga (busca por palavras, sem IA)
+async function sugestoes(root, v, jaNaVaga) {
+  let B; try { B = await rpc('recr_banco', { p_empresa: state.empresa.id, p_busca: null }); } catch (e) { return fail(e); }
+  const S = R.sugerirDoBanco(v, B, jaNaVaga);
+  modal({ title: `Sugestões do banco de talentos · ${v.titulo}`, wide: true,
+    body: `<p class="small muted" style="margin-top:0">Pessoas que já se inscreveram antes, autorizaram guardar a ficha e têm palavras da vaga na experiência ou nos cursos. É uma busca simples por palavras: confira a ficha antes de incluir.</p>
+      <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Experiência</th><th>Em comum com a vaga</th><th>Última vaga</th><th></th></tr></thead><tbody>${S.map(p => `<tr><td><b>${esc(p.nome)}</b><div class="small muted">${esc(R.rotulo(R.ESCOLARIDADES, p.escolaridade))}</div></td>
+        <td>${R.tempoTexto(R.mesesExperiencia(p.experiencias))}${p.experiencias?.[0] ? `<div class="small muted">${esc(p.experiencias[0].cargo || p.experiencias[0].empresa)}</div>` : ''}</td><td class="small wrap">${esc(p.achou.join(', '))}</td>
+        <td class="small">${esc(p.ultima_vaga || 'cadastro sem vaga')}</td><td>${CFG.edita ? `<button class="btn ghost" data-si="${p.id}">Incluir nesta vaga</button>` : ''}</td></tr>`).join('')
+        || '<tr><td colspan="5" class="empty">Ninguém do banco de talentos combina com as palavras desta vaga.</td></tr>'}</tbody></table></div>`,
+    foot: '<button class="btn" data-close>Fechar</button>',
+    onMount: (m) => { $$('[data-si]', m).forEach(b => { b.onclick = async () => { b.disabled = true;
+      try { const id = await rpc('recr_banco_incluir', { p_candidato: b.dataset.si, p_vaga: v.id }); if (CFG.ia_ativa) sb.functions.invoke('recrutamento', { body: { acao: 'triagem', candidatura: id } }).catch(() => {});
+        b.textContent = 'Incluído'; toast('Incluído na vaga, na etapa inicial.'); tabCandidatos($('#rc-corpo', root), root); } catch (e) { fail(e); b.disabled = false; } }; }); } });
+}
+
+// ------------------------------------------------------------ indicações (SQL 215): cada colaborador tem um link; sem prêmio
+async function tabIndicacoes(c, root) {
+  c.innerHTML = '<div class="card"><div class="loading">Carregando…</div></div>';
+  let L; try { L = await rpc('recr_indicadores_lista', { p_empresa: state.empresa.id }); } catch (e) { return fail(e); }
+  const url = (i) => (CFG.link ? R.enderecoVagas(base(), CFG.link, { indicacao: i.codigo }) : ''), tot = (k) => L.reduce((s, i) => s + (+i[k] || 0), 0);
+  c.innerHTML = `<div class="card"><div class="toolbar"><h3 style="margin:0">Indicações de colaboradores</h3><span class="spacer"></span>
+      ${CFG.edita ? '<button class="btn ghost" id="i-gerar" title="Cria o link de cada colaborador ativo do cadastro do RH que ainda não tem">Gerar para todos os colaboradores</button> <button class="btn" id="i-novo">+ Quem indica</button>' : ''}</div>
+    <p class="small muted" style="margin:6px 0 0">Cada pessoa tem um link próprio da página de vagas. Quem se inscreve por ele fica registrado como indicado. ${tot('candidatos')} indicado(s), ${tot('contratados')} contratado(s). Não há prêmio configurado.</p>
+    ${CFG.link ? '' : '<p class="small neg" style="margin:6px 0 0">Gere o endereço da página de vagas nos Parâmetros para os links funcionarem.</p>'}
+    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Quem indica</th><th>Setor</th><th class="num">Indicados</th><th class="num">Em andamento</th><th class="num">Contratados</th><th>Link</th><th></th></tr></thead><tbody>
+      ${L.map(i => `<tr class="${i.ativo ? '' : 'muted'}"><td><b>${esc(i.nome)}</b>${i.ativo ? '' : ' (inativo)'}${i.colaborador_id ? '' : '<div class="small muted">fora do cadastro do RH</div>'}</td><td>${esc(i.setor || '—')}</td>
+        <td class="num">${i.candidatos}</td><td class="num">${i.em_andamento}</td><td class="num">${i.contratados}</td><td class="small" style="font-family:ui-monospace,Menlo,Consolas,monospace">…&i=${esc(i.codigo)}</td>
+        <td style="white-space:nowrap">${url(i) && i.ativo ? `<button class="btn ghost" data-cp="${i.id}">Copiar o link</button>` : ''}${CFG.edita ? ` <button class="btn ghost" data-at="${i.id}">${i.ativo ? 'Desativar' : 'Reativar'}</button>` : ''}</td></tr>`).join('')
+        || '<tr><td colspan="7" class="empty">Ninguém com link de indicação ainda.</td></tr>'}</tbody></table></div></div>`;
+  $('#i-gerar', c) && ($('#i-gerar', c).onclick = async () => { try { const n = await rpc('recr_indicadores_gerar', { p_empresa: state.empresa.id }); toast(n ? `${n} link(s) criado(s).` : 'Todos os colaboradores ativos já têm link.'); tabIndicacoes(c, root); } catch (e) { fail(e); } });
+  $('#i-novo', c) && ($('#i-novo', c).onclick = () => modal({ title: 'Quem indica', narrow: true,
+    body: '<div class="rc-g"><label class="c6">Nome *<input id="i-nome" maxlength="100" placeholder="Para quem não está no cadastro do RH (ex.: um parceiro)"></label></div><p class="small muted" style="margin:6px 0 0">Para os colaboradores do cadastro do RH, use "Gerar para todos os colaboradores".</p>',
+    foot: '<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="i-ok">Criar o link</button>',
+    onMount: (m, fechar) => { $('#i-ok', m).onclick = async () => { const nome = $('#i-nome', m).value.trim(); if (nome.length < 2) return toast('Informe o nome.', true);
+      try { await rpc('recr_indicador_salvar', { p_empresa: state.empresa.id, p_id: null, p: { nome } }); fechar(); tabIndicacoes(c, root); } catch (e) { fail(e); } }; } }));
+  $$('[data-cp]', c).forEach(b => { b.onclick = async () => { try { await navigator.clipboard.writeText(url(L.find(i => i.id === b.dataset.cp))); toast('Link copiado.'); } catch { toast('Não foi possível copiar.', true); } }; });
+  $$('[data-at]', c).forEach(b => { b.onclick = async () => { const i = L.find(x => x.id === b.dataset.at);
+    try { await rpc('recr_indicador_salvar', { p_empresa: state.empresa.id, p_id: i.id, p: { nome: i.nome, ativo: !i.ativo } }); tabIndicacoes(c, root); } catch (e) { fail(e); } }; });
 }
 
 // ------------------------------------------------------------ banco de talentos
@@ -308,7 +418,7 @@ function tabParametros(c, root) {
       <div style="margin-top:12px;text-align:right"><button class="btn" id="p-ok">Salvar parâmetros</button></div></div>
     <div class="card" style="margin-top:12px"><div class="toolbar"><h3 style="margin:0">Etapas do processo</h3><span class="spacer"></span><button class="btn ghost" id="p-net">+ Etapa</button></div>
       <p class="small muted">O texto de aviso é enviado ao candidato quando ele entra na etapa. Em branco, a etapa não avisa. Use {{vaga}} e {{candidato}} no texto.</p>
-      <div class="table-wrap"><table><thead><tr><th>Ordem</th><th>Etapa</th><th>Tipo</th><th>Aviso ao candidato</th><th></th></tr></thead><tbody>${g.etapas.map(e => `<tr class="${e.ativo ? '' : 'muted'}"><td>${e.ordem}</td><td>${esc(e.nome)}${e.ativo ? '' : ' (inativa)'}</td>
+      <div class="table-wrap"><table><thead><tr><th>Ordem</th><th>Etapa</th><th>Tipo</th><th>Aviso ao candidato</th><th></th></tr></thead><tbody>${g.etapas.map(e => `<tr class="${e.ativo ? '' : 'muted'}"><td>${e.ordem}</td><td>${esc(e.nome)}${e.ativo ? '' : ' (inativa)'}${e.gestor ? ' <span class="badge">gestor avalia</span>' : ''}</td>
         <td>${{ inicio: 'Entrada', andamento: 'Em andamento', contratado: 'Contratado', reprovado: 'Não aprovado', desistente: 'Desistência' }[e.tipo]}</td><td class="wrap small">${esc(e.aviso || '—')}</td><td><button class="btn ghost" data-et="${e.id}">Editar</button></td></tr>`).join('')}</tbody></table></div></div>`;
   $('#p-cp', c) && ($('#p-cp', c).onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Endereço copiado.'); } catch { toast('Selecione o endereço e copie.', true); } });
   $('#p-gerar', c).onclick = async () => { if (url && !confirm('Gerar um novo endereço? O atual deixa de funcionar na hora, em todos os lugares onde foi publicado.')) return;
@@ -324,10 +434,13 @@ function tabParametros(c, root) {
   const etapa = (e) => modal({ title: e ? 'Etapa' : 'Nova etapa', narrow: true,
     body: `<div class="rc-g"><label class="c4">Nome *<input id="e-nome" maxlength="40" value="${esc(e?.nome || '')}"></label><label class="c2">Ordem<input id="e-ordem" type="number" value="${e?.ordem ?? 60}"></label>
       <label class="c6">Aviso ao candidato ao entrar nesta etapa<textarea id="e-aviso" rows="3" maxlength="600" placeholder="Em branco: não avisa">${esc(e?.aviso || '')}</textarea></label>
-      ${!e || e.tipo === 'andamento' ? `<label class="c6" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="e-ativo" ${e?.ativo === false ? '' : 'checked'}> Ativa</label>` : ''}</div>`,
+      ${!e || e.tipo === 'andamento' ? `<label class="c6" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="e-ativo" ${e?.ativo === false ? '' : 'checked'}> Ativa</label>
+        <label class="c6" style="flex-direction:row;align-items:center;gap:8px" title="Enquanto o candidato está nesta etapa, o gestor da vaga vê a ficha (sem contato nem pretensão) e registra a avaliação dele."><input type="checkbox" id="e-gestor" ${e?.gestor ? 'checked' : ''}> O gestor do setor avalia nesta etapa</label>` : ''}</div>`,
     foot: '<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="e-ok">Salvar</button>',
     onMount: (m, fechar) => { $('#e-ok', m).onclick = async () => { const nome = $('#e-nome', m).value.trim(); if (nome.length < 2) return toast('Informe o nome da etapa.', true);
-      try { await rpc('recr_etapa_salvar', { p_empresa: state.empresa.id, p_id: e?.id || null, p: { nome, ordem: $('#e-ordem', m).value, aviso: $('#e-aviso', m).value, ativo: $('#e-ativo', m) ? $('#e-ativo', m).checked : true } }); fechar(); await recarregar(root); } catch (er) { fail(er); } }; } });
+      try { const id = await rpc('recr_etapa_salvar', { p_empresa: state.empresa.id, p_id: e?.id || null, p: { nome, ordem: $('#e-ordem', m).value, aviso: $('#e-aviso', m).value, ativo: $('#e-ativo', m) ? $('#e-ativo', m).checked : true } });
+        if ($('#e-gestor', m) && $('#e-gestor', m).checked !== !!e?.gestor) await rpc('recr_etapa_gestor', { p_etapa: id, p_gestor: $('#e-gestor', m).checked });
+        fechar(); await recarregar(root); } catch (er) { fail(er); } }; } });
   $('#p-net', c).onclick = () => etapa(null);
   $$('[data-et]', c).forEach(b => { b.onclick = () => etapa(g.etapas.find(x => x.id === b.dataset.et)); });
 }
