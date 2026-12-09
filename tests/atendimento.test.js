@@ -115,3 +115,54 @@ test('a tela usa o protocolo, o motivo e o histórico; o SQL 212 não reescreve 
   assert.match(sql, /drop function if exists public\.atd_encerrar\(uuid\)/); assert.match(sql, /revoke all on function public\.atd_historico\(uuid\) from public, anon/);
   assert.doesNotMatch(sql, /create or replace function public\.atd_consultar/); assert.doesNotMatch(sql, /papel_em\([^)]*\)\s*(in|not in|<>|=\s*any)/i);
 });
+
+// ------------------------------------------------------------ melhorias 2 (SQL 213): chat pelo link e suporte
+import { CANAIS, canalDe, contatoDe, visitanteNaPagina } from '../js/lib/atendimento.js';
+import * as CH from '../js/lib/chat-atendimento.js';
+test('canais: rótulo, contato e janela de 24 horas só no WhatsApp', () => {
+  assert.deepEqual(Object.keys(CANAIS), ['whatsapp', 'web', 'suporte']); assert.equal(canalDe({ canal: 'web' }), 'Chat pelo link'); assert.equal(canalDe({}), 'WhatsApp'); assert.equal(canalDe({ simulada: true }), 'simulação');
+  assert.equal(contatoDe({ canal: 'whatsapp', numero: '5581999990001' }), '(81) 99999-0001'); assert.equal(contatoDe({ canal: 'web', web_contato: 'a@b.co' }), 'a@b.co'); assert.equal(contatoDe({ canal: 'web' }), 'sem contato informado');
+  assert.equal(contatoDe({ canal: 'suporte', origem_rotulo: 'Ana · financeiro · Empresa X' }), 'Ana · financeiro · Empresa X');
+  assert.equal(janelaRestante({ canal: 'web', ultima_cliente_em: iso(9999) }, AG), Infinity); assert.equal(janelaRestante({ canal: 'suporte' }, AG), Infinity);
+  assert.equal(janelaRestante({ canal: 'whatsapp', ultima_cliente_em: iso(25 * 60) }, AG), 0); assert.equal(textoJanela({ canal: 'web', ultima_cliente_em: iso(9999) }, AG), '');
+  assert.ok(visitanteNaPagina({ canal: 'web', situacao: 'ia', web_visto_em: iso(0.5) }, AG)); assert.ok(!visitanteNaPagina({ canal: 'web', situacao: 'ia', web_visto_em: iso(5) }, AG));
+  assert.ok(!visitanteNaPagina({ canal: 'whatsapp', web_visto_em: iso(0) }, AG)); assert.ok(!visitanteNaPagina({ canal: 'web', situacao: 'encerrada', web_visto_em: iso(0) }, AG));
+});
+test('chat: link, sessão, horário, situação e validação da entrada', () => {
+  assert.ok(CH.LINK_OK('3f9a1c7e5b2d4f608a1b9c3d7e5f2a40') && !CH.LINK_OK('3F9A') && !CH.LINK_OK('')); assert.ok(CH.SESSAO_OK('a'.repeat(64)) && !CH.SESSAO_OK('a'.repeat(63)));
+  assert.equal(CH.textoHorario({ dias: [1, 2, 3, 4, 5], inicio: '08:00', fim: '18:00' }), 'segunda a sexta, das 08:00 às 18:00');
+  assert.equal(CH.textoHorario({ dias: [6, 1, 3], inicio: '09:00', fim: '12:00' }), 'seg, qua, sáb, das 09:00 às 12:00'); assert.equal(CH.textoHorario({ dias: [0, 1, 2, 3, 4, 5, 6], inicio: '00:00', fim: '23:59' }), 'todos os dias, das 00:00 às 23:59'); assert.equal(CH.textoHorario(null), '');
+  assert.match(CH.textoSituacao({ situacao: 'ia' }, { assistente: 'Lia' }), /^Lia, atendimento automático/); assert.equal(CH.textoSituacao({ situacao: 'humano' }), 'Você está falando com a nossa equipe.');
+  assert.match(CH.textoSituacao({ situacao: 'aguardando' }, { noHorario: false, horario: { dias: [1], inicio: '08:00', fim: '18:00' } }), /Fora do horário de atendimento \(seg, das 08:00 às 18:00\)/);
+  assert.equal(CH.textoSituacao({ situacao: 'encerrada', encerrada: true }), 'Atendimento encerrado.');
+  const ok = { nome: 'Maria', contato: '(81) 99999-0001', texto: 'oi', aceite: true };
+  assert.equal(CH.validarEntrada(ok, { temAviso: true }), ''); assert.equal(CH.validarEntrada({ ...ok, contato: 'maria@exemplo.com' }), '');
+  assert.match(CH.validarEntrada({ ...ok, nome: ' M ' }), /nome/); assert.match(CH.validarEntrada({ ...ok, contato: '1234' }), /telefone ou e-mail/); assert.equal(CH.validarEntrada({ ...ok, contato: '' }, { exigirContato: false }), '');
+  assert.match(CH.validarEntrada({ ...ok, texto: '  ' }), /mensagem/); assert.match(CH.validarEntrada({ ...ok, texto: 'x'.repeat(2001) }), /2\.000/); assert.match(CH.validarEntrada({ ...ok, aceite: false }, { temAviso: true }), /privacidade/);
+  assert.equal(CH.enderecoChat('https://x.com/app/index.html', 'abc'), 'https://x.com/app/chat.html?l=abc'); assert.equal(CH.enderecoChat('https://x.com/', 'abc'), 'https://x.com/chat.html?l=abc');
+  assert.ok(CH.AVISO_PADRAO.length > 100 && CH.AVISO_PADRAO.length <= 1500);
+});
+test('chat: o fio escapa o texto, separa por dia e marca quem escreveu', () => {
+  const esc = (t) => String(t).replace(/</g, '&lt;'), M = [{ autor: 'contato', texto: '<b>oi</b>', em: '2026-12-08T15:00:00Z' }, { autor: 'ia', texto: 'olá', em: '2026-12-08T15:01:00Z' }, { autor: 'equipe', texto: 'bom dia', em: '2026-12-09T12:00:00Z' }];
+  const h = CH.fioHtml(M, esc, { assistente: 'Lia', digitando: true });
+  assert.ok(h.includes('&lt;b>oi') && !h.includes('<b>oi')); assert.equal((h.match(/class="ch-dia"/g) || []).length, 2); assert.match(h, /Lia \(automático\)/); assert.match(h, /Equipe ·/); assert.match(h, /ch-m meu/); assert.match(h, /digitando…/);
+  assert.match(CH.fioHtml([], esc), /Nenhuma mensagem/); assert.ok(CH.aguardaResposta(M.slice(0, 1)) && !CH.aguardaResposta(M) && !CH.aguardaResposta([]));
+});
+test('chat pelo link e suporte: páginas, rotas e travas', () => {
+  const ler = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  const html = ler('chat.html'), pub = ler('js/chat-publico.js'), sup = ler('js/pages/suporte.js'), app = ler('js/app.js'), index = ler('index.html'), fn = ler('supabase/functions/atendimento/index.ts'), sql = ler('supabase/migrations/20261209000213_atendimento_chat_link_suporte.sql');
+  // a página pública não carrega script de fora, não pode ser embutida e só fala com as funções do link e da sessão
+  assert.match(html, /script-src 'self';/); assert.match(html, /frame-ancestors 'none'/); assert.match(html, /name="robots" content="noindex"/);
+  assert.doesNotMatch(pub, /sb\.from\(/); assert.deepEqual([...new Set(pub.match(/rpc\('([a-z_]+)'/g))].sort(), ["rpc('atd_web_abrir'", "rpc('atd_web_enviar'", "rpc('atd_web_iniciar'", "rpc('atd_web_ler'"]);
+  for (const t of ['esc(C.boas_vindas)', 'esc(C.privacidade)', "esc(r.nome || '')", 'esc(textoHorario(C.horario))', 'fioHtml(r.mensagens, esc,']) assert.ok(pub.includes(t), 'texto de fora sempre escapado: ' + t);
+  assert.doesNotMatch(sup, /sb\.from\(/); assert.match(sup, /sup_enviar/); assert.match(sup, /acao: 'suporte'/);
+  assert.match(app, /'suporte': \(\) => import\(`\.\/pages\/suporte\.js/); assert.match(app, /TELAS_LIVRES = \['tutoriais', 'suporte'/); assert.equal((app.match(/const rotaDe\w+ = \(r\) => [^\n]*'suporte'/g) || []).length, 6, 'todo perfil restrito alcança o suporte');
+  assert.match(index, /data-route="suporte"[^>]*>Falar com o suporte</);
+  // função de borda: o link vale pela sessão conferida no banco; o suporte, pelo dono; fora do WhatsApp nada é enviado pela Meta
+  assert.match(fn, /acao === 'web'/); assert.match(fn, /atd_web_conversa/); assert.match(fn, /sup_pode/); assert.match(fn, /canal \|\| 'whatsapp'\) !== 'whatsapp'\) sit = 'enviada'/);
+  assert.ok(fn.indexOf("corpo.acao === 'web'") < fn.indexOf('adm.auth.getUser'), 'o chat pelo link é atendido antes da exigência de login');
+  // banco: sem login só as quatro funções do link; o resto fechado; o que a IA consulta não mudou
+  for (const f of ['atd_web_conversa(text)', '_atd_vez_da_ia(uuid)', '_sup_empresa()', '_atd_web_limpar()', '_atd_hash(text)']) assert.ok(sql.includes(`revoke all on function public.${f} from public, anon, authenticated`), f);
+  assert.match(sql, /array\['sup_definir\(uuid,boolean\)'[^\]]*\] loop\s+execute format\('revoke all on function public\.%s from public, anon'/); assert.doesNotMatch(sql, /create or replace function public\.atd_consultar/);
+  assert.doesNotMatch(sql, /papel_em\([^)]*\)\s*(in|not in|<>|=\s*any)/i);
+});

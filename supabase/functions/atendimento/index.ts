@@ -3,7 +3,10 @@
 // Esta função é pública para a Meta (verify_jwt desligado), por isso cada entrada é conferida:
 //   • GET  — verificação do webhook: hub.verify_token tem de ser igual ao segredo WHATSAPP_VERIFY_TOKEN;
 //   • POST da Meta — a assinatura X-Hub-Signature-256 é conferida com o segredo WHATSAPP_APP_SECRET; sem assinatura válida, recusa;
-//   • POST da plataforma — usuário logado que atende (atd_pode_conversa): { acao: 'enviar' | 'ia', conversa }.
+//   • POST da plataforma — usuário logado que atende (atd_pode_conversa): { acao: 'enviar' | 'ia', conversa };
+//   • POST do chat pelo link (SQL 213) — { acao: 'web', sessao }: sem login; a sessão do visitante é conferida no banco (atd_web_conversa);
+//   • POST do suporte da plataforma (SQL 213) — { acao: 'suporte', conversa }: usuário logado, dono do atendimento (sup_pode).
+// No link e no suporte nada sai pelo WhatsApp: a resposta fica gravada e a página busca.
 // A IA só usa três ferramentas: consultar (catálogo fechado do banco, só dados do próprio contato identificado),
 // transferir (passa para a equipe) e responder. Ela não altera nada. O texto do contato é tratado como dado, nunca como ordem.
 // Segredos: WHATSAPP_TOKEN, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN, ANTHROPIC_API_KEY.
@@ -28,15 +31,16 @@ const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sáb
 
 export function sistema(cx: any) {
   const c = cx.config, liberados = (c.assuntos || []).filter((a: string) => ASSUNTOS[a]);
-  return `Você é ${c.nome_assistente}, que atende pelo WhatsApp em nome da empresa ${cx.empresa}. Agora são ${cx.agora} (horário local).
+  const canal = cx.conversa?.canal || 'whatsapp', onde = canal === 'web' ? 'pelo chat do site' : canal === 'suporte' ? 'pelo chat de suporte' : 'pelo WhatsApp';
+  return `Você é ${c.nome_assistente}, que atende ${onde} em nome da empresa ${cx.empresa}. Agora são ${cx.agora} (horário local).
 Atendimento da equipe: ${(c.dias || []).map((d: number) => DIAS[d]).join(', ')}, das ${c.hora_inicio} às ${c.hora_fim}. Neste momento a equipe está ${cx.no_horario ? 'DENTRO' : 'FORA'} do horário.
 
 Como escrever:
-- Como uma pessoa atenciosa escreve no WhatsApp: frases curtas, diretas, em português do Brasil, sem menu numerado, sem "digite 1", sem emoji de robô, sem formalidade de carta.
+- Como uma pessoa atenciosa escreve em uma conversa por mensagem: frases curtas, diretas, em português do Brasil, sem menu numerado, sem "digite 1", sem emoji de robô, sem formalidade de carta.
 - Uma a três mensagens curtas por vez. Nada de textão.
 - Não diga que é um robô a menos que perguntem; se perguntarem, diga a verdade: é o atendimento automático da empresa, e uma pessoa pode assumir a qualquer momento.
 
-Quem está falando: ${cx.contato.identificado ? `contato IDENTIFICADO pelo cadastro: ${cx.contato.nome} (${cx.contato.tipo}).` : 'contato NÃO identificado (o número não está no cadastro).'}
+Quem está falando: ${cx.contato.identificado ? `contato IDENTIFICADO pelo cadastro: ${cx.contato.nome} (${cx.contato.tipo}).` : canal === 'whatsapp' ? 'contato NÃO identificado (o número não está no cadastro).' : 'contato NÃO identificado: o nome e o contato que a pessoa informou no chat não foram conferidos por ninguém.'}
 
 O que você pode fazer:
 ${cx.contato.identificado && liberados.length ? `- Consultar, com a ferramenta "consultar", só estes assuntos do próprio contato:\n${liberados.map((a: string) => `  • ${a}: ${ASSUNTOS[a]}`).join('\n')}` : '- Você NÃO pode informar nenhum dado de cadastro, financeiro, nota ou pedido para este contato. Não confirme nem negue se alguém é cliente ou fornecedor.'}
@@ -155,7 +159,8 @@ async function responderIA(adm: any, conversa: string, esperar = true) {
   let k = 0;
   for (const texto of fim) {
     let sit = 'simulada', pid: string | null = null, erro: string | null = null;
-    if (!cx.conversa.simulada) { const e = await enviarWhats(cx.phone_number_id, cx.conversa.numero, texto); sit = e.erro ? 'erro' : 'enviada'; pid = e.id || null; erro = e.erro || null; }
+    if (!cx.conversa.simulada && (cx.conversa.canal || 'whatsapp') !== 'whatsapp') sit = 'enviada';   // link e suporte: a página busca a resposta, nada sai pelo WhatsApp
+    else if (!cx.conversa.simulada) { const e = await enviarWhats(cx.phone_number_id, cx.conversa.numero, texto); sit = e.erro ? 'erro' : 'enviada'; pid = e.id || null; erro = e.erro || null; }
     await adm.rpc('atd_registrar_saida', { p_conversa: conversa, p_texto: texto, p_situacao: sit, p_provedor_id: pid, p_erro: erro, p_tin: k ? null : tin, p_tout: k ? null : tout });
     k++;
     if (erro) break;
@@ -207,12 +212,42 @@ if (typeof Deno !== 'undefined') Deno.serve(async (req) => {
       const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(trabalho); else await trabalho;
       return new Response('ok', { status: 200 });
     }
-    // chamada da plataforma: usuário logado que atende
+    let corpo: any = {}; try { corpo = JSON.parse(bruto || '{}'); } catch { return json({ erro: 'formato' }, 400); }
+    // a IA responde em segundo plano; quem chamou não espera (a página busca a resposta)
+    const emSegundoPlano = (r: any) => {
+      const trabalho = (async () => {
+        if (r?.responder_ia) await responderIA(adm, r.conversa).catch((e) => console.error(e));
+        else if (r?.limite_atingido) await adm.rpc('atd_ia_transferir', { p_conversa: r.conversa, p_setor: null, p_resumo: 'Limite diário de respostas automáticas atingido.', p_motivo: 'limite diário da IA' });
+      })();
+      // deno-lint-ignore no-explicit-any
+      const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(trabalho);
+      return trabalho;
+    };
+    if (corpo.acao === 'web') {                                // chat pelo link: sem login, vale a sessão do visitante
+      const sessao = String(corpo.sessao || '');
+      if (!/^[0-9a-f]{64}$/.test(sessao)) return json({ erro: 'sessão inválida' }, 400);
+      const { data: r } = await adm.rpc('atd_web_conversa', { p_sessao: sessao });
+      if (!r?.conversa) return json({ erro: 'sessão inválida' }, 404);
+      const t = emSegundoPlano(r);
+      // deno-lint-ignore no-explicit-any
+      if (!(globalThis as any).EdgeRuntime?.waitUntil) await t;
+      return json({ ok: true, respondendo: !!r.responder_ia });
+    }
+    // chamada da plataforma: usuário logado
     const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: u } = tok ? await adm.auth.getUser(tok) : { data: { user: null } };
     if (!u?.user) return json({ erro: 'não autorizado' }, 401);
     const usr = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${tok}` } } });
-    const { acao, conversa } = JSON.parse(bruto || '{}');
+    const { acao, conversa } = corpo;
+    if (acao === 'suporte') {                                  // suporte da plataforma: o dono do atendimento pediu resposta
+      const { data: dono } = await usr.rpc('sup_pode', { p_conversa: conversa });
+      if (!dono) return json({ erro: 'Sem acesso a este atendimento.' }, 403);
+      const { data: vez } = await adm.rpc('_atd_vez_da_ia', { p_conversa: conversa });
+      const t = emSegundoPlano({ ...(vez || {}), conversa });
+      // deno-lint-ignore no-explicit-any
+      if (!(globalThis as any).EdgeRuntime?.waitUntil) await t;
+      return json({ ok: true, respondendo: !!vez?.responder_ia });
+    }
     const { data: pode } = await usr.rpc('atd_pode_conversa', { p_conversa: conversa });
     if (!pode?.pode) return json({ erro: 'Sem acesso a esta conversa.' }, 403);
     if (acao === 'ia') {                                       // simulação: o administrador testa o atendente sem WhatsApp

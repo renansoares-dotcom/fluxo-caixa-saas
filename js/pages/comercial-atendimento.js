@@ -6,14 +6,15 @@
 // Quem recebe, chama a IA e envia é a função de borda "atendimento"; as travas ficam no banco (atd_consultar, atd_enviar).
 import { sb, state, q } from '../lib/data.js';
 import { $, $$, esc, fail, toast, modal, dateBR, today } from '../lib/ui.js';
-import { SITUACOES, SIT_CURTA, ASSUNTOS, DIAS, MODELOS, PAPEIS, foneBR, haQuanto, textoJanela, janelaRestante, ordenar, filtrar, atraso, contarPorSituacao, MOTIVOS, MOTIVOS_EQUIPE, protocolo, desfecho, buscar, resumoHistorico, taxaResolucao } from '../lib/atendimento.js';
+import { SITUACOES, SIT_CURTA, ASSUNTOS, DIAS, MODELOS, PAPEIS, foneBR, haQuanto, textoJanela, janelaRestante, ordenar, filtrar, atraso, contarPorSituacao, MOTIVOS, MOTIVOS_EQUIPE, protocolo, desfecho, buscar, resumoHistorico, taxaResolucao, CANAIS, canalDe, contatoDe, visitanteNaPagina } from '../lib/atendimento.js';
+import { AVISO_PADRAO, enderecoChat } from '../lib/chat-atendimento.js';
 
-export const title = 'Atendimento (WhatsApp)';
+export const title = 'Atendimento';
 const ui = { aba: 'conversas', filtro: 'abertas', sel: null, simSel: null, simFav: '', busca: '', hist: false };
 let A = null, CFG = null, SET = [], CONVS = [], EXTRA = [], timer = null;
 const BADGE = { ia: 'negoc', aguardando: 'vencido', humano: 'pago', encerrada: '' };
 const hora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const nomeDe = (c) => state.cad?.favById?.[c.favorecido_id]?.nome || c.nome_perfil || foneBR(c.numero);
+const nomeDe = (c) => state.cad?.favById?.[c.favorecido_id]?.nome || c.nome_perfil || contatoDe(c);
 
 export async function render(root) {
   const e = state.empresa.id;
@@ -69,7 +70,7 @@ function conversas(c, root) {
       <span class="spacer"></span><input type="search" id="at-b" placeholder="Protocolo, nome ou telefone" value="${esc(ui.busca)}" style="min-width:260px" title="A busca olha todas as conversas, abertas e encerradas"></div>
     <div class="atd"><div class="card atd-lista" id="at-l">${L.length ? L.map(x => { const at = atraso(x, SET.find(s => s.id === x.setor_id)?.prazo_min ?? CFG.prazo_resposta_min);
       return `<a class="atd-item ${x.id === ui.sel ? 'on' : ''}" data-c="${x.id}"><div class="l1"><b>${esc(nomeDe(x))}</b><span class="small muted">${x.protocolo ? `<span class="atd-prot">#${x.protocolo}</span> · ` : ''}${haQuanto(x.ultima_em)}</span></div>
-        <div class="l2"><span class="badge ${x.situacao === 'encerrada' ? (MOTIVOS[x.motivo_encerramento]?.[1] || '') : BADGE[x.situacao]}">${x.situacao === 'encerrada' && x.motivo_encerramento ? esc(MOTIVOS[x.motivo_encerramento][0].toLowerCase()) : SIT_CURTA[x.situacao]}</span>${SET.find(s => s.id === x.setor_id) ? ` <span class="badge">${esc(SET.find(s => s.id === x.setor_id).nome)}</span>` : ''} ${x.nao_lidas ? `<span class="chat-n">${x.nao_lidas}</span>` : ''} ${x.identificado ? '' : '<span class="muted">não identificado</span>'}
+        <div class="l2"><span class="badge ${x.situacao === 'encerrada' ? (MOTIVOS[x.motivo_encerramento]?.[1] || '') : BADGE[x.situacao]}">${x.situacao === 'encerrada' && x.motivo_encerramento ? esc(MOTIVOS[x.motivo_encerramento][0].toLowerCase()) : SIT_CURTA[x.situacao]}</span>${x.canal && x.canal !== 'whatsapp' ? ` <span class="badge negoc">${CANAIS[x.canal]}</span>` : ''}${SET.find(s => s.id === x.setor_id) ? ` <span class="badge">${esc(SET.find(s => s.id === x.setor_id).nome)}</span>` : ''} ${x.nao_lidas ? `<span class="chat-n">${x.nao_lidas}</span>` : ''} ${x.identificado ? '' : '<span class="muted">não identificado</span>'}
         ${at ? `<span class="neg"> · ${at} min além do prazo</span>` : ''}${x.resumo ? ' · ' + esc(x.resumo) : ''}</div></a>`; }).join('')
       : `<div class="empty">${ui.busca.trim() ? 'Nenhuma conversa encontrada na busca.' : 'Nenhuma conversa neste filtro.'}</div>`}</div><div class="card" id="at-d"></div></div>`;
   $('#at-f', c).onclick = (ev) => { const f = ev.target.closest('[data-f]')?.dataset.f; if (f) { ui.filtro = f; ui.busca = ''; conversas(c, root); } };
@@ -88,8 +89,10 @@ async function detalhe(el, x, recarregar, abrir) {
   const fav = state.cad?.favById?.[x.favorecido_id], aberta = x.situacao !== 'encerrada', jan = textoJanela(x), fechada = janelaRestante(x) <= 0;
   const setor = SET.find(s => s.id === x.setor_id);
   el.innerHTML = `<div class="toolbar" style="margin-bottom:8px"><div><h3 style="margin:0">${esc(nomeDe(x))}${x.protocolo ? ` <span class="atd-prot" title="Protocolo do atendimento">#${x.protocolo}</span>` : ''}</h3>
-      <div class="small muted">${esc(foneBR(x.numero))}${x.nome_perfil && fav ? ' · no WhatsApp: ' + esc(x.nome_perfil) : ''} · <span class="badge ${BADGE[x.situacao]}">${SITUACOES[x.situacao]}</span>${setor ? ' · ' + esc(setor.nome) : ''}</div>
+      <div class="small muted">${x.canal && x.canal !== 'whatsapp' ? `<span class="badge negoc">${CANAIS[x.canal]}</span> ` : ''}${esc(contatoDe(x))}${x.nome_perfil && fav ? ` · ${x.canal === 'web' ? 'no chat' : x.canal === 'suporte' ? 'usuário' : 'no WhatsApp'}: ` + esc(x.nome_perfil) : ''}${visitanteNaPagina(x) ? ' · <span class="pos">com a página aberta</span>' : ''} · <span class="badge ${BADGE[x.situacao]}">${SITUACOES[x.situacao]}</span>${setor ? ' · ' + esc(setor.nome) : ''}</div>
       <div class="small ${x.identificado ? 'muted' : 'neg'}">${x.identificado ? `Identificado: ${esc(fav?.nome || 'cadastro')} (${x.identificado_por === 'telefone' ? 'pelo telefone do cadastro' : x.identificado_por === 'simulacao' ? 'simulação' : 'pela equipe'})`
+        : x.canal === 'suporte' ? 'Usuário da plataforma, identificado pelo login. Não está ligado a um cadastro de cliente ou fornecedor desta empresa.'
+        : x.canal === 'web' ? 'Visitante do link: o nome e o contato foram informados por ele e não foram conferidos. O atendente automático não informa dado nenhum até a equipe confirmar quem é.'
         : 'Contato não identificado: o atendente automático não informa dado nenhum até a equipe confirmar quem é.'}</div></div>
       <span class="spacer"></span><div class="chat-reg-acoes">
         ${aberta ? `<button class="btn ghost" data-x="vincular">${x.identificado ? 'Trocar identificação' : 'Identificar contato'}</button>` : ''}
@@ -100,7 +103,7 @@ async function detalhe(el, x, recarregar, abrir) {
     ${x.resumo ? `<p class="small" style="margin:0 0 8px"><b>Resumo do atendente automático:</b> ${esc(x.resumo)}${x.motivo_transferencia ? ` <span class="muted">(${esc(x.motivo_transferencia)})</span>` : ''}</p>` : ''}
     ${H ? `<details class="atd-hist" id="at-h" ${ui.hist && H.total ? 'open' : ''}><summary>${esc(resumoHistorico(H))}</summary>
       ${H.itens.length ? `<div class="table-wrap"><table><thead><tr><th>Protocolo</th><th>Aberto em</th><th>Como terminou</th><th>Quem atendeu</th><th class="num">Mensagens</th><th>Resumo</th></tr></thead><tbody>
-      ${H.itens.map(h => `<tr class="clickable" data-h="${h.id}" title="Abrir este atendimento"><td><b>${h.protocolo ? '#' + h.protocolo : ''}</b></td><td>${hora(h.criado_em)}</td><td><span class="badge ${h.situacao === 'encerrada' ? (MOTIVOS[h.motivo]?.[1] || '') : BADGE[h.situacao]}">${esc(h.motivo === 'inatividade' ? 'Inatividade' : desfecho(h))}</span></td>
+      ${H.itens.map(h => `<tr class="clickable" data-h="${h.id}" title="Abrir este atendimento"><td><b>${h.protocolo ? '#' + h.protocolo : ''}</b>${h.canal && h.canal !== 'whatsapp' ? ` <span class="muted small">${CANAIS[h.canal]}</span>` : ''}</td><td>${hora(h.criado_em)}</td><td><span class="badge ${h.situacao === 'encerrada' ? (MOTIVOS[h.motivo]?.[1] || '') : BADGE[h.situacao]}">${esc(h.motivo === 'inatividade' ? 'Inatividade' : desfecho(h))}</span></td>
         <td>${esc(h.atendente || (h.situacao === 'encerrada' ? 'automático' : '—'))}${h.setor ? ` <span class="muted small">· ${esc(h.setor)}</span>` : ''}</td><td class="num">${h.mensagens}</td><td class="wrap small">${esc(h.obs || h.resumo || '')}</td></tr>`).join('')}</tbody></table></div>
       ${H.total > H.itens.length ? `<p class="small muted" style="margin:6px 0 0">Mostrando os ${H.itens.length} mais recentes de ${H.total}.</p>` : ''}` : ''}</details>` : ''}
     <div class="atd-fio" id="at-fio">${fio(M)}</div>
@@ -121,7 +124,7 @@ async function detalhe(el, x, recarregar, abrir) {
     $('#at-env', el).disabled = true;
     try {
       await q(sb.rpc('atd_enviar', { p_conversa: x.id, p_texto: t }));
-      if (!x.simulada) { const { data, error } = await sb.functions.invoke('atendimento', { body: { acao: 'enviar', conversa: x.id } }); if (error || data?.erro) toast('Mensagem gravada, mas não saiu: ' + (data?.erro || error.message), true); }
+      if (!x.simulada && (x.canal || 'whatsapp') === 'whatsapp') { const { data, error } = await sb.functions.invoke('atendimento', { body: { acao: 'enviar', conversa: x.id } }); if (error || data?.erro) toast('Mensagem gravada, mas não saiu: ' + (data?.erro || error.message), true); }
       await recarregar();
     } catch (err) { fail(err); $('#at-env', el).disabled = false; }
   };
@@ -197,8 +200,10 @@ async function simular(c, root) {
 // ------------------------------------------------------------ parâmetros (administrador)
 async function parametros(c, root) {
   const p = CFG || {}, e = state.empresa.id, v = (k, d) => p[k] ?? d;
-  let MEMB = [], USO = null;
-  try { [MEMB, USO] = await Promise.all([q(sb.rpc('listar_membros', { p_empresa: e })).catch(() => []), q(sb.rpc('atd_uso', { p_empresa: e, p_de: today().slice(0, 8) + '01', p_ate: today() })).catch(() => null)]); } catch { /* segue sem a lista */ }
+  let MEMB = [], USO = null, SUP = null;
+  try { [MEMB, USO, SUP] = await Promise.all([q(sb.rpc('listar_membros', { p_empresa: e })).catch(() => []), q(sb.rpc('atd_uso', { p_empresa: e, p_de: today().slice(0, 8) + '01', p_ate: today() })).catch(() => null),
+    q(sb.rpc('sup_situacao', { p_empresa: e })).catch(() => null)]); } catch { /* segue sem a lista */ }
+  const url = p.web_link ? enderecoChat(location.origin + location.pathname, p.web_link) : '';
   const nomeM = (id) => { const m = MEMB.find(z => z.user_id === id); return m ? String(m.email || '').split('@')[0] : 'usuário'; };
   c.innerHTML = `<div class="card"><h3 style="margin-top:0">Parâmetros do atendimento</h3>
     ${A.whatsapp ? '' : '<p class="small neg" style="margin-top:0">O WhatsApp oficial da empresa ainda não está ligado (Central de Integrações › WhatsApp). Sem ele, só a Simulação funciona.</p>'}
@@ -221,6 +226,22 @@ async function parametros(c, root) {
       <div class="atd-chk" style="margin-top:6px"><label class="chk"><input type="checkbox" id="pa-ct" ${v('confiar_telefone', true) ? 'checked' : ''}> Identificar o contato pelo telefone do cadastro (um único cadastro com o número)</label></div>
       <p class="small muted" style="margin:4px 0 0">Desmarcado, todo contato começa não identificado e só a equipe confirma quem é. O atendente nunca altera cadastro, dá desconto ou promete prazo.</p></fieldset>
     <fieldset style="margin-top:10px"><legend>Quem atende (além do administrador)</legend><div class="atd-chk">${PAPEIS.map(([k, t]) => `<label class="chk"><input type="checkbox" class="pa-p" value="${k}" ${v('papeis_atender', ['admin', 'diretor', 'financeiro', 'compras', 'vendas']).includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div></fieldset>
+    <fieldset style="margin-top:10px"><legend>Chat pelo link (site, assinatura de e-mail, QR code)</legend>
+      <div class="atd-chk"><label class="chk"><input type="checkbox" id="pa-wa" ${p.web_ativo ? 'checked' : ''}> Atender também pelo link fixo da empresa, sem WhatsApp</label>
+        <label class="chk"><input type="checkbox" id="pa-wc" ${v('web_exigir_contato', true) ? 'checked' : ''}> Exigir telefone ou e-mail do visitante</label></div>
+      <div style="margin-top:8px">${url ? `<div class="small muted">Endereço do chat</div><div class="atd-link" id="pa-url">${esc(url)}</div>` : '<span class="small muted">O endereço aparece aqui depois de gerar o link.</span>'}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${url ? '<button class="btn ghost" id="pa-wcp">Copiar o endereço</button><a class="btn ghost" target="_blank" rel="noopener" href="' + esc(url) + '">Abrir</a>' : ''}
+          <button class="btn ghost" id="pa-wg" ${CFG ? '' : 'disabled'}>${url ? 'Gerar novo endereço' : 'Gerar o endereço'}</button></div></div>
+      <div class="grid-form" style="margin-top:8px"><label class="c2">Título da página<input id="pa-wt" maxlength="80" value="${esc(p.web_titulo || '')}" placeholder="Atendimento"></label>
+        <label class="xs" title="Atendimentos novos pelo link em uma hora, somando todos os visitantes. Protege contra abuso e contra o custo da IA.">Novos por hora (máx.)<input id="pa-wh" type="number" min="1" max="1000" value="${v('web_limite_hora', 30)}"></label>
+        <label class="xs" title="Mensagens que o mesmo visitante pode mandar em um minuto">Mensagens por minuto<input id="pa-wm" type="number" min="1" max="60" value="${v('web_limite_msgs_min', 10)}"></label>
+        <label class="xs" title="Em branco: os atendimentos do link ficam guardados. Preenchido: os encerrados há mais tempo são apagados sozinhos, toda madrugada.">Guardar por (dias)<input id="pa-wd" type="number" min="30" max="3650" value="${p.web_guardar_dias ?? ''}" placeholder="sem prazo"></label></div>
+      <label style="display:block;margin-top:8px">Mensagem de boas-vindas<textarea id="pa-wb" rows="2" maxlength="500" style="width:100%" placeholder="Ex.: Olá! Conte como podemos ajudar.">${esc(p.web_boas_vindas || '')}</textarea></label>
+      <label style="display:block;margin-top:8px">Aviso de privacidade (o visitante precisa aceitar antes de começar)<textarea id="pa-wp" rows="3" maxlength="1500" style="width:100%">${esc(p.web_privacidade ?? AVISO_PADRAO)}</textarea></label>
+      <p class="small muted" style="margin:4px 0 0">Quem entra pelo link começa não identificado: o atendente automático conversa e passa para a equipe, mas não informa título, nota ou pedido até a equipe confirmar quem é. Revise o aviso de privacidade com o responsável pela LGPD.</p></fieldset>
+    ${SUP?.admin_plataforma ? `<fieldset style="margin-top:10px"><legend>Suporte da plataforma (só o administrador da plataforma vê)</legend>
+      <div class="atd-chk"><label class="chk"><input type="checkbox" id="pa-sup" ${SUP.recebe_aqui ? 'checked' : ''} ${CFG ? '' : 'disabled'}> Esta empresa recebe os atendimentos de "Ajuda › Falar com o suporte" de todos os usuários da plataforma</label></div>
+      <p class="small muted" style="margin:4px 0 0">Só uma empresa recebe o suporte. Marcar aqui tira de onde estava. O atendimento chega com o nome, o perfil e a empresa de quem pediu.</p></fieldset>` : ''}
     <div style="margin-top:12px;text-align:right"><button class="btn" id="pa-ok">Salvar parâmetros</button></div></div>
     <div class="card" style="margin-top:12px"><div class="toolbar"><h3 style="margin:0">Setores</h3><span class="spacer"></span><button class="btn ghost" id="st-novo" ${CFG ? '' : 'disabled'}>Novo setor</button></div>
       <p class="small muted">O atendente escolhe o setor pelo assunto e avisa os responsáveis. Com um só responsável, ele diz o nome ao contato ("o Diego te responde em até 10 minutos").</p>
@@ -233,13 +254,28 @@ async function parametros(c, root) {
   $('#pa-ok', c).onclick = async () => {
     const row = { ativo: $('#pa-at', c).checked, ia_ativa: $('#pa-ia', c).checked, nome_assistente: $('#pa-nm', c).value.trim(), modelo: $('#pa-md', c).value, instrucoes: $('#pa-in', c).value,
       dias: $$('.pa-d:checked', c).map(z => +z.value), hora_inicio: $('#pa-hi', c).value, hora_fim: $('#pa-hf', c).value, prazo_resposta_min: +$('#pa-pz', c).value, encerrar_horas: +$('#pa-eh', c).value,
-      protocolo_inicial: +$('#pa-pi', c).value || 1, limite_ia_dia: +$('#pa-lm', c).value, confiar_telefone: $('#pa-ct', c).checked, assuntos: $$('.pa-a:checked', c).map(z => z.value), papeis_atender: $$('.pa-p:checked', c).map(z => z.value) };
+      protocolo_inicial: +$('#pa-pi', c).value || 1,
+      web_ativo: $('#pa-wa', c).checked, web_exigir_contato: $('#pa-wc', c).checked, web_titulo: $('#pa-wt', c).value, web_boas_vindas: $('#pa-wb', c).value, web_privacidade: $('#pa-wp', c).value,
+      web_limite_hora: +$('#pa-wh', c).value, web_limite_msgs_min: +$('#pa-wm', c).value, web_guardar_dias: $('#pa-wd', c).value.trim(), limite_ia_dia: +$('#pa-lm', c).value, confiar_telefone: $('#pa-ct', c).checked, assuntos: $$('.pa-a:checked', c).map(z => z.value), papeis_atender: $$('.pa-p:checked', c).map(z => z.value) };
     if (row.nome_assistente.length < 2) return toast('Dê um nome ao atendente', true);
     if (!row.dias.length) return toast('Escolha os dias de atendimento', true);
     if (!(row.protocolo_inicial >= 1 && row.protocolo_inicial <= 900000000)) return toast('Número inicial do protocolo inválido', true);
     if (!(row.hora_fim > row.hora_inicio)) return toast('O horário final tem de ser depois do inicial', true);
-    try { await q(sb.rpc('atd_config_salvar', { p_empresa: e, p: row })); toast('Parâmetros salvos'); render(root); } catch (err) { fail(err); }
+    if (row.web_ativo && !p.web_link) return toast('Gere o endereço do chat antes de ligar o atendimento pelo link', true);
+    if (row.web_ativo && !row.web_privacidade.trim()) return toast('Escreva o aviso de privacidade do chat pelo link', true);
+    if (!(row.web_limite_hora >= 1 && row.web_limite_hora <= 1000) || !(row.web_limite_msgs_min >= 1 && row.web_limite_msgs_min <= 60)) return toast('Confira os limites do chat pelo link', true);
+    if (row.web_guardar_dias && !(+row.web_guardar_dias >= 30 && +row.web_guardar_dias <= 3650)) return toast('Prazo de guarda: de 30 a 3.650 dias, ou em branco', true);
+    try {
+      await q(sb.rpc('atd_config_salvar', { p_empresa: e, p: row }));
+      const sp = $('#pa-sup', c); if (sp && sp.checked !== !!SUP?.recebe_aqui) await q(sb.rpc('sup_definir', { p_empresa: e, p_ligar: sp.checked }));
+      toast('Parâmetros salvos'); render(root);
+    } catch (err) { fail(err); }
   };
+  $('#pa-wg', c).onclick = async () => {
+    if (url && !confirm('Gerar um novo endereço? O endereço atual deixa de funcionar na hora: quem estiver com ele no site, no e-mail ou em QR code precisa receber o novo.')) return;
+    try { await q(sb.rpc('atd_web_link_gerar', { p_empresa: e })); toast('Endereço gerado'); render(root); } catch (err) { fail(err); }
+  };
+  $('#pa-wcp', c) && ($('#pa-wcp', c).onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Endereço copiado'); } catch { toast('Selecione o endereço e copie', true); } });
   $('#st-novo', c).onclick = () => setor(null, MEMB, root);
   $$('[data-st]', c).forEach(b => { b.onclick = () => setor(SET.find(s => s.id === b.dataset.st), MEMB, root); });
 }

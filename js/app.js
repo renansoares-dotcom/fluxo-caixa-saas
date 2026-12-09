@@ -158,6 +158,7 @@ const routes = {
   'conferencia': () => import(`./pages/conferencia.js?v=${V}`),
   'fechamento': () => import(`./pages/fechamento.js?v=${V}`),
   'tutoriais': () => import(`./pages/tutoriais.js?v=${V}`),
+  'suporte': () => import(`./pages/suporte.js?v=${V}`),
   'conversas': () => import(`./pages/conversas.js?v=${V}`),
   'orcamento': () => import(`./pages/orcamento.js?v=${V}`),
   'orcado-realizado': () => import(`./pages/orcado-realizado.js?v=${V}`),
@@ -348,7 +349,7 @@ function aplicarAreas() {
   const rh = $('#nav .nav-area[data-area="rh"]'); if (rh) rh.hidden = !temRH();
 }
 // perfil de acesso por tela (melhoria 10.2): só nos papéis de menu completo; esconde o que o perfil não inclui
-const TELAS_LIVRES = ['tutoriais', 'meus-avisos', 'conversas', 'portal', 'relatorios/emitidos', 'almoxarifado'];
+const TELAS_LIVRES = ['tutoriais', 'suporte', 'meus-avisos', 'conversas', 'portal', 'relatorios/emitidos', 'almoxarifado'];
 async function aplicarPerfil(empresa, papel) {
   $$('#nav a[data-perfil-oculto]').forEach(a => { a.hidden = false; delete a.dataset.perfilOculto; });
   $$('#nav .nav-area[data-perfil-oculto]').forEach(a => { a.hidden = false; delete a.dataset.perfilOculto; });
@@ -485,12 +486,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#side
 // perfil compras: Pagamentos Antecipados e o módulo Compras
 // perfil vendas (representante): só a área Comercial
 // perfil producao (operador no terminal do setor)
-const rotaDeMotorista = (r) => ['logistica/motorista', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // motorista: só o app (melhoria 7.1)
-const rotaDeColaborador = (r) => ['portal', 'meus-avisos'].includes(r);   // colaborador: só o Meu Portal (melhoria 8.2)
-const rotaDePortaria = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'tutoriais', 'meus-avisos'].includes(r);   // porteiro: só a Portaria (SQL 210)
-const rotaDeProducao = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeVendas = (r) => r === 'comercial' || ['portaria', 'logistica/rastreamento', 'portal', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
-const rotaDeCompras = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
+const rotaDeMotorista = (r) => ['logistica/motorista', 'portal', 'suporte', 'tutoriais', 'meus-avisos'].includes(r);   // motorista: só o app (melhoria 7.1)
+const rotaDeColaborador = (r) => ['portal', 'suporte', 'meus-avisos'].includes(r);   // colaborador: só o Meu Portal (melhoria 8.2)
+const rotaDePortaria = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'suporte', 'tutoriais', 'meus-avisos'].includes(r);   // porteiro: só a Portaria (SQL 210)
+const rotaDeProducao = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'suporte', 'problemas', 'comercial/pos-venda', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'producao/terminal', 'producao/ordens', 'producao/rastreio', 'manutencao/celular', 'manutencao/ordens', 'qualidade/inspecoes', 'qualidade/nao-conformidades', 'tintas/ordens', 'tintas/receitas', 'tintas/previsao', 'recuperadora/entradas', 'recuperadora/lotes', 'recuperadora/processamento', 'recuperadora/qualidade', 'preimpressao', 'preimpressao/artes', 'estoque/kardex', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeVendas = (r) => r === 'comercial' || ['portaria', 'logistica/rastreamento', 'portal', 'suporte', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'comercial/carteira', 'comercial/funil', 'comercial/mapa', 'comercial/comissoes', 'comercial/competitividade', 'comercial/cadastro-reforma', 'preimpressao', 'preimpressao/artes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r);
+const rotaDeCompras = (r) => ['portaria', 'logistica/rastreamento', 'portal', 'suporte', 'notas/sefaz', 'problemas', 'processos', 'relatorios/emitidos', 'almoxarifado', 'hoje', 'agenda', 'orcamento-cc', 'perguntar', 'comercial/atendimento', 'comercial/pos-venda', 'paraquedas', 'compras', 'estoque', 'estoque/implantacao', 'estoque/reposicao', 'estoque/inventario', 'estoque/inventario-geral', 'estoque/recebimento', 'estoque/enderecos', 'estoque/patrimonio', 'arquivo', 'estoque/produtos', 'estoque/kardex', 'estoque/parametros', 'qualidade/inspecoes', 'tutoriais', 'conversas', 'meus-avisos'].includes(r) || r.startsWith('compras/');
 let renderSeq = 0;
 async function render() {
   if (!state.empresa) return;

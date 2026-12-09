@@ -116,7 +116,7 @@ test('a tela está cadastrada: rota, código, menu, perfil portaria e manual', (
   assert.match(index, /data-route="portaria"[^>]*class="[^"]*nav-portaria[^"]*"[^>]*>Portaria</); assert.match(pagina, /export const title = 'Portaria'/);
   assert.match(tut, /id: 'portaria'[^}]*rotas: \['portaria'\]/); assert.ok(ler('tutoriais/portaria.md').includes('LOG007'));
   // o porteiro só chega à Portaria, aos avisos, ao Meu Portal e aos manuais
-  assert.match(app, /const rotaDePortaria = \(r\) => \['portaria', 'logistica\/rastreamento', 'portal', 'tutoriais', 'meus-avisos'\]/); assert.match(app, /state\.papel === 'portaria' && !rotaDePortaria\(route\)/);
+  assert.match(app, /const rotaDePortaria = \(r\) => \['portaria', 'logistica\/rastreamento', 'portal', 'suporte', 'tutoriais', 'meus-avisos'\]/); assert.match(app, /state\.papel === 'portaria' && !rotaDePortaria\(route\)/);
   assert.match(css, /\.so-portaria #nav/); assert.match(cfg, /\['portaria', 'Portaria/);
   for (const r of ['meus-avisos', 'portal']) assert.match(index, new RegExp(`data-route="${r}" class="[^"]*nav-portaria`));
   // quem autoriza ou consulta nos perfis de menu reduzido também alcança a tela

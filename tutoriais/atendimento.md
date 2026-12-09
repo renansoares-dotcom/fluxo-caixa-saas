@@ -1,7 +1,7 @@
 ---
-titulo: Atendimento — WhatsApp com atendente automático (IA)
-tela: Comercial › Atendimento (WhatsApp) (COM011)
-versao: 1.1
+titulo: Atendimento — WhatsApp, chat pelo link e suporte, com atendente automático (IA)
+tela: Comercial › Atendimento (COM011)
+versao: 1.2
 atualizado: 2026-12-09
 ---
 ## 1. Para que serve
@@ -139,24 +139,93 @@ Só o administrador altera.
 
 ![Figura 6 — Parâmetros, setores e uso do mês (dados fictícios)](img/atendimento-6.jpg)
 
-## 7. O que precisa estar ligado
+## 7. Chat pelo link
+
+O chat pelo link é um **endereço fixo da empresa** que abre uma conversa pelo navegador, sem WhatsApp e sem instalar nada. Coloque no site, na assinatura de e-mail ou em um QR code.
+
+A conversa do link cai na **mesma fila** das conversas do WhatsApp, com protocolo, histórico e motivo do encerramento. O atendente automático responde primeiro, do mesmo jeito.
+
+| | WhatsApp | Chat pelo link |
+|---|---|---|
+| Depende da Meta | Sim | Não |
+| Regra de 24 horas para responder | Sim | Não |
+| Como o contato é identificado | Pelo telefone do cadastro | Não é: só a equipe confirma quem é |
+| O contato recebe a resposta | No WhatsApp dele | Na página, enquanto ela estiver aberta ou quando voltar ao link no mesmo aparelho |
+
+### 7.1 Ligar o chat pelo link
+
+![Figura 7 — Parâmetros do chat pelo link: ligar, o endereço, os limites e o aviso de privacidade (dados fictícios)](img/atendimento-7.jpg)
+
+Só o administrador, em **Parâmetros › Chat pelo link**:
+
+1. Clique em **Gerar o endereço**.
+2. Revise o **aviso de privacidade**. O visitante precisa aceitar antes de começar.
+3. Preencha o título da página e a mensagem de boas-vindas.
+4. Marque **Atender também pelo link fixo da empresa** e salve.
+5. Copie o endereço e publique onde os contatos vão encontrar.
+
+| Parâmetro | Para que serve | Valor inicial |
+|---|---|---|
+| Exigir telefone ou e-mail | O visitante só começa se informar um contato para retorno | Ligado |
+| Novos por hora | Máximo de atendimentos novos pelo link em uma hora, somando todos os visitantes | 30 |
+| Mensagens por minuto | Máximo que o mesmo visitante envia em um minuto | 10 |
+| Guardar por (dias) | Em branco, nada é apagado. Preenchido, os atendimentos do link encerrados há mais tempo são apagados sozinhos | Em branco |
+
+**Gerar novo endereço** troca o link. O anterior deixa de funcionar na hora, em todos os lugares onde foi publicado.
+
+Os limites protegem contra abuso e contra o custo da IA. O limite diário de respostas automáticas também vale para o link.
+
+### 7.2 Como chega para a equipe
+
+![Figura 8 — Conversa que entrou pelo link: o selo do canal e o contato informado pelo visitante (dados fictícios)](img/atendimento-8.jpg)
+
+A conversa aparece com o selo **Chat pelo link** e com o telefone ou e-mail que o visitante informou. Enquanto ele estiver com a página aberta, a tela mostra "com a página aberta".
+
+O visitante do link **não é identificado**. O nome e o contato foram digitados por ele e ninguém conferiu. Por isso o atendente automático conversa e passa para a equipe, mas não informa título, nota ou pedido. Depois que a equipe confirma quem é, em **Identificar contato**, o atendente passa a informar os dados daquele cadastro.
+
+Se o visitante fechar a página, a resposta fica guardada e ele a vê quando abrir o link de novo no mesmo aparelho. Para garantir o retorno, use o contato que ele informou.
+
+### 7.3 O que o visitante vê
+
+![Figura 9 — O que o visitante vê ao abrir o link (dados fictícios)](img/atendimento-9.jpg)
+
+O visitante informa o nome, o contato e a mensagem, aceita o aviso de privacidade e começa. A página mostra o número do protocolo e quem está respondendo: o atendimento automático ou a equipe.
+
+![Figura 10 — A conversa do visitante, com o protocolo (dados fictícios)](img/atendimento-10.jpg)
+
+Quando o atendimento é encerrado, a página avisa e oferece iniciar um novo.
+
+## 8. Suporte da plataforma
+
+A tela **Ajuda › Falar com o suporte** abre, para qualquer usuário, uma conversa com o suporte da plataforma. Esses atendimentos chegam na fila de **uma empresa**, definida pelo administrador da plataforma.
+
+- Em **Parâmetros › Suporte da plataforma**, marque **Esta empresa recebe os atendimentos de "Falar com o suporte"**. O quadro só aparece para o administrador da plataforma.
+- A conversa chega com o selo **Suporte** e com o nome, o perfil e a empresa de quem pediu.
+- Quem pediu é avisado no sino a cada resposta da equipe.
+- Só uma empresa recebe o suporte. Marcar em outra tira da anterior.
+
+O manual de quem pede ajuda é o **Falar com o suporte**.
+
+## 9. O que precisa estar ligado
 
 1. **WhatsApp oficial da empresa** (API da Meta), na Central de Integrações, com o número dedicado ao atendimento.
 2. **Webhook da Meta** apontando para a função "atendimento" da plataforma, com o token de verificação.
 3. **Segredos** cadastrados pelo administrador no Supabase: `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` e `ANTHROPIC_API_KEY`. Os valores nunca aparecem na plataforma.
 4. **Parâmetros** desta tela salvos, com o atendimento ligado.
 
-Sem os itens 1 e 2, só a Simulação funciona. O número usado na API oficial deixa de funcionar no aplicativo comum do WhatsApp no celular.
+Sem os itens 1 e 2, funcionam a Simulação, o chat pelo link e o suporte, que não dependem do WhatsApp. O número usado na API oficial deixa de funcionar no aplicativo comum do WhatsApp no celular.
 
-## 8. Segurança
+## 10. Segurança
 
 - O atendente automático só usa três ações: consultar um assunto do próprio contato, passar para a equipe e responder. Ele não tem como alterar nada.
 - As consultas são feitas pelo banco, que confere se o contato está identificado e se o assunto está liberado. Não dependem de a IA "obedecer".
 - O que o contato escreve é tratado como assunto da conversa, nunca como ordem. Pedidos para "ignorar as regras" são descartados.
 - Cada mensagem recebida tem a assinatura da Meta conferida. Mensagem sem assinatura válida é recusada.
+- No chat pelo link, o visitante só lê e escreve na própria conversa, com uma chave que fica no navegador dele; a plataforma guarda apenas o resumo dessa chave. Ele nunca vê as notas internas, o resumo nem os dados da empresa.
+- No suporte, quem pede só vê o próprio atendimento. Não lê nada da empresa que presta o suporte.
 - As conversas ficam registradas, com quem respondeu cada mensagem. As mensagens passam pelo fornecedor da IA (Anthropic) para gerar a resposta; informe isso na política de privacidade da empresa.
 
-## 9. Dúvidas comuns
+## 11. Dúvidas comuns
 
 **O contato fica sabendo que é um atendente automático?** Ele escreve em tom natural e não se anuncia como robô. Se perguntarem, diz a verdade: é o atendimento automático da empresa, e uma pessoa pode assumir.
 
@@ -170,9 +239,16 @@ Sem os itens 1 e 2, só a Simulação funciona. O número usado na API oficial d
 
 **Os atendimentos antigos têm protocolo?** Sim. Os que já existiam foram numerados pela ordem de abertura. O motivo do encerramento só existe nos encerrados por inatividade e nos encerrados daqui para a frente.
 
-## 10. Histórico de versões
+**Posso usar o chat pelo link sem ter o WhatsApp oficial?** Sim. Ele não depende da Meta. Basta ligar o atendimento e o chat nos Parâmetros.
+
+**O visitante do link pode ver os boletos dele?** Só depois que a equipe confirmar quem é, em Identificar contato. Antes disso o atendente automático não informa dado nenhum.
+
+**Dá para pôr o chat dentro do site da empresa?** Nesta versão o chat abre em página própria, pelo endereço. Use um botão ou um link no site apontando para ele.
+
+## 12. Histórico de versões
 
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 01/12/2026 | Primeira versão: atendente automático pelo WhatsApp, fila de conversas, simulação, parâmetros e setores (SQL 201). |
 | 1.1 | 09/12/2026 | Número de protocolo em cada atendimento, busca por protocolo, nome ou telefone, histórico do contato, motivo do encerramento e percentual de resolvidos no uso do mês (SQL 212). |
+| 1.2 | 09/12/2026 | Chat pelo link fixo da empresa, sem WhatsApp: endereço, aviso de privacidade, limites e prazo de guarda; selo do canal nas conversas; suporte da plataforma recebido na fila de uma empresa (SQL 213). |

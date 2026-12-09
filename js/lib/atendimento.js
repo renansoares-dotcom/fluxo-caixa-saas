@@ -28,7 +28,7 @@ export function haQuanto(iso, agora = Date.now()) {
 }
 // o WhatsApp só aceita resposta livre até 24 h depois da última mensagem do contato. Devolve os minutos que restam (0 = fechou).
 export function janelaRestante(conv, agora = Date.now()) {
-  if (conv?.simulada) return Infinity;
+  if (conv?.simulada || (conv?.canal && conv.canal !== 'whatsapp')) return Infinity;   // link e suporte não têm a regra de 24 horas
   if (!conv?.ultima_cliente_em) return 0;
   return Math.max(0, Math.floor((new Date(conv.ultima_cliente_em).getTime() + 24 * 3600e3 - agora) / 60000));
 }
@@ -93,3 +93,15 @@ export function taxaResolucao(uso) {
   const e = +uso?.encerradas || 0; if (!e || !uso.motivos) return null;
   return Math.round((+uso.motivos.resolvido || 0) * 100 / e);
 }
+
+// ------------------------------------------------------------ melhorias 2 (SQL 213): canais (WhatsApp, chat pelo link, suporte da plataforma)
+export const CANAIS = { whatsapp: 'WhatsApp', web: 'Chat pelo link', suporte: 'Suporte' };
+export const canalDe = (c) => (c?.simulada ? 'simulação' : CANAIS[c?.canal] || CANAIS.whatsapp);
+// por onde responder ao contato: o telefone, o contato que o visitante informou ou quem pediu o suporte
+export function contatoDe(c) {
+  if (c?.canal === 'web') return c.web_contato || 'sem contato informado';
+  if (c?.canal === 'suporte') return c.origem_rotulo || c.web_contato || 'usuário da plataforma';
+  return foneBR(c?.numero);
+}
+// o visitante do link está com a página aberta? (leu há menos de 1 minuto)
+export const visitanteNaPagina = (c, agora = Date.now()) => c?.canal === 'web' && c.situacao !== 'encerrada' && !!c.web_visto_em && agora - new Date(c.web_visto_em).getTime() < 60000;

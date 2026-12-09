@@ -64,6 +64,8 @@ export const MANUAIS = [
     resumo: 'Entrada e saída de veículos e pessoas, veículo da empresa com quilometragem, protocolo de documentos e encomendas com a baixa na retirada, saída de material por nota ou por autorização, alertas e o livro da portaria.' },
   { id: 'rastreamento', titulo: 'Rastreamento da frota — mapa, caminho do dia e integração com o rastreador', area: 'Logística', rotas: ['logistica/rastreamento'],
     resumo: 'Onde está cada veículo agora, a situação (em movimento, parado, desligado, sem sinal), o caminho do dia com as paradas, o cadastro do rastreador de cada veículo e o endereço e a chave que o fornecedor usa para enviar as posições.' },
+  { id: 'suporte', titulo: 'Falar com o suporte — atendimento da plataforma pelo chat', area: 'Ajuda', rotas: ['suporte'],
+    resumo: 'Como pedir ajuda ao suporte da plataforma sem sair dela: abrir o atendimento, acompanhar a resposta pelo sino, o que o suporte recebe sobre você e o que fazer fora do horário.' },
   { id: 'atendimento', titulo: 'Atendimento — WhatsApp com atendente automático (IA)', area: 'Comercial', rotas: ['comercial/atendimento'],
     resumo: 'O atendente automático responde como gente, informa só os dados do próprio contato e passa para a equipe com o resumo; a equipe assume, responde e encerra na mesma tela.' },
   { id: 'competitividade', titulo: 'Análise de Competitividade de Preço — custo líquido para o cliente', area: 'Comercial', rotas: ['comercial/competitividade'],

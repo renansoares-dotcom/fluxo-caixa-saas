@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://ceyzvhcpgokysgmpdalt.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'none'">
+  <title>Atendimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css?v=20261209a">
+  <link rel="icon" type="image/svg+xml" href="assets/induxis-icon.svg">
+  <style>
+    body{background:var(--bg)}
+    .cw{max-width:640px;margin:0 auto;padding:14px;min-height:100dvh;display:flex;flex-direction:column}
+    .cw-top{padding:6px 0 12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+    .cw-top h1{font-size:19px;margin:0}
+    .cw-rod{margin-top:auto;padding-top:14px;font-size:11.5px;color:var(--muted);text-align:center}
+    .cw-rod img{height:14px;vertical-align:-2px;opacity:.8}
+    .cw label{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:10px}
+    .cw .chk{flex-direction:row;align-items:flex-start;gap:8px;font-weight:400}
+    .cw .chk input{width:auto;min-height:0;margin-top:3px}
+    .cw-aviso{background:var(--primary-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:12px;white-space:pre-wrap}
+    #cw-fio{flex:1;min-height:300px;max-height:62vh}
+  </style>
+</head>
+<body>
+  <div class="cw">
+    <div class="cw-top"><h1 id="cw-tit">Atendimento</h1><div class="small muted" id="cw-emp"></div></div>
+    <div id="cw-main"><div class="loading">Carregando…</div></div>
+    <div class="cw-rod">Atendimento pela <img class="logo-light" src="assets/induxis-logo.svg" alt="Indúxis"><img class="logo-dark" src="assets/induxis-logo-dark.svg" alt="Indúxis"></div>
+  </div>
+  <div id="modal-root"></div><div id="toast-root"></div>
+  <script type="module" src="js/chat-publico.js"></script>
+</body>
+</html>
