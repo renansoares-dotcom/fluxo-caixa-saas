@@ -1254,6 +1254,9 @@ div.cp-interno{background:var(--bg2,rgba(0,0,0,.02));padding:8px 10px;border-rad
 .atd-item{display:block;padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer}
 .atd-item:hover,.atd-item.on{background:var(--primary-soft)}
 .atd-item .l1{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.atd>.card{min-width:0}.atd-hist .table-wrap{overflow-x:auto}
+.atd-prot{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;font-size:12px;color:var(--muted)}h3 .atd-prot{font-size:14px;margin-left:4px}
+.atd-hist{margin:0 0 8px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px}.atd-hist summary{cursor:pointer;color:var(--muted)}.atd-hist[open] summary{margin-bottom:6px}.atd-hist tr.clickable{cursor:pointer}
 .atd-item .l2{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .atd-fio{display:flex;flex-direction:column;gap:6px;max-height:52vh;min-height:220px;overflow:auto;padding:14px;background:var(--bg);border-radius:8px}
 .atd-b{max-width:78%;padding:7px 11px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.35}

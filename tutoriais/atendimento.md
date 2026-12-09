@@ -1,8 +1,8 @@
 ---
 titulo: Atendimento — WhatsApp com atendente automático (IA)
 tela: Comercial › Atendimento (WhatsApp) (COM011)
-versao: 1.0
-atualizado: 2026-12-01
+versao: 1.1
+atualizado: 2026-12-09
 ---
 ## 1. Para que serve
 
@@ -15,7 +15,7 @@ O WhatsApp da empresa passa a ser atendido primeiro por um **atendente automáti
 
 Exemplo (dados fictícios): o cliente escreve "a entrega chegou faltando de novo" e "quero falar com uma pessoa". O atendente responde "entendi, Rafael, já te passo pro pessoal de Entregas", "o Diego te responde em até 10 minutos" e "me confirma o número do pedido ou da nota que ele já abre o caso".
 
-![Figura 1 — Conversa passada para a equipe: o resumo do atendente automático e o histórico (dados fictícios)](img/atendimento-1.jpg)
+![Figura 1 — Conversa passada para a equipe: o protocolo, o resumo do atendente automático e a conversa (dados fictícios)](img/atendimento-1.jpg)
 
 ## 2. O que o atendente automático faz e o que não faz
 
@@ -47,7 +47,7 @@ A aba **Conversas** mostra a fila. Quem espera há mais tempo aparece primeiro.
 | Automático | O atendente automático está cuidando |
 | Aguardando | Foi passada para a equipe e ninguém assumiu ainda. Passou do prazo combinado, aparece em vermelho |
 | Equipe | Uma pessoa assumiu |
-| Encerrada | Terminou. A próxima mensagem do contato abre uma conversa nova |
+| Encerrada | Terminou. A lista mostra como terminou. A próxima mensagem do contato abre um atendimento novo |
 
 Em cada conversa:
 
@@ -56,11 +56,60 @@ Em cada conversa:
 - **Identificar contato:** vincula o número a um cliente ou fornecedor do cadastro.
 - **Passar para setor:** manda para outro setor, com o resumo.
 - **Devolver ao automático:** o atendente volta a responder.
-- **Encerrar:** fecha a conversa.
+- **Encerrar:** fecha a conversa e registra como ela terminou (item 4.3).
 
 **Regra de 24 horas do WhatsApp.** A empresa só pode mandar resposta livre até 24 horas depois da última mensagem do contato. Passado esse prazo, a tela avisa e bloqueia o envio. A conversa parada pelo tempo definido nos Parâmetros é encerrada sozinha.
 
 A tela confere mensagens novas a cada 10 segundos. Quem é responsável pelo setor também recebe o aviso no sino e, se tiver marcado, no celular.
+
+### 4.1 Protocolo e busca
+
+Cada atendimento recebe um **número de protocolo**, em sequência, que aparece na lista e no alto da conversa (por exemplo, **#1287**). Ele serve para a equipe e o contato falarem do mesmo atendimento sem confusão.
+
+- O número é da empresa e não se repete.
+- A mensagem seguinte do mesmo contato, com o atendimento ainda aberto, continua no mesmo protocolo.
+- Depois de encerrado, a próxima mensagem abre um atendimento novo, com outro protocolo.
+- A Simulação não gasta número.
+
+A **busca**, ao lado dos filtros, acha a conversa pelo protocolo (`#1287` ou `1287`), pelo nome, pelo telefone ou por uma palavra do resumo. Ela olha todas as conversas, abertas e encerradas.
+
+### 4.2 Histórico do contato
+
+Abaixo do nome, a tela mostra quantos atendimentos anteriores o contato já teve. Clique na linha para abrir a lista.
+
+![Figura 3 — Histórico do contato: os atendimentos anteriores, como terminaram e quem atendeu (dados fictícios)](img/atendimento-3.jpg)
+
+Entram no histórico os atendimentos do **mesmo número** e, quando o contato está identificado, os do **mesmo cadastro**, mesmo que tenham vindo de outro número.
+
+| Coluna | O que mostra |
+|---|---|
+| Protocolo | O número daquele atendimento |
+| Aberto em | Data e hora da primeira mensagem |
+| Como terminou | Resolvido, contato não respondeu, inatividade, engano ou outro motivo |
+| Quem atendeu | A pessoa e o setor; "automático" quando ninguém da equipe assumiu |
+| Mensagens | Quantas foram trocadas |
+| Resumo | A observação do encerramento ou o resumo do atendente automático |
+
+Clique em uma linha para abrir aquele atendimento e ler a conversa inteira. A lista traz os 30 mais recentes.
+
+### 4.3 Encerrar com motivo
+
+![Figura 4 — Encerrar: como o atendimento terminou (dados fictícios)](img/atendimento-4.jpg)
+
+1. Clique em **Encerrar**.
+2. Escolha **como terminou**.
+3. Escreva uma observação, se ajudar quem for ler depois. No motivo "Outro", ela é obrigatória.
+4. Clique em **Encerrar**.
+
+| Motivo | Quando usar |
+|---|---|
+| Resolvido | O contato teve a resposta ou a solução |
+| Contato não respondeu | A equipe respondeu ou perguntou e o contato sumiu |
+| Engano ou fora do assunto | Número errado, propaganda, assunto que não é da empresa |
+| Outro motivo | Qualquer outro caso, com a observação |
+| Encerrada por inatividade | Não é escolhido: o sistema grava quando a conversa fica parada além do tempo dos Parâmetros |
+
+O motivo aparece na lista, no histórico do contato e no quadro **Uso neste mês**, que mostra o percentual de atendimentos resolvidos.
 
 ## 5. Simulação
 
@@ -72,7 +121,7 @@ Na aba **Simulação**, o administrador conversa com o atendente como se fosse u
 
 A simulação funciona mesmo sem o WhatsApp da empresa ligado.
 
-![Figura 3 — Simulação: o administrador testa o atendente sem enviar nada (dados fictícios)](img/atendimento-3.jpg)
+![Figura 5 — Simulação: o administrador testa o atendente sem enviar nada (dados fictícios)](img/atendimento-5.jpg)
 
 ## 6. Parâmetros
 
@@ -82,12 +131,13 @@ Só o administrador altera.
 - **Nome do atendente**, **modelo da IA** e **limite de respostas por dia** (protege o custo: atingido o limite, as conversas vão para a equipe).
 - **Tom de voz e orientações:** texto livre que o atendente segue. Não libera dado além dos assuntos marcados.
 - **Horário da equipe**, **prazo de resposta** prometido ao passar a conversa e **tempo para encerrar** a conversa parada.
+- **Protocolo: começar em:** o primeiro número de protocolo. Use para continuar a numeração de outro sistema. Atendimentos já numerados não mudam.
 - **O que o atendente pode informar:** marque os assuntos. **Identificar pelo telefone do cadastro** pode ser desligado; aí todo contato começa não identificado.
 - **Quem atende:** os perfis que veem e respondem as conversas.
 - **Setores:** nome, quando o atendente deve passar para o setor, responsáveis e prazo próprio. Com um só responsável, o atendente diz o nome dele ao contato.
-- **Uso neste mês:** conversas, quantas o atendente resolveu sozinho, quantas passou e o consumo da IA.
+- **Uso neste mês:** conversas, quantas o atendente resolveu sozinho, quantas passou, o consumo da IA e como os atendimentos terminaram, com o percentual de resolvidos.
 
-![Figura 4 — Parâmetros, setores e uso do mês (dados fictícios)](img/atendimento-4.jpg)
+![Figura 6 — Parâmetros, setores e uso do mês (dados fictícios)](img/atendimento-6.jpg)
 
 ## 7. O que precisa estar ligado
 
@@ -116,8 +166,13 @@ Sem os itens 1 e 2, só a Simulação funciona. O número usado na API oficial d
 
 **Quanto custa?** Cada resposta consome a IA (centavos) e a Meta cobra a tarifa dela por conversa. O limite diário e o "Uso neste mês" ajudam a acompanhar.
 
+**O contato recebe o número do protocolo?** Nesta versão o protocolo é de uso da equipe: aparece na tela e na busca. Quem atende pode informar o número ao contato na conversa.
+
+**Os atendimentos antigos têm protocolo?** Sim. Os que já existiam foram numerados pela ordem de abertura. O motivo do encerramento só existe nos encerrados por inatividade e nos encerrados daqui para a frente.
+
 ## 10. Histórico de versões
 
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1.0 | 01/12/2026 | Primeira versão: atendente automático pelo WhatsApp, fila de conversas, simulação, parâmetros e setores (SQL 201). |
+| 1.1 | 09/12/2026 | Número de protocolo em cada atendimento, busca por protocolo, nome ou telefone, histórico do contato, motivo do encerramento e percentual de resolvidos no uso do mês (SQL 212). |

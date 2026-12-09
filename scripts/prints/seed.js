@@ -3268,13 +3268,13 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
   const cli = DB.favorecidos.filter(f => f.tipo === 'CLIENTES'), forn = DB.favorecidos.filter(f => f.tipo === 'FORNECEDORES');
   DB.atd_config = [{ empresa_id: E0, ativo: true, ia_ativa: true, nome_assistente: 'Lia', modelo: 'claude-sonnet-5-5', instrucoes: 'Trate por você. Pedidos de orçamento vão para Vendas.', fuso: 'America/Recife',
     dias: [1, 2, 3, 4, 5], hora_inicio: '08:00:00', hora_fim: '18:00:00', prazo_resposta_min: 30, confiar_telefone: true, assuntos: ['boletos', 'recebimentos', 'notas', 'pedidos_compra', 'cotacoes'],
-    limite_ia_dia: 300, encerrar_horas: 24, papeis_atender: ['admin', 'diretor', 'financeiro', 'compras', 'vendas'] }];
+    limite_ia_dia: 300, encerrar_horas: 24, protocolo_inicial: 1, papeis_atender: ['admin', 'diretor', 'financeiro', 'compras', 'vendas'] }];
   DB.atd_setores = [
     { id: 'as1', empresa_id: E0, nome: 'Financeiro', quando: 'boleto vencido, negociação de prazo, comprovante de pagamento', responsaveis: ['u2'], prazo_min: 20, ordem: 1, ativo: true },
     { id: 'as2', empresa_id: E0, nome: 'Entregas', quando: 'atraso, avaria ou falta na entrega', responsaveis: ['u5'], prazo_min: 10, ordem: 2, ativo: true },
     { id: 'as3', empresa_id: E0, nome: 'Vendas', quando: 'orçamento, novo pedido, amostras', responsaveis: [], prazo_min: null, ordem: 3, ativo: true }];
   const conv = (id, fav, numero, perfil, situacao, extra = {}) => ({ id, empresa_id: E0, numero, nome_perfil: perfil, favorecido_id: fav?.id || null, identificado: !!fav, identificado_por: fav ? 'telefone' : null,
-    situacao, setor_id: null, atendente: null, resumo: null, motivo_transferencia: null, nao_lidas: 0, simulada: false, criado_em: ha(300), ultima_em: ha(5), ultima_cliente_em: ha(6), aguardando_desde: null, encerrada_em: null, ...extra });
+    situacao, setor_id: null, atendente: null, resumo: null, motivo_transferencia: null, nao_lidas: 0, simulada: false, criado_em: ha(300), ultima_em: ha(5), ultima_cliente_em: ha(6), aguardando_desde: null, encerrada_em: null, protocolo: null, motivo_encerramento: null, encerramento_obs: null, ...extra });
   DB.atd_conversas = [
     conv('ac1', cli[0], '5581999990001', 'Rafael', 'aguardando', { setor_id: 'as2', nao_lidas: 1, aguardando_desde: ha(4), ultima_em: ha(2), ultima_cliente_em: ha(2),
       resumo: 'Rafael, da ' + (cli[0]?.nome || 'cliente') + ': a entrega do pedido chegou com 2 caixas a menos pela segunda vez. Pediu para falar com uma pessoa.', motivo_transferencia: 'pediu pessoa' }),
@@ -3282,8 +3282,9 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     conv('ac3', forn[0], '5511977770003', 'Marcos', 'humano', { setor_id: 'as1', atendente: 'u2', ultima_em: ha(18), ultima_cliente_em: ha(25) }),
     conv('ac4', null, '5581966660004', 'Juliana', 'aguardando', { nao_lidas: 2, aguardando_desde: ha(52), ultima_em: ha(50), ultima_cliente_em: ha(50),
       resumo: 'Juliana diz ser da Padaria Exemplo e pede a 2ª via de um boleto. Número fora do cadastro: confirmar quem é antes de informar.', motivo_transferencia: 'contato não identificado' }),
-    conv('ac5', cli[2], '5581955550005', 'Paulo', 'encerrada', { ultima_em: ha(1500), ultima_cliente_em: ha(1510), encerrada_em: ha(1490) }),
+    conv('ac5', cli[2], '5581955550005', 'Paulo', 'encerrada', { ultima_em: ha(1500), ultima_cliente_em: ha(1510), encerrada_em: ha(1490), motivo_encerramento: 'resolvido', encerramento_obs: 'Enviada a segunda via do boleto' }),
     conv('ac6', cli[0], 'simulacao', 'Simulação', 'ia', { simulada: true, identificado_por: 'simulacao', ultima_em: ha(0), ultima_cliente_em: ha(0) })];
+  DB.atd_conversas.forEach((c, i) => { if (!c.simulada) c.protocolo = [1287, 1288, 1284, 1281, 1263][i]; });
   let k = 0; const msg = (c, autor, texto, min, extra = {}) => ({ id: 'am' + (++k), empresa_id: E0, conversa_id: c, direcao: autor === 'contato' ? 'entrada' : autor === 'sistema' ? 'interna' : 'saida', autor, user_id: null, texto, tipo: 'texto',
     situacao: autor === 'contato' || autor === 'sistema' ? 'recebida' : 'enviada', provedor_id: null, erro: null, criado_em: ha(min), ...extra });
   DB.atd_mensagens = [
@@ -3309,7 +3310,15 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
     msg('ac6', 'ia', 'quer que eu confira também o boleto dela?', 0, { situacao: 'simulada' })];
   Object.assign(window.RPC, {
     atd_acesso: () => ({ pode: true, admin: true, configurado: true, whatsapp: true }),
-    atd_uso: () => ({ conversas: 184, resolvidas_ia: 121, passadas: 63, aguardando: 2, identificadas: 150, respostas_ia: 506, tokens_entrada: 742300, tokens_saida: 38120 }),
+    atd_uso: () => ({ conversas: 184, resolvidas_ia: 121, passadas: 63, aguardando: 2, identificadas: 150, respostas_ia: 506, tokens_entrada: 742300, tokens_saida: 38120, encerradas: 178,
+      motivos: { resolvido: 139, sem_retorno: 14, inatividade: 19, engano: 4, outro: 2, sem_motivo: 0 } }),
+    atd_historico: (a) => (a.p_conversa === 'ac1' ? { total: 4, resolvidos: 3, primeiro_em: ha(60 * 24 * 58), itens: [
+        { id: 'ah1', protocolo: 1241, criado_em: ha(60 * 24 * 9), encerrada_em: ha(60 * 24 * 9 - 40), situacao: 'encerrada', motivo: 'resolvido', obs: 'Reposição das 2 caixas combinada para a entrega seguinte', resumo: null, setor: 'Entregas', atendente: 'Diego Lima', mensagens: 14 },
+        { id: 'ah2', protocolo: 1198, criado_em: ha(60 * 24 * 21), encerrada_em: ha(60 * 24 * 21 - 6), situacao: 'encerrada', motivo: 'resolvido', obs: null, resumo: 'Pediu a segunda via do boleto da nota 4390.', setor: null, atendente: null, mensagens: 5 },
+        { id: 'ah3', protocolo: 1122, criado_em: ha(60 * 24 * 37), encerrada_em: ha(60 * 24 * 36), situacao: 'encerrada', motivo: 'inatividade', obs: null, resumo: 'Perguntou o prazo de entrega de um pedido novo e não respondeu mais.', setor: 'Vendas', atendente: null, mensagens: 3 },
+        { id: 'ah4', protocolo: 1034, criado_em: ha(60 * 24 * 58), encerrada_em: ha(60 * 24 * 58 - 25), situacao: 'encerrada', motivo: 'resolvido', obs: 'Comprovante conferido e título baixado', resumo: null, setor: 'Financeiro', atendente: 'Ana Souza', mensagens: 9 }] }
+      : a.p_conversa === 'ac3' ? { total: 1, resolvidos: 1, primeiro_em: ha(60 * 24 * 30), itens: [{ id: 'ah5', protocolo: 1150, criado_em: ha(60 * 24 * 30), encerrada_em: ha(60 * 24 * 30 - 15), situacao: 'encerrada', motivo: 'resolvido', obs: null, resumo: 'Confirmou o recebimento do pedido de compra.', setor: null, atendente: null, mensagens: 4 }] }
+      : { total: 0, resolvidos: 0, primeiro_em: null, itens: [] }),
     atd_ler: () => null, atd_assumir: () => null, atd_enviar: () => 'x', atd_encerrar: () => null, atd_devolver_ia: () => null, atd_passar: () => null, atd_vincular: () => null,
     atd_config_salvar: () => null, atd_setor_salvar: () => 'x', atd_simular: () => 'ac6' });
   window.FN = Object.assign(window.FN || {}, { ia: () => ({ respostas: 1 }), enviar: () => ({ enviadas: 1 }) });

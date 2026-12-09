@@ -63,3 +63,33 @@ export function contarPorSituacao(convs) {
   for (const c of convs || []) if (!c.simulada) n[c.situacao] = (n[c.situacao] || 0) + 1;
   return n;
 }
+
+// ------------------------------------------------------------ melhorias 1 (SQL 212): protocolo, motivo do encerramento e histórico do contato
+// motivo → [rótulo, classe do selo]. "inatividade" é do sistema (conversa parada além do prazo dos parâmetros); os outros, de quem atende
+export const MOTIVOS = { resolvido: ['Resolvido', 'pago'], sem_retorno: ['Contato não respondeu', 'negoc'], inatividade: ['Encerrada por inatividade', ''], engano: ['Engano ou fora do assunto', ''], outro: ['Outro motivo', ''] };
+export const MOTIVOS_EQUIPE = ['resolvido', 'sem_retorno', 'engano', 'outro'];
+export const protocolo = (c) => (c?.protocolo ? '#' + c.protocolo : c?.simulada ? 'simulação' : '');
+// como a conversa terminou, para a lista e o histórico
+export function desfecho(c) {
+  if (c?.situacao !== 'encerrada') return SITUACOES[c?.situacao] || '';
+  return MOTIVOS[c.motivo || c.motivo_encerramento]?.[0] || 'Encerrada';
+}
+// busca por protocolo ("#152" ou "152"), nome, telefone (só os dígitos) ou resumo
+export function buscar(convs, termo, nomeDe = () => '') {
+  const t = String(termo || '').trim().toLowerCase(); if (!t) return convs || [];
+  const num = t.replace(/\D/g, ''), soProt = /^#?\d{1,9}$/.test(t);
+  return (convs || []).filter(c => (soProt && String(c.protocolo || '') === num)
+    || (!t.startsWith('#') && ((num.length >= 4 && String(c.numero || '').includes(num))
+      || [nomeDe(c), c.nome_perfil, c.resumo].some(x => String(x || '').toLowerCase().includes(t)))));
+}
+// frase do alto do histórico: "3 atendimentos anteriores · 2 resolvidos · o primeiro em 12/10/2026"
+export function resumoHistorico(h) {
+  const n = +h?.total || 0; if (!n) return 'Primeiro atendimento deste contato.';
+  const r = +h.resolvidos || 0, d = h.primeiro_em ? new Date(h.primeiro_em).toLocaleDateString('pt-BR') : '';
+  return `${n} atendimento${n > 1 ? 's' : ''} anterior${n > 1 ? 'es' : ''} · ${r} resolvido${r === 1 ? '' : 's'}${d ? ' · o primeiro em ' + d : ''}`;
+}
+// encerramentos do período em percentual de resolvidos (para o quadro de uso); null quando nada foi encerrado
+export function taxaResolucao(uso) {
+  const e = +uso?.encerradas || 0; if (!e || !uso.motivos) return null;
+  return Math.round((+uso.motivos.resolvido || 0) * 100 / e);
+}

@@ -86,3 +86,32 @@ test('função de borda: confere a assinatura da Meta, o token de verificação 
   assert.match(src, /atd_pode_conversa/); assert.match(src, /assinatura inválida/);
   assert.ok(!/console\.log\([^)]*(token|chave|segredo)/i.test(src), 'não registra segredo');
 });
+
+// ------------------------------------------------------------ melhorias 1 (SQL 212)
+import { MOTIVOS, MOTIVOS_EQUIPE, protocolo, desfecho, buscar, resumoHistorico, taxaResolucao } from '../js/lib/atendimento.js';
+test('protocolo, motivo do encerramento e desfecho', () => {
+  assert.equal(protocolo({ protocolo: 1287 }), '#1287'); assert.equal(protocolo({ simulada: true }), 'simulação'); assert.equal(protocolo({}), '');
+  assert.deepEqual(MOTIVOS_EQUIPE, ['resolvido', 'sem_retorno', 'engano', 'outro']); assert.ok(!MOTIVOS_EQUIPE.includes('inatividade') && MOTIVOS.inatividade);
+  assert.equal(desfecho({ situacao: 'encerrada', motivo_encerramento: 'resolvido' }), 'Resolvido'); assert.equal(desfecho({ situacao: 'encerrada', motivo: 'inatividade' }), 'Encerrada por inatividade');
+  assert.equal(desfecho({ situacao: 'encerrada' }), 'Encerrada'); assert.equal(desfecho({ situacao: 'aguardando' }), 'Aguardando a equipe');
+});
+test('busca por protocolo, nome, telefone e resumo', () => {
+  const C = [{ id: 1, protocolo: 152, numero: '5581999990001', nome_perfil: 'Rafael', resumo: 'entrega com falta' }, { id: 2, protocolo: 1520, numero: '5581988880002', nome_perfil: 'Compras Serra' },
+    { id: 3, protocolo: null, numero: 'simulacao', nome_perfil: 'Simulação' }];
+  const ids = (t) => buscar(C, t, c => (c.id === 2 ? 'Mercado Serra Ltda' : '')).map(c => c.id);
+  assert.deepEqual(ids('#152'), [1], 'protocolo exato, não o que começa igual'); assert.deepEqual(ids('1520'), [2]); assert.deepEqual(ids('#9'), []);
+  assert.deepEqual(ids('rafa'), [1]); assert.deepEqual(ids('mercado'), [2]); assert.deepEqual(ids('(81) 98888'), [2]); assert.deepEqual(ids('falta'), [1]);
+  assert.deepEqual(ids('  '), [1, 2, 3]); assert.deepEqual(buscar(null, 'x'), []);
+});
+test('histórico do contato e taxa de resolução', () => {
+  assert.equal(resumoHistorico({ total: 0 }), 'Primeiro atendimento deste contato.'); assert.equal(resumoHistorico(null), 'Primeiro atendimento deste contato.');
+  assert.equal(resumoHistorico({ total: 1, resolvidos: 1 }), '1 atendimento anterior · 1 resolvido');
+  assert.match(resumoHistorico({ total: 4, resolvidos: 3, primeiro_em: '2026-10-12T13:00:00Z' }), /^4 atendimentos anteriores · 3 resolvidos · o primeiro em 12\/10\/2026$/);
+  assert.equal(taxaResolucao({ encerradas: 178, motivos: { resolvido: 139 } }), 78); assert.equal(taxaResolucao({ encerradas: 0, motivos: {} }), null); assert.equal(taxaResolucao({ conversas: 3 }), null);
+});
+test('a tela usa o protocolo, o motivo e o histórico; o SQL 212 não reescreve o que a IA consulta', () => {
+  const pg = readFileSync(new URL('../js/pages/comercial-atendimento.js', import.meta.url), 'utf8'), sql = readFileSync(new URL('../supabase/migrations/20261209000212_atendimento_protocolo_historico.sql', import.meta.url), 'utf8');
+  assert.match(pg, /atd_historico/); assert.match(pg, /p_motivo: mot/); assert.match(pg, /protocolo_inicial/); assert.doesNotMatch(pg, /confirm\('Encerrar esta conversa/);
+  assert.match(sql, /drop function if exists public\.atd_encerrar\(uuid\)/); assert.match(sql, /revoke all on function public\.atd_historico\(uuid\) from public, anon/);
+  assert.doesNotMatch(sql, /create or replace function public\.atd_consultar/); assert.doesNotMatch(sql, /papel_em\([^)]*\)\s*(in|not in|<>|=\s*any)/i);
+});
