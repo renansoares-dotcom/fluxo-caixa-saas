@@ -2848,6 +2848,61 @@ DB.rtc_classtrib_ncm_exc = [{"id":1,"fim":null,"ncm":"02074300","inicio":"2026-0
       port_destinatarios: () => DB.membros.map(m => ({ user_id: m.user_id, nome: m.nome })),
       port_sugerir: (a) => (a.p_placa === 'OKL9D33' ? { placa: 'OKL9D33', veiculo: 'VUC branco', pessoa_nome: 'Cícero Melo', pessoa_documento: 'CNH 5567', empresa_origem: 'Resinas Brasil', categoria: 'descarga', destino_setor: 'Almoxarifado', situacao: 'encerrado', numero: 26, quando: h(6.5), vezes: 7 } : null) });
     for (const f of ['port_acesso_abrir', 'port_acesso_fechar', 'port_protocolo_receber', 'port_protocolo_baixar', 'port_saida_autorizar', 'port_saida_liberar', 'port_saida_retorno', 'port_cancelar', 'port_config_salvar']) window.RPC[f] = () => null; }
+  // Recrutamento e seleção (SQL 214): vagas, candidatos e avaliações fictícios
+  { const d = (n) => new Date(Date.now() - n * 864e5).toISOString(), LK = '7b2e9c4a1d6f4e30a5c8b1d3e7f9a2c6';
+    const ET = [['re1', 'Inscrito', 'inicio', 10, 'Recebemos a sua candidatura para a vaga {{vaga}}. Vamos analisar e avisamos sobre os próximos passos.'], ['re2', 'Em triagem', 'andamento', 20, null],
+      ['re3', 'Entrevista', 'andamento', 30, 'Você foi selecionado(a) para a próxima etapa da vaga {{vaga}}. Vamos entrar em contato para combinar a entrevista.'], ['re4', 'Avaliação do gestor', 'andamento', 40, null], ['re5', 'Proposta', 'andamento', 50, null],
+      ['re6', 'Contratado', 'contratado', 90, null], ['re7', 'Não aprovado', 'reprovado', 95, 'Agradecemos o seu interesse na vaga {{vaga}}. Neste processo seguimos com outros candidatos.'], ['re8', 'Desistiu', 'desistente', 99, null]]
+      .map(([id, nome, tipo, ordem, aviso]) => ({ id, empresa_id: E, nome, tipo, ordem, aviso, ativo: true }));
+    const CFGR = { empresa_id: E, ativo: true, link: LK, titulo: 'Trabalhe na Plásticos Exemplo', apresentacao: 'Indústria de embalagens plásticas com 180 colaboradores. Valorizamos segurança, organização e vontade de aprender.',
+      privacidade: 'Os dados desta ficha e o currículo são usados somente no processo seletivo desta empresa. Parte da análise é apoiada por inteligência artificial; a decisão é sempre de uma pessoa. Para corrigir ou excluir a sua ficha, fale com a empresa.',
+      espontanea: true, triagem_cega: false, ia_ativa: true, modelo: 'claude-sonnet-5-5', limite_ia_dia: 100, limite_hora: 60, guardar_dias: 365, avisar_email: true, avisar_whatsapp: false,
+      edita: true, admin: true, email_ligado: true, whatsapp_ligado: false, etapas: ET };
+    const REQ = [{ id: 'r1', texto: 'Experiência com extrusão de plásticos', tipo: 'obrigatorio', peso: 5 }, { id: 'r2', texto: 'Ensino médio completo', tipo: 'obrigatorio', peso: 3 },
+      { id: 'r3', texto: 'Disponibilidade para revezamento de turno', tipo: 'obrigatorio', peso: 4 }, { id: 'r4', texto: 'Curso de NR-12', tipo: 'desejavel', peso: 2 }];
+    const PER = [{ id: 'p1', texto: 'Tem disponibilidade para trabalhar em turnos de revezamento?', tipo: 'sim_nao', opcoes: [], eliminatoria: true, esperada: 'sim' },
+      { id: 'p2', texto: 'Como você vem para a fábrica?', tipo: 'opcao', opcoes: ['Transporte próprio', 'Ônibus', 'Outro'], eliminatoria: false, esperada: null },
+      { id: 'p3', texto: 'Conte uma situação de parada de máquina que você ajudou a resolver.', tipo: 'texto', opcoes: [], eliminatoria: false, esperada: null }];
+    const vaga = (id, numero, titulo, setor, situacao, x = {}) => ({ id, empresa_id: E, numero, titulo, setor, local: 'Fábrica (Distrito Industrial)', contrato: 'clt', turno: 'Revezamento 6x2', quantidade: 1, descricao: null, atividades: null, beneficios: null,
+      salario: null, requisitos: [], perguntas: [], situacao, prazo: null, gestor: null, gestor_nome: null, candidatos: 0, novos: 0, em_andamento: 0, contratados: 0, aberta_em: d(12), ...x });
+    const VG = [vaga('rv1', 7, 'Operador de extrusora', 'Produção', 'aberta', { quantidade: 2, requisitos: REQ, perguntas: PER, salario: 'A combinar', prazo: new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10), gestor: 'u5', gestor_nome: 'Diego Lima',
+        descricao: 'Operar a linha de extrusão de filme, garantindo a qualidade e o ritmo de produção.', atividades: 'Abastecer a máquina, ajustar temperatura e velocidade, conferir a espessura e registrar a produção.',
+        beneficios: 'Vale-alimentação, plano de saúde e transporte da empresa.', candidatos: 6, novos: 2, em_andamento: 3, contratados: 0 }),
+      vaga('rv2', 6, 'Auxiliar de almoxarifado', 'Almoxarifado', 'aberta', { turno: 'Comercial', requisitos: [{ id: 'r1', texto: 'Experiência com conferência de materiais', tipo: 'obrigatorio', peso: 4 }], candidatos: 3, novos: 1, em_andamento: 2 }),
+      vaga('rv3', 5, 'Analista fiscal', 'Fiscal', 'encerrada', { turno: 'Comercial', local: 'Escritório', candidatos: 9, contratados: 1 }), vaga('rv4', 8, 'Eletricista de manutenção', 'Manutenção', 'rascunho', { aberta_em: null })];
+    const ad = (a1, e1, a2, e2, a3, e3, a4, e4) => REQ.map((r, i) => ({ requisito: r.id, texto: r.texto, tipo: r.tipo, peso: r.peso, atende: [a1, a2, a3, a4][i], evidencia: [e1, e2, e3, e4][i] }));
+    const cand = (id, numero, nome, etapa_id, nota_ia, falt, x = {}) => ({ id, numero, etapa_id, candidato_id: 'p' + id, nome, cidade: 'Bezerros', uf: 'PE', escolaridade: 'medio', pretensao: 2400, turnos: ['noite', 'revezamento'], tem_curriculo: true,
+      eliminatorias: 0, nota_ia, obrigatorios_faltando: falt, ia_em: nota_ia === null ? null : d(1), ia_erro: null, nota_rh: null, origem: 'whatsapp', criado_em: d(4), atualizado_em: d(1), ...x });
+    const CD = [cand('rc1', 41, 'Marina Lopes Ferreira', 're3', 93, 0, { nota_rh: 4, origem: 'linkedin' }), cand('rc2', 44, 'Tiago Nunes Barbosa', 're2', 79, 0, { escolaridade: 'tecnico', origem: 'cartaz' }),
+      cand('rc3', 39, 'Sandro Melo Pires', 're2', 64, 0, { tem_curriculo: false, origem: 'whatsapp' }), cand('rc4', 46, 'Eduarda Reis Campos', 're1', 57, 1, { eliminatorias: 1, cidade: 'Gravatá' }),
+      cand('rc5', 47, 'Paulo Henrique Assis', 're1', null, null, { tem_curriculo: false, origem: 'portaria', escolaridade: 'fundamental' }), cand('rc6', 38, 'Luan Costa Vieira', 're7', 21, 2, { origem: 'indicacao' })];
+    const FICHA = { id: 'prc1', nome: 'Marina Lopes Ferreira', email: 'marina.ferreira@exemplo.com.br', telefone: '81999990123', whatsapp_ok: true, cidade: 'Bezerros', uf: 'PE', escolaridade: 'medio', curso: null,
+      experiencias: [{ empresa: 'Plásticos Alfa', cargo: 'Operadora de extrusora', inicio: '2020-02', fim: '2026-08', atividades: 'Operação e setup da linha de filme, troca de matriz e controle de espessura.' },
+        { empresa: 'Embalagens Beta', cargo: 'Auxiliar de produção', inicio: '2017-05', fim: '2020-01', atividades: 'Abastecimento de máquinas e embalagem.' }],
+      turnos: ['noite', 'revezamento'], inicio: 'imediato', pretensao: 2400, cnh: 'B', cursos: 'NR-12 (2024); operador de empilhadeira', resumo: 'Seis anos em extrusão de filme, com experiência em setup e pequenos ajustes de processo.',
+      curriculo_path: E + '/prc1/1.pdf', curriculo_nome: 'curriculo-marina.pdf', banco_talentos: true, origem: 'linkedin', criado_em: d(4), atualizado_em: d(1) };
+    const DET = { id: 'rc1', numero: 41, etapa_id: 're3', respostas: { p1: 'sim', p2: 'Ônibus', p3: 'A máquina parou por queda de temperatura. Identifiquei a resistência queimada, avisei a manutenção e retomamos em 40 minutos.' }, eliminatorias: 0, nota_ia: 93, obrigatorios_faltando: 0,
+      ia_em: d(3), ia_erro: null, nota_rh: 4, parecer: 'Boa experiência prática e comunicação clara. Confirmar a referência na Plásticos Alfa.', parecer_em: d(2), parecer_por: 'Ana Souza', origem: 'linkedin', criado_em: d(4), candidato: FICHA,
+      ia: { resumo: 'Operadora de extrusora há seis anos, com atuação em setup e controle de espessura. Ensino médio completo e curso de NR-12. Disponível de imediato para turnos de revezamento.',
+        aderencia: ad('sim', 'Operadora de extrusora na Plásticos Alfa de 02/2020 a 08/2026', 'sim', 'Ficha informa ensino médio completo', 'sim', 'Respondeu "sim" à pergunta sobre revezamento e marcou os turnos noite e revezamento', 'parcial', 'Informa NR-12 de 2024; o certificado não está no currículo'),
+        pontos_fortes: ['Seis anos na função da vaga', 'Experiência com setup e troca de matriz'], pontos_atencao: ['Conferir a validade do certificado de NR-12', 'Motivo da saída da última empresa não informado'], usou_curriculo: true },
+      vaga: { id: 'rv1', numero: 7, titulo: 'Operador de extrusora', requisitos: REQ, perguntas: PER, situacao: 'aberta' }, outras: [],
+      historico: [{ em: d(4), de: null, para: 'Inscrito', por: 'inscrição pelo link', obs: null, avisado: true }, { em: d(3), de: 'Inscrito', para: 'Em triagem', por: 'Ana Souza', obs: null, avisado: false },
+        { em: d(2), de: 'Em triagem', para: 'Entrevista', por: 'Ana Souza', obs: 'Agendar para quinta, 14h', avisado: true }] };
+    const BANCO = [{ ...FICHA, candidaturas: 1, ultima_vaga: 'Operador de extrusora' },
+      { ...FICHA, id: 'pb2', nome: 'Rogério Dias Moura', email: 'rogerio.moura@exemplo.com.br', telefone: '81988880456', escolaridade: 'tecnico', curso: 'Técnico em eletromecânica', cidade: 'Caruaru', turnos: ['manha', 'tarde'],
+        experiencias: [{ empresa: 'Metalúrgica Gama', cargo: 'Eletricista de manutenção', inicio: '2018-03', fim: null, atividades: 'Manutenção elétrica de máquinas.' }], candidaturas: 0, ultima_vaga: null, atualizado_em: d(9) },
+      { ...FICHA, id: 'pb3', nome: 'Jéssica Prado Lins', email: 'jessica.lins@exemplo.com.br', telefone: '81977770789', escolaridade: 'superior', curso: 'Ciências Contábeis', cidade: 'Gravatá', turnos: ['manha', 'tarde'],
+        experiencias: [{ empresa: 'Escritório Delta', cargo: 'Assistente fiscal', inicio: '2021-06', fim: '2026-03', atividades: 'Escrituração e apuração.' }], candidaturas: 1, ultima_vaga: 'Analista fiscal', atualizado_em: d(30) }];
+    const pubVaga = (v) => ({ numero: v.numero, titulo: v.titulo, setor: v.setor, local: v.local, contrato: v.contrato, turno: v.turno, quantidade: v.quantidade, prazo: v.prazo });
+    Object.assign(window.RPC, { recr_configurar: () => ({ ...CFGR }), recr_vagas_lista: () => VG, recr_candidaturas_lista: (a) => (a.p_vaga === 'rv1' ? CD : []), recr_candidatura: () => DET, recr_banco: () => BANCO,
+      recr_link_gerar: () => LK, recr_banco_incluir: () => 'rc9', recr_candidato_manual: () => ({ candidato: 'p9', candidatura: 'rc9' }),
+      recr_pub_abrir: () => ({ empresa: 'PLÁSTICOS EXEMPLO', titulo: CFGR.titulo, apresentacao: CFGR.apresentacao, privacidade: CFGR.privacidade, espontanea: true, vagas: VG.filter(v => v.situacao === 'aberta').map(pubVaga) }),
+      recr_pub_vaga: (a) => { const v = VG.find(x => x.numero === a.p_numero && x.situacao === 'aberta'); return v ? { ...pubVaga(v), descricao: v.descricao, atividades: v.atividades, beneficios: v.beneficios, salario: v.salario,
+        requisitos: v.requisitos.map(r => ({ texto: r.texto, tipo: r.tipo })), perguntas: v.perguntas.map(x => ({ id: x.id, texto: x.texto, tipo: x.tipo, opcoes: x.opcoes })) } : { erro: 'vaga' }; },
+      recr_pub_inscrever: () => ({ numero: 48, envio: 'e'.repeat(64), vaga: 'Operador de extrusora' }) });
+    for (const f of ['recr_config_salvar', 'recr_etapa_salvar', 'recr_vaga_salvar', 'recr_vaga_situacao', 'recr_mover', 'recr_parecer', 'recr_candidato_excluir', 'recr_curriculo_registrar']) window.RPC[f] = () => null;
+    window.FN = Object.assign(window.FN || {}, { triagem: () => ({ ok: true }), curriculo: () => ({ ok: true }), triar: () => ({ ok: true }) }); }
   // Rastreamento da frota (SQL 211): posições fictícias em torno de uma base fictícia
   { const m = (n) => new Date(Date.now() - n * 60000).toISOString(), B = [-8.283, -35.976];
     const v = (i, codigo, placa, tipo, motorista, estado, x = {}) => ({ veiculo_id: 'rv' + i, codigo, placa, tipo, motorista, situacao_veiculo: 'ativo', dispositivo_id: estado === 'sem_rastreador' ? null : 'rd' + i,

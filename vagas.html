@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://ceyzvhcpgokysgmpdalt.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'none'">
+  <title>Trabalhe conosco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css?v=20261209b">
+  <link rel="icon" type="image/svg+xml" href="assets/induxis-icon.svg">
+  <style>
+    body{background:var(--bg)}
+    .vg{max-width:720px;margin:0 auto;padding:14px;min-height:100dvh;display:flex;flex-direction:column}
+    .vg-top{padding:6px 0 12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+    .vg-top h1{font-size:20px;margin:0}
+    .vg-rod{margin-top:auto;padding-top:16px;font-size:11.5px;color:var(--muted);text-align:center}
+    .vg-rod img{height:14px;vertical-align:-2px;opacity:.8}
+    .vg-vaga{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:10px;cursor:pointer;text-decoration:none;color:inherit}
+    .vg-vaga:hover{border-color:var(--primary)}
+    .vg-vaga h3{margin:0 0 4px;font-size:16px}
+    .vg-tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+    .vg-tags span{background:var(--primary-soft);border-radius:999px;padding:2px 9px}
+    .vg h2{font-size:15px;margin:18px 0 6px}
+    .vg label{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:10px}
+    .vg .chk{flex-direction:row;align-items:flex-start;gap:8px;font-weight:400;margin-top:6px}
+    .vg .chk input{width:auto;min-height:0;margin-top:3px}
+    .vg-g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    @media(max-width:560px){.vg-g{grid-template-columns:1fr}}
+    .vg-exp{border:1px solid var(--border);border-radius:10px;padding:4px 12px 12px;margin-top:10px;background:var(--bg)}
+    .vg-aviso{background:var(--primary-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:14px;white-space:pre-wrap}
+    .vg-txt{white-space:pre-wrap;margin:0}
+    .vg-ok{background:var(--pos-soft);color:var(--pos);border-radius:10px;padding:14px 16px}
+  </style>
+</head>
+<body>
+  <div class="vg">
+    <div class="vg-top"><h1 id="vg-tit">Trabalhe conosco</h1><div class="small muted" id="vg-emp"></div></div>
+    <div id="vg-main"><div class="loading">Carregando…</div></div>
+    <div class="vg-rod">Recrutamento pela <img class="logo-light" src="assets/induxis-logo.svg" alt="Indúxis"><img class="logo-dark" src="assets/induxis-logo-dark.svg" alt="Indúxis"></div>
+  </div>
+  <div id="modal-root"></div><div id="toast-root"></div>
+  <script type="module" src="js/vagas-publico.js"></script>
+</body>
+</html>

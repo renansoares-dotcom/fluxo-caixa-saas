@@ -5,8 +5,8 @@ create temp table _pub as select p.proname from pg_proc p join pg_namespace n on
  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
    and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e');  -- 209: vale para toda função, não só as privilegiadas
 do $$ begin
-  if exists (select 1 from _pub where proname not in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'pode_criar_empresa', 'cadq_link_abrir', 'cadq_link_responder', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler')) then
-    raise exception 'FALHOU: função aberta sem login (revogue de public e anon na migração): %', (select string_agg(proname, ', ') from _pub where proname not in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'pode_criar_empresa', 'cadq_link_abrir', 'cadq_link_responder', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler'));
+  if exists (select 1 from _pub where proname not in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'pode_criar_empresa', 'cadq_link_abrir', 'cadq_link_responder', 'recr_pub_abrir', 'recr_pub_vaga', 'recr_pub_inscrever', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler')) then
+    raise exception 'FALHOU: função aberta sem login (revogue de public e anon na migração): %', (select string_agg(proname, ', ') from _pub where proname not in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'pode_criar_empresa', 'cadq_link_abrir', 'cadq_link_responder', 'recr_pub_abrir', 'recr_pub_vaga', 'recr_pub_inscrever', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler'));
   end if;
   if has_function_privilege('authenticated', 'public._indices_gravar(text, jsonb)', 'execute') then raise exception 'FALHOU: índices econômicos graváveis por usuário'; end if;
   if not has_function_privilege('authenticated', 'public.imp_custo(uuid)', 'execute') then raise exception 'FALHOU: quem fez login perdeu acesso a uma função comum'; end if;
@@ -16,7 +16,7 @@ end $$;
 do $$ declare f record; begin
   if has_function_privilege('anon', 'public.pix_brcode(text, text, text, numeric, text)', 'execute') then raise exception 'FALHOU: função auxiliar ainda aberta sem login'; end if;
   if not has_function_privilege('authenticated', 'public.pix_brcode(text, text, text, numeric, text)', 'execute') then raise exception 'FALHOU: quem fez login perdeu uma função auxiliar'; end if;
-  for f in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'cadq_link_abrir', 'cadq_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler') loop
+  for f in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cotacao_link_abrir', 'cotacao_link_recusar', 'cotacao_link_responder', 'cadq_link_abrir', 'cadq_link_responder', 'portal_ver_convite', 'ver_convite', 'cracha_verificar', 'recr_pub_abrir', 'recr_pub_vaga', 'recr_pub_inscrever', 'atd_web_abrir', 'atd_web_iniciar', 'atd_web_enviar', 'atd_web_ler') loop
     if not has_function_privilege('anon', f.oid, 'execute') then raise exception 'FALHOU: página pública fechada: %', f.oid::regprocedure; end if;
   end loop;
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype and p.prokind = 'f'
